@@ -1,0 +1,77 @@
+img{user-select:none;-webkit-user-drag:none;pointer-events:none}
+.art:has(.cardArt){overflow:hidden;aspect-ratio:1.316;border-color:#ac986480;border-radius:3px}
+.art:has(.cardArt)::before,.art:has(.cardArt)::after{display:none}
+.cardArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.market .frame .art:has(.cardArt){height:30%;width:95%}
+.market .frame:has(.cardArt) small{-webkit-line-clamp:3}
+#cards .card .art:has(.cardArt){width:87%;height:36%;min-height:0}
+#list .frame .art:has(.cardArt),#large .art:has(.cardArt){width:94%}
+#lobby .vista{background:linear-gradient(transparent,#10152244 65%,#101522ee),var(--scenery) 50% 0/auto 70% no-repeat,#162134}
+#lobby .vista svg{opacity:.32}
+#lobby .seal{position:relative}
+#lobby .seal .heroPose{position:absolute;inset:-8%;width:116%;height:116%;object-fit:contain;filter:drop-shadow(0 4px 5px #0008)}
+#portraits button{overflow:hidden;padding-top:0}
+#portraits img{display:block;width:100%;height:clamp(34px,6.8dvh,70px);object-fit:cover;object-position:50% 36%}
+#portraits button[aria-pressed=false] img{opacity:.72}
+.relicIcon .relicArt{height:65%;width:100%;object-fit:contain}
+#belt .potionArt,.salePotion{width:100%;height:100%;object-fit:contain}
+#belt button:has(.potionArt){background:linear-gradient(transparent 55%,#573323 56%,#865736 90%,#c59455 92%);border-radius:0 0 7px 7px}
+.market .salePotion{height:29px;width:32px}
+.market{background:linear-gradient(#2a514644,#1b423b55),var(--rug) center/cover,#416a62}
+.powerArt,.intentArt,.orbArt{height:1.38em;width:1.38em;vertical-align:middle;object-fit:contain;margin-right:2px}
+#sceneArt{display:block;width:100%;max-height:23dvh;object-fit:contain;margin:6px auto}
+.mapArt{display:block;width:95%;height:95%;object-fit:contain;filter:drop-shadow(0 0 1px #fff9)}
+#foes .posed{position:relative;font:700 11px system-ui;display:flex;align-items:center;justify-content:center;gap:3px;width:100%}
+#foes .posed img{width:72%;height:clamp(30px,7.7dvh,85px);object-fit:contain;filter:drop-shadow(0 4px 4px #0006)}
+#foes .foe:only-child .posed img{height:clamp(45px,11dvh,134px)}
+#friends:not([hidden]){display:flex;gap:4px;align-items:center;justify-content:safe center;overflow-x:auto;flex:none;scrollbar-width:none;padding:2px}
+#friends .ally{position:relative;border-radius:9px;display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;padding:2px 10px 4px;line-height:1.05;font-size:11px;color:#f2e8cb;border:1px solid #48887d;background:linear-gradient(125deg,#2b4b4b,#12282d);overflow:hidden;min-height:38px;width:auto}
+#friends .ally:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--life,0%);background:#64deb2}
+#friends [data-pet=Osty]{background:linear-gradient(120deg,#402e52,#1c1a32);border-color:#a980ca}
+.ally b{display:block;font-size:13px;color:#9ef5d3;margin-top:2px}
+.ally img{width:39px;height:32px;object-fit:contain}
+.ally.fallen{filter:grayscale(1);opacity:.75}
+@keyframes allyHurt{25%{transform:translateX(-4px);filter:brightness(1.6)}65%{transform:translateX(4px)}}
+.ally.petHurt{animation:allyHurt .32s ease}
+@media(max-height:710px){#foes .posed img,#foes .foe:only-child .posed img{height:4.8dvh}#friends .ally{min-height:30px;padding:1px 5px 3px}.ally img{height:24px;width:30px}.powerArt{height:1em;width:1em}}
+#foes{background:linear-gradient(#0a16204d,#07122177),var(--backdrop,none) center/cover,#1a3039}
+#foes .foe{background-color:#0a1824c9}
+.frame .cap em.energyArt,#cards .fold .cap em.energyArt{background:var(--coin) center/contain no-repeat;color:#fff;text-shadow:0 1px 2px #000,1px 0 1px #000;box-shadow:none}
+.lootVial{width:34px;height:34px;object-fit:contain}
+#portraits button small{font-size:clamp(8px,2.4vw,10px);white-space:nowrap;letter-spacing:0}
+#friends:has(.ally:nth-child(3)) .ally{padding:2px 3px 4px;gap:2px}
+#friends:has(.ally:nth-child(3)) img{width:23px}
+@media(max-width:440px){#friends:not([hidden]):has(.ally:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}}
+#foes:has(.crabPart){padding-top:1px;gap:2px}
+#foes .foe:has(.crabPart){padding:2px;gap:1px}
+#foes .posed:has(.crabPart){overflow:hidden;justify-content:flex-start;height:clamp(27px,5.6dvh,68px)}
+#foes .posed img.crabPart{position:absolute;width:auto;max-width:none;height:100%;filter:brightness(1.9)}
+#foes .posed img.Crusher{right:0;transform:translateX(50%)}
+#foes .posed img.Rocket{left:0;transform:translateX(-50%)}
+#foes .posed:has(.Rocket){justify-content:flex-end}
+#foes .foe:has(.crabPart) .powerChip{font-size:10px;padding:1px 2px}
+#fight #status,#status{display:none!important}
+#foes .foe .powerChip,#heroPowers .powerChip{display:inline-flex;align-items:center;gap:2px;padding:1px 3px;border:0;background:#101b29a6;min-height:23px;color:#fff;font:bold 12px/1 system-ui;font-variant-numeric:tabular-nums}
+#foes .powerChip img,#heroPowers img,#details .powerArt{width:20px;height:20px;object-fit:contain;margin:0}
+#heroPowers:not(:empty){align-self:flex-start;margin:0 0 1px 3px}
+#details article[data-power]{cursor:help;user-select:none;touch-action:pan-y}
+#details .powerArt{margin-right:6px;vertical-align:middle}
+#profession:not([hidden]){flex-wrap:wrap;gap:3px}
+#profession small{display:none}
+#foes:has(.statusRow:not(:empty)){padding-top:2px}
+#foes .foe:has(.statusRow:not(:empty)){gap:1px;padding:3px}
+#foes .foe:has(.statusRow:not(:empty)) .posed img:not(.crabPart){height:clamp(26px,5.6dvh,75px)}
+#foes .foe .powerChip[data-bad=true],#heroPowers .powerChip[data-bad=true]{background:#411e35bd}
+.lifeBar,.powerChip{user-select:none;-webkit-touch-callout:none}
+#foes:has(.foe){padding-top:2px;align-items:safe center}
+#foes .foe{gap:1px;padding:3px}
+#foes .foe .posed img:not(.crabPart){height:clamp(26px,5.6dvh,75px)}
+#foes .foe .statusRow:empty{display:flex;min-height:23px}
+#foes .foe:only-child .posed img:not(.crabPart){height:clamp(30px,6.6dvh,88px)}
+.soundOptions{background:#10202de8;border:1px solid #856e4d;border-radius:11px;display:grid;grid-template-columns:1fr auto;gap:7px 15px;width:min(88%,300px);padding:12px 15px;color:#ffe8bb}
+.soundOptions label{font-size:14px;font-weight:700;grid-column:1/3}
+#soundRange{width:100%;min-width:0;accent-color:#efbb60}
+#lobby #soundMute{font-size:13px;min-height:32px;width:auto;padding:5px 10px}
+header #soundToggle{padding:0 4px;min-width:30px;font-size:14px}
+@media(max-width:380px){header button{padding:0 5px}header #turn{font-size:12px}header{gap:3px}}
+@media(max-width:338px){header button{padding:0 3px;font-size:12px}header #turn{font-size:11px}}

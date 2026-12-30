@@ -1,0 +1,16 @@
+Lite/
+versions/
+Mobile/assets/
+Mobile/classes/
+*.p12
+*.pw
+*.jks
+*.keystore
+*.apk
+*.idsig
+*.dll
+*.pck
+*.log
+.env*
+__pycache__/
+node_modules/

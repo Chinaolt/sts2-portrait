@@ -1,0 +1,21 @@
+  var pool=Method(T("Models.ModelDb"),"CardPool",0).MakeGenericMethod(T("Models.CardPools.IroncladCardPool")).Invoke(null,null);
+  foreach(var c in ((IEnumerable)Get(pool,"AllCards")).Cast<object>().Concat("ByrdonisEgg Peck ToricToughness SporeMind PoorSleep Guilty Clumsy GiantRock ByrdSwoop Finesse".Split(' ').Select(n=>Method(T("Models.ModelDb"),"Card",0).MakeGenericMethod(T("Models.Cards."+n)).Invoke(null,null)))){
+   var x=Method(T("Models.CardModel"),"ToMutable",0).Invoke(c,null);
+   Console.Write("DATA|"+c.GetType().Name+"|"+Get(c,"Id")+"|"+Get(c,"MultiplayerConstraint")+"|"+Get(c,"Type")+"|"+Get(c,"Rarity")+"|"+Get(c,"TargetType")+"|"+Get(c,"HasEnergyCostX"));
+   for(int j=0;j<=1;j++){
+    if(j==1){if((int)Get(x,"MaxUpgradeLevel")==0)break;Upgrade(x);}
+    var e=Get(x,"EnergyCost");
+    Console.Write("|"+Method(e.GetType(),"GetResolved",0).Invoke(e,null)+"|"+string.Join(",",Items(x,"Keywords"))+"|");
+    foreach(var v in (IEnumerable)Get(x,"DynamicVars"))Console.Write(Get(v,"Key")+"="+Get(Get(v,"Value"),"BaseValue")+";");
+   }Console.WriteLine();
+  }
+  var act=Method(T("Models.ModelDb"),"Act",0).MakeGenericMethod(T("Models.Acts.Overgrowth")).Invoke(null,null);
+  foreach(var group in new[]{Get(act,"AllEvents"),Call("Models.ModelDb","get_AllSharedEvents")})foreach(var ev in ((IEnumerable)group).Cast<object>()){
+   Console.WriteLine("EVENT|"+ev.GetType().Name+"|"+Get(ev,"Id")+"|"+string.Join(";",Items(ev,"DynamicVars").Select(v=>Get(v,"Key")+"="+Get(Get(v,"Value"),"BaseValue"))));
+  }
+  foreach(string n in "BoneTea EmberTea TeaOfDiscourtesy ChosenCheese Byrdpip".Split(' ')){
+ var r=Method(T("Models.ModelDb"),"Relic",0).MakeGenericMethod(T("Models.Relics."+n)).Invoke(null,null);
+ Console.WriteLine("RELIC|"+n+"|"+string.Join(";",Items(r,"DynamicVars").Select(v=>Get(v,"Key")+"="+Get(Get(v,"Value"),"BaseValue"))));}
+ return 0;
+
+

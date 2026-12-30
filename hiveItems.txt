@@ -1,0 +1,49 @@
+Runtime 9.0.17
+BEGIN Assembly
+6672e056-6803-48b0-bd60-8036a84e7fbd
+PASS Assembly
+BEGIN TestMode
+PASS TestMode
+BEGIN VanillaMods
+Mod state=Skipped; external types=0
+PASS VanillaMods
+BEGIN ModelDb.Init
+Registered models=1868
+PASS ModelDb.Init
+BEGIN ModelIdSerializationCache.Init
+PASS ModelIdSerializationCache.Init
+BEGIN ModelDb.InitIds
+PASS ModelDb.InitIds
+RELIC|ElectricShrymp|RELIC.ELECTRIC_SHRYMP|
+RELIC|GlassEye|RELIC.GLASS_EYE|
+RELIC|AlchemicalCoffer|RELIC.ALCHEMICAL_COFFER|PotionSlots=4
+RELIC|Driftwood|RELIC.DRIFTWOOD|
+RELIC|RadiantPearl|RELIC.RADIANT_PEARL|Cards=1
+RELIC|SandCastle|RELIC.SAND_CASTLE|Cards=6
+RELIC|PaelsLegion|RELIC.PAELS_LEGION|Turns=2
+RELIC|PaelsFlesh|RELIC.PAELS_FLESH|Energy=1
+RELIC|PaelsHorn|RELIC.PAELS_HORN|
+RELIC|PaelsTears|RELIC.PAELS_TEARS|Energy=2
+RELIC|PaelsWing|RELIC.PAELS_WING|Sacrifices=2
+RELIC|PaelsEye|RELIC.PAELS_EYE|
+RELIC|PaelsBlood|RELIC.PAELS_BLOOD|Cards=1
+RELIC|NutritiousSoup|RELIC.NUTRITIOUS_SOUP|
+RELIC|VeryHotCocoa|RELIC.VERY_HOT_COCOA|Energy=4
+RELIC|YummyCookie|RELIC.YUMMY_COOKIE|Cards=4
+RELIC|BiiigHug|RELIC.BIIIG_HUG|Cards=4
+RELIC|Storybook|RELIC.STORYBOOK|
+RELIC|ToastyMittens|RELIC.TOASTY_MITTENS|StrengthPower=1
+RELIC|GoldenCompass|RELIC.GOLDEN_COMPASS|
+RELIC|PumpkinCandle|RELIC.PUMPKIN_CANDLE|CombatCount=5;Energy=1
+RELIC|ToyBox|RELIC.TOY_BOX|Relics=5;Combats=3
+RELIC|SealOfGold|RELIC.SEAL_OF_GOLD|Energy=1;Gold=3
+RELIC|LostWisp|RELIC.LOST_WISP|Damage=8
+RELIC|PollinousCore|RELIC.POLLINOUS_CORE|Cards=2;Turns=4
+UltimateStrike Attack AnyEnemy |1||Damage=14 |1||Damage=20
+UltimateDefend Skill Self |1||Block=11 |1||Block=15
+Exterminate Attack AllEnemies |1||Damage=3;HitCount=4 |1||Damage=4;HitCount=4
+Squash Attack AnyEnemy |1||Damage=10;VulnerablePower=2 |1||Damage=12;VulnerablePower=3
+Normality Curse None |0|Unplayable|CalculationBase=3;CalculationExtra=-1;CalculatedCards=3
+Decay Curse None |0|Unplayable|Damage=2
+Metamorphosis Skill Self |2|Exhaust|Cards=3 |2|Exhaust|Cards=5
+Enlightenment Skill Self |0|| |0||

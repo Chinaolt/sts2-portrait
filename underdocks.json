@@ -1,0 +1,71 @@
+{
+ "WeakEncounters": {
+  "CorpseSlugsWeak": "一些噬尸蛞蝓",
+  "SeapunkWeak": "海洋混混",
+  "SludgeSpinnerWeak": "淤泥旋螺",
+  "ToadpolesWeak": "蟾蜍蝌蚪"
+ },
+ "RegularEncounters": {
+  "CorpseSlugsNormal": "许多噬尸蛞蝓",
+  "CultistsNormal": "邪教徒们",
+  "FossilStalkerNormal": "化石追踪者",
+  "GremlinMercNormal": "穿着一件大衣的两只地精",
+  "HauntedShipNormal": "幽灵船",
+  "LivingFogNormal": "邪恶气体",
+  "PunchConstructNormal": "拳击构装体",
+  "SeapunkNormal": "暗港野生动物",
+  "SewerClamNormal": "下水道蚌",
+  "TwoTailedRatsNormal": "双尾鼠"
+ },
+ "EliteEncounters": {
+  "PhantasmalGardenersElite": "花园幽灵鳗",
+  "SkulkingColonyElite": "鬼祟珊瑚群",
+  "TerrorEelElite": "骇鳗"
+ },
+ "BossEncounters": {
+  "LagavulinMatriarchBoss": "乐加维林族母",
+  "SoulFyshBoss": "灵魂异鱼",
+  "WaterfallGiantBoss": "瀑布巨兽"
+ },
+ "Monsters": {
+  "CorpseSlug": "噬尸蛞蝓",
+  "CalcifiedCultist": "钙化邪教徒",
+  "DampCultist": "潮湿邪教徒",
+  "FossilStalker": "化石追踪者",
+  "GremlinMerc": "地精佣兵",
+  "FatGremlin": "胖地精",
+  "SneakyGremlin": "卑鄙地精",
+  "HauntedShip": "幽灵船",
+  "LagavulinMatriarch": "乐加维林族母",
+  "LivingFog": "活雾",
+  "GasBomb": "气态炸弹",
+  "PhantasmalGardener": "花园幽灵鳗",
+  "PunchConstruct": "拳击构装体",
+  "Seapunk": "海洋混混",
+  "SewerClam": "下水道蚌",
+  "SkulkingColony": "鬼祟珊瑚群",
+  "SludgeSpinner": "淤泥旋螺",
+  "SoulFysh": "灵魂异鱼",
+  "TerrorEel": "骇鳗",
+  "Toadpole": "蟾蜍蝌蚪",
+  "TwoTailedRat": "双尾鼠",
+  "WaterfallGiant": "瀑布巨兽"
+ },
+ "Ancients": {
+  "Neow": "涅奥"
+ },
+ "Events": {
+  "AbyssalBaths": "深渊浴场",
+  "DrowningBeacon": "淹水灯塔",
+  "EndlessConveyor": "无尽传送带",
+  "PunchOff": "重拳出击",
+  "SpiralingWhirlpool": "螺旋漩涡",
+  "SunkenStatue": "沉没雕像",
+  "SunkenTreasury": "淹水金库",
+  "DoorsOfLightAndDark": "光与暗的门扉",
+  "TrashHeap": "垃圾堆",
+  "WaterfallOfObviousSecrets": "明显有秘密的瀑布",
+  "WaterloggedScriptorium": "水漫缮写室",
+  "WuppyInTrouble": "落难瓦皮"
+ }
+}

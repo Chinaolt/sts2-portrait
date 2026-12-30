@@ -1,0 +1,43 @@
+#trinkets{display:flex;gap:6px;padding:3px 1px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;flex:none}
+#trinkets button{position:relative;flex:none;padding:0;background:none;touch-action:pan-x;user-select:none;-webkit-touch-callout:none}
+#trinkets button[data-count]:after{content:attr(data-count);position:absolute;top:0;right:-2px;color:white;background:#633929;font:bold 10px system-ui;padding:0 2px;border-radius:4px}
+.relicIcon{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;justify-content:center;width:40px;height:43px;border-radius:10px;color:hsl(var(--h) 94% 74%);background:radial-gradient(ellipse at 44% 10%,hsl(var(--h) 45% 27%),#101923 88%);border:1px solid hsl(var(--h) 35% 45%);font:bold 22px/1 "Segoe UI Symbol",system-ui;text-shadow:0 1px 3px black}
+.relicIcon small{font:10px/1.3 system-ui;color:#ffebc7}
+#fight{position:relative}
+#pending{display:flex;position:absolute;z-index:28;top:0;left:0;right:0;overflow:auto;gap:5px;scrollbar-width:none;pointer-events:none;padding:2px}
+#pending:not(:empty)~#foes{padding-top:5px}
+#pending .queued{width:60px;height:60px;flex:none;padding:3px;pointer-events:auto;--rim:2px;--trim:1px;box-shadow:0 0 5px #eeb452;animation:lift .14s ease-out}
+.queued .art,.queued .cap,.queued .enchant{display:none}
+.queued b,.queued small{font:11px/1.15 system-ui}
+.queued:before{content:attr(data-order);font:bold 11px/1 system-ui;color:#ffe394}
+@keyframes lift{from{opacity:0;transform:translateY(18px)}}
+#cards .reserved{filter:brightness(.4)!important;box-shadow:inset 0 0 0 2px #f2b548}
+ .freeAim .powerChip{pointer-events:none!important}
+#pending:not(:empty){pointer-events:auto;width:max-content;max-width:100%;touch-action:pan-x}
+.freeAim #foes{background:linear-gradient(180deg,#264b5240,#286c6536);box-shadow:inset 0 0 0 1px #5da99585;border-radius:12px}
+#choice:has(.lootRow),#choice:has(.chestArt){background:linear-gradient(145deg,#2c3946,#121b27 70%);border:2px solid #ceac6a;box-shadow:inset 0 0 0 4px #101821,inset 0 0 0 5px #776243;text-align:center}
+#choice:has(.lootRow) h3,#choice:has(.chestArt) h3{letter-spacing:.22em;font-size:23px}
+#options .lootRow{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;text-align:left;color:#fff1cb;min-height:58px;border:1px solid #887556;background:linear-gradient(100deg,#3a4043,#212d3b);padding:7px 10px;box-shadow:inset 0 0 0 3px #15202b;font-weight:bold}
+.lootRow>span:not(.relicIcon){font-size:26px;text-align:center;color:#ffc969}
+.lootRow>small{color:#b6cbd6;font-weight:400}
+.chestArt{position:relative;margin:18px auto 8px;width:190px;cursor:pointer;filter:drop-shadow(0 10px 8px #0006)}
+.chestArt svg{width:100%;overflow:visible}
+.chestArt.opened .lid{transform:translateY(-18px) scaleY(.34);transform-origin:center 40px;animation:openLid .34s ease-out}
+.chestArt.opened .relicIcon{position:absolute;left:50%;top:0;translate:-50% -15%;box-shadow:0 0 32px 8px #ffd065ab;animation:lift .5s ease-out}
+@keyframes openLid{from{transform:none}}
+@media(max-height:680px){#trinkets .relicIcon{height:32px;font-size:16px;width:35px}#trinkets{padding:1px}#foes .foe:only-child .sigil{font-size:23px}#foes .foe{padding-block:4px;gap:2px}#pending:not(:empty){top:0;max-width:40%;flex-wrap:nowrap}#pending .queued{width:47px;height:43px}}
+
+
+#self #hero{flex:1;max-width:65%;min-width:0}
+.lifeBar{position:relative;display:flex;align-items:center;justify-content:center;width:92%;height:23px;border-radius:7px;background:#302733;isolation:isolate;margin:2px auto}
+.lifeBar.guarded{outline:2px solid #66dcff;box-shadow:0 0 6px #2196d699}
+.lifeBar meter,.foe .lifeBar meter{position:absolute;inset:0;width:100%;height:100%;border:0;appearance:none;background:none;z-index:-1}
+.lifeBar meter::-webkit-meter-bar{height:100%;border:0;background:#342835;border-radius:6px}
+.lifeBar meter::-webkit-meter-optimum-value{background:#b85240}
+.lifeBar small,.foe .lifeBar small{color:white;font:bold 12px system-ui;text-shadow:0 1px 3px #000;white-space:nowrap}
+.lifeBar.guarded small{margin-left:19px}
+.ward{display:none}
+.guarded .ward{display:grid;place-items:center;position:absolute;left:-7px;top:-4px;width:27px;height:30px;background:linear-gradient(120deg,#cdfcff,#44bcea);clip-path:polygon(50% 0,100% 16%,91% 73%,50% 100%,9% 73%,0 16%);font:900 12px system-ui;color:#082744;padding-bottom:3px}
+#foes:has(:nth-child(3)) .lifeBar small{font-size:10px}
+#foes:has(:nth-child(4)) .guarded small{font-size:9px;letter-spacing:-.4px}
+#cards .sparkSkill:after{content:"";position:absolute;inset:0;background:#aa43ed47;box-shadow:inset 0 0 14px #b754f4aa;pointer-events:none;z-index:5;border-radius:inherit}

@@ -1,0 +1,153 @@
+Runtime 9.0.17
+BEGIN Assembly
+6672e056-6803-48b0-bd60-8036a84e7fbd
+PASS Assembly
+BEGIN TestMode
+PASS TestMode
+BEGIN VanillaMods
+Mod state=Skipped; external types=0
+PASS VanillaMods
+BEGIN ModelDb.Init
+Registered models=1868
+PASS ModelDb.Init
+BEGIN ModelIdSerializationCache.Init
+PASS ModelIdSerializationCache.Init
+BEGIN ModelDb.InitIds
+PASS ModelDb.InitIds
+DATA|Aggression|CARD.AGGRESSION|None|Power|Rare|Self|False|1|||1|Innate|
+DATA|Anger|CARD.ANGER|None|Attack|Common|AnyEnemy|False|0||Damage=6;|0||Damage=8;
+DATA|Armaments|CARD.ARMAMENTS|None|Skill|Common|Self|False|1||Block=5;|1||Block=5;
+DATA|AshenStrike|CARD.ASHEN_STRIKE|None|Attack|Uncommon|AnyEnemy|False|1||CalculationBase=6;ExtraDamage=3;CalculatedDamage=6;|1||CalculationBase=6;ExtraDamage=4;CalculatedDamage=6;
+DATA|Barricade|CARD.BARRICADE|None|Power|Rare|Self|False|3|||2||
+DATA|Bash|CARD.BASH|None|Attack|Basic|AnyEnemy|False|2||Damage=8;VulnerablePower=2;|2||Damage=10;VulnerablePower=3;
+DATA|BattleTrance|CARD.BATTLE_TRANCE|None|Skill|Uncommon|Self|False|0||Cards=3;|0||Cards=4;
+DATA|Blaze|CARD.BLAZE|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|2||StrengthPower=5;|2||StrengthPower=7;
+DATA|BloodWall|CARD.BLOOD_WALL|None|Skill|Common|Self|False|2||HpLoss=2;Block=16;|2||HpLoss=2;Block=20;
+DATA|Bloodletting|CARD.BLOODLETTING|None|Skill|Uncommon|Self|False|0||HpLoss=3;Energy=2;|0||HpLoss=3;Energy=3;
+DATA|Bludgeon|CARD.BLUDGEON|None|Attack|Uncommon|AnyEnemy|False|3||Damage=32;|3||Damage=42;
+DATA|BodySlam|CARD.BODY_SLAM|None|Attack|Common|AnyEnemy|False|1||CalculationBase=0;ExtraDamage=1;CalculatedDamage=0;|0||CalculationBase=0;ExtraDamage=1;CalculatedDamage=0;
+DATA|Brand|CARD.BRAND|None|Skill|Rare|Self|False|0||HpLoss=1;StrengthPower=1;|0||HpLoss=1;StrengthPower=2;
+DATA|Break|CARD.BREAK|None|Attack|Ancient|AnyEnemy|False|1||Damage=20;VulnerablePower=5;|1||Damage=30;VulnerablePower=7;
+DATA|Breakthrough|CARD.BREAKTHROUGH|None|Attack|Common|AllEnemies|False|1||Damage=9;HpLoss=1;|1||Damage=13;HpLoss=1;
+DATA|Bully|CARD.BULLY|None|Attack|Uncommon|AnyEnemy|False|0||CalculationBase=4;ExtraDamage=2;CalculatedDamage=4;|0||CalculationBase=4;ExtraDamage=3;CalculatedDamage=4;
+DATA|BurningPact|CARD.BURNING_PACT|None|Skill|Uncommon|Self|False|1||Cards=2;|1||Cards=3;
+DATA|Cascade|CARD.CASCADE|None|Skill|Rare|Self|True|0|||0||
+DATA|Cinder|CARD.CINDER|None|Attack|Common|AnyEnemy|False|2||Damage=18;|2||Damage=24;
+DATA|Colossus|CARD.COLOSSUS|None|Skill|Uncommon|Self|False|1||Block=4;Colossus=1;|1||Block=7;Colossus=1;
+DATA|Conflagration|CARD.CONFLAGRATION|None|Attack|Rare|AllEnemies|False|1||Damage=2;HitCount=4;|1||Damage=2;HitCount=5;
+DATA|Corruption|CARD.CORRUPTION|None|Power|Ancient|Self|False|3||Power=1;|2||Power=1;
+DATA|CrimsonMantle|CARD.CRIMSON_MANTLE|None|Power|Rare|Self|False|1||CrimsonMantlePower=7;|1||CrimsonMantlePower=10;
+DATA|Cruelty|CARD.CRUELTY|None|Power|Uncommon|Self|False|1||CrueltyPower=25;|1||CrueltyPower=50;
+DATA|DarkEmbrace|CARD.DARK_EMBRACE|None|Power|Rare|Self|False|2|||1||
+DATA|DefendIronclad|CARD.DEFEND_IRONCLAD|None|Skill|Basic|Self|False|1||Block=5;|1||Block=8;
+DATA|DemonForm|CARD.DEMON_FORM|None|Power|Rare|Self|False|3||StrengthPower=3;|3||StrengthPower=4;
+DATA|DemonicShield|CARD.DEMONIC_SHIELD|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|0|Exhaust|CalculationBase=0;HpLoss=1;CalculationExtra=1;CalculatedBlock=0;|0||CalculationBase=0;HpLoss=1;CalculationExtra=1;CalculatedBlock=0;
+DATA|Dismantle|CARD.DISMANTLE|None|Attack|Uncommon|AnyEnemy|False|1||Damage=8;HitCount=2;|1||Damage=10;HitCount=2;
+DATA|Dominate|CARD.DOMINATE|None|Skill|Rare|AnyEnemy|False|1|Exhaust|VulnerablePower=1;StrengthPerVulnerable=1;|1|Exhaust|VulnerablePower=2;StrengthPerVulnerable=1;
+DATA|DrumOfBattle|CARD.DRUM_OF_BATTLE|None|Skill|Uncommon|Self|False|1||Cards=2;Energy=2;|1||Cards=2;Energy=3;
+DATA|EvilEye|CARD.EVIL_EYE|None|Skill|Uncommon|Self|False|1||Block=8;|1||Block=11;
+DATA|ExpectAFight|CARD.EXPECT_A_FIGHT|None|Skill|Uncommon|Self|False|3||Block=15;Energy=1;|3||Block=20;Energy=1;
+DATA|Feed|CARD.FEED|None|Attack|Rare|AnyEnemy|False|1|Exhaust|Damage=10;MaxHp=3;|1|Exhaust|Damage=12;MaxHp=4;
+DATA|FeelNoPain|CARD.FEEL_NO_PAIN|None|Power|Uncommon|Self|False|1||Power=3;|1||Power=4;
+DATA|FiendFire|CARD.FIEND_FIRE|None|Attack|Rare|AnyEnemy|False|2|Exhaust|Damage=7;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;|2|Exhaust|Damage=10;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;
+DATA|FightMe|CARD.FIGHT_ME|None|Attack|Uncommon|AnyEnemy|False|2||Damage=5;HitCount=2;StrengthPower=3;EnemyStrength=1;|2||Damage=6;HitCount=2;StrengthPower=4;EnemyStrength=1;
+DATA|FlameBarrier|CARD.FLAME_BARRIER|None|Skill|Uncommon|Self|False|2||Block=12;DamageBack=4;|2||Block=16;DamageBack=6;
+DATA|ForgottenRitual|CARD.FORGOTTEN_RITUAL|None|Skill|Uncommon|Self|False|1|Exhaust|Energy=3;|1|Exhaust|Energy=4;
+DATA|Havoc|CARD.HAVOC|None|Skill|Common|Self|False|1|||0||
+DATA|Headbutt|CARD.HEADBUTT|None|Attack|Common|AnyEnemy|False|1||Damage=9;|1||Damage=12;
+DATA|Hellraiser|CARD.HELLRAISER|None|Power|Rare|Self|False|2|||1||
+DATA|Hemokinesis|CARD.HEMOKINESIS|None|Attack|Uncommon|AnyEnemy|False|1||HpLoss=2;Damage=15;|1||HpLoss=2;Damage=20;
+DATA|HowlFromBeyond|CARD.HOWL_FROM_BEYOND|None|Attack|Uncommon|AllEnemies|False|3||Damage=18;|3||Damage=24;
+DATA|Impervious|CARD.IMPERVIOUS|None|Skill|Rare|Self|False|2|Exhaust|Block=30;|2|Exhaust|Block=40;
+DATA|InfernalBlade|CARD.INFERNAL_BLADE|None|Skill|Uncommon|Self|False|1|Exhaust||0|Exhaust|
+DATA|Inferno|CARD.INFERNO|None|Power|Uncommon|Self|False|1||InfernoPower=6;|1||InfernoPower=9;
+DATA|Inflame|CARD.INFLAME|None|Power|Uncommon|Self|False|1||StrengthPower=2;|1||StrengthPower=3;
+DATA|IronWave|CARD.IRON_WAVE|None|Attack|Common|AnyEnemy|False|1||Damage=5;Block=5;|1||Damage=7;Block=7;
+DATA|Juggernaut|CARD.JUGGERNAUT|None|Power|Rare|Self|False|2||JuggernautPower=6;|2||JuggernautPower=8;
+DATA|Juggling|CARD.JUGGLING|None|Power|Uncommon|Self|False|1|||1|Innate|
+DATA|Mangle|CARD.MANGLE|None|Attack|Rare|AnyEnemy|False|3||Damage=20;StrengthLoss=10;|3||Damage=26;StrengthLoss=15;
+DATA|Midnight|CARD.MIDNIGHT|MultiplayerOnly|Attack|Rare|AnyEnemy|False|12||Damage=60;|12||Damage=72;
+DATA|MoltenFist|CARD.MOLTEN_FIST|None|Attack|Common|AnyEnemy|False|1|Exhaust|Damage=10;|1|Exhaust|Damage=14;
+DATA|NotYet|CARD.NOT_YET|None|Skill|Rare|Self|False|2|Exhaust|Heal=10;|2|Exhaust|Heal=13;
+DATA|Offering|CARD.OFFERING|None|Skill|Rare|Self|False|0|Exhaust|HpLoss=6;Energy=2;Cards=3;|0|Exhaust|HpLoss=6;Energy=2;Cards=5;
+DATA|OneTwoPunch|CARD.ONE_TWO_PUNCH|None|Skill|Rare|Self|False|1||Attacks=1;|1||Attacks=2;
+DATA|Outrage|CARD.OUTRAGE|MultiplayerOnly|Attack|Uncommon|AnyEnemy|False|0||Damage=9;|0||Damage=13;
+DATA|PactsEnd|CARD.PACTS_END|None|Attack|Rare|AllEnemies|False|0||Damage=18;Cards=3;|0||Damage=24;Cards=3;
+DATA|PerfectedStrike|CARD.PERFECTED_STRIKE|None|Attack|Common|AnyEnemy|False|2||CalculationBase=6;ExtraDamage=2;CalculatedDamage=6;|2||CalculationBase=6;ExtraDamage=3;CalculatedDamage=6;
+DATA|Pillage|CARD.PILLAGE|None|Attack|Uncommon|AnyEnemy|False|1||Damage=6;|1||Damage=9;
+DATA|PommelStrike|CARD.POMMEL_STRIKE|None|Attack|Common|AnyEnemy|False|1||Damage=9;Cards=1;|1||Damage=10;Cards=2;
+DATA|PrimalForce|CARD.PRIMAL_FORCE|None|Skill|Rare|Self|False|0|||0||
+DATA|Pyre|CARD.PYRE|None|Power|Rare|Self|False|2||Energy=1;|2||Energy=2;
+DATA|Rage|CARD.RAGE|None|Skill|Uncommon|Self|False|0||Power=3;|0||Power=5;
+DATA|Rampage|CARD.RAMPAGE|None|Attack|Uncommon|AnyEnemy|False|1||Damage=10;Increase=5;|1||Damage=10;Increase=10;
+DATA|Rupture|CARD.RUPTURE|None|Power|Uncommon|Self|False|1||StrengthPower=1;|1||StrengthPower=2;
+DATA|SecondWind|CARD.SECOND_WIND|None|Skill|Uncommon|Self|False|1||Block=5;|1||Block=7;
+DATA|SetupStrike|CARD.SETUP_STRIKE|None|Attack|Common|AnyEnemy|False|1||Damage=7;StrengthPower=3;|1||Damage=9;StrengthPower=4;
+DATA|ShrugItOff|CARD.SHRUG_IT_OFF|None|Skill|Common|Self|False|1||Block=8;Cards=1;|1||Block=11;Cards=1;
+DATA|Spite|CARD.SPITE|None|Attack|Uncommon|AnyEnemy|False|0||Damage=5;HitCount=2;|0||Damage=5;HitCount=3;
+DATA|Stampede|CARD.STAMPEDE|None|Power|Uncommon|Self|False|2||Power=1;|1||Power=1;
+DATA|Stoke|CARD.STOKE|None|Skill|Rare|Self|False|1|||1||
+DATA|Stomp|CARD.STOMP|None|Attack|Uncommon|AllEnemies|False|3||Damage=12;|3||Damage=15;
+DATA|StoneArmor|CARD.STONE_ARMOR|None|Power|Uncommon|Self|False|1||PlatingPower=4;|1||PlatingPower=6;
+DATA|StrikeIronclad|CARD.STRIKE_IRONCLAD|None|Attack|Basic|AnyEnemy|False|1||Damage=6;|1||Damage=9;
+DATA|SwordBoomerang|CARD.SWORD_BOOMERANG|None|Attack|Common|RandomEnemy|False|1||Damage=3;HitCount=3;|1||Damage=3;HitCount=4;
+DATA|Tank|CARD.TANK|MultiplayerOnly|Power|Rare|Self|False|1||DamageIncrease=1.5;DamageDecrease=0.5;|0||DamageIncrease=1.5;DamageDecrease=0.5;
+DATA|Taunt|CARD.TAUNT|None|Skill|Common|AnyEnemy|False|1||Block=6;VulnerablePower=1;|1||Block=7;VulnerablePower=2;
+DATA|TearAsunder|CARD.TEAR_ASUNDER|None|Attack|Rare|AnyEnemy|False|2||Damage=5;Repeat=1;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;|2||Damage=7;Repeat=1;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;
+DATA|Thrash|CARD.THRASH|None|Attack|Rare|AnyEnemy|False|1||Damage=4;HitCount=2;|1||Damage=6;HitCount=2;
+DATA|Thunderclap|CARD.THUNDERCLAP|None|Attack|Common|AllEnemies|False|1||Damage=4;VulnerablePower=1;|1||Damage=7;VulnerablePower=1;
+DATA|Tremble|CARD.TREMBLE|None|Skill|Common|AnyEnemy|False|1|Exhaust|VulnerablePower=3;|1|Exhaust|VulnerablePower=4;
+DATA|TrueGrit|CARD.TRUE_GRIT|None|Skill|Common|Self|False|1||Block=7;|1||Block=9;
+DATA|TwinStrike|CARD.TWIN_STRIKE|None|Attack|Common|AnyEnemy|False|1||Damage=5;HitCount=2;|1||Damage=7;HitCount=2;
+DATA|Unmovable|CARD.UNMOVABLE|None|Power|Rare|Self|False|2|||1||
+DATA|Unrelenting|CARD.UNRELENTING|None|Attack|Uncommon|AnyEnemy|False|2||Damage=14;|2||Damage=20;
+DATA|Uppercut|CARD.UPPERCUT|None|Attack|Uncommon|AnyEnemy|False|2||Damage=13;Power=1;|2||Damage=13;Power=2;
+DATA|Vicious|CARD.VICIOUS|None|Power|Uncommon|Self|False|1||Cards=1;|1||Cards=2;
+DATA|Whirlwind|CARD.WHIRLWIND|None|Attack|Uncommon|AllEnemies|True|0||Damage=5;|0||Damage=8;
+DATA|ByrdonisEgg|CARD.BYRDONIS_EGG|None|Quest|Quest|None|False|0|Unplayable|
+DATA|Peck|CARD.PECK|None|Attack|Event|AnyEnemy|False|1||Damage=2;HitCount=3;|1||Damage=2;HitCount=4;
+DATA|ToricToughness|CARD.TORIC_TOUGHNESS|None|Skill|Event|Self|False|2||Turns=2;Block=5;|2||Turns=2;Block=7;
+DATA|SporeMind|CARD.SPORE_MIND|None|Curse|Curse|None|False|1|Exhaust|
+DATA|PoorSleep|CARD.POOR_SLEEP|None|Curse|Curse|None|False|0|Unplayable,Retain|
+DATA|Guilty|CARD.GUILTY|None|Curse|Curse|None|False|0|Unplayable|Combats=5;
+DATA|Clumsy|CARD.CLUMSY|None|Curse|Curse|None|False|0|Unplayable,Ethereal|
+DATA|GiantRock|CARD.GIANT_ROCK|None|Attack|Token|AnyEnemy|False|1||Damage=20;|1||Damage=24;
+DATA|ByrdSwoop|CARD.BYRD_SWOOP|None|Attack|Event|AnyEnemy|False|0||Damage=14;|0||Damage=18;
+DATA|Finesse|CARD.FINESSE|None|Skill|Uncommon|Self|False|0||Block=4;Cards=1;|0||Block=7;Cards=1;
+EVENT|AromaOfChaos|EVENT.AROMA_OF_CHAOS|
+EVENT|ByrdonisNest|EVENT.BYRDONIS_NEST|MaxHp=7;Card=0
+EVENT|DenseVegetation|EVENT.DENSE_VEGETATION|Gold=0;Heal=0;HpLoss=8
+EVENT|JungleMazeAdventure|EVENT.JUNGLE_MAZE_ADVENTURE|SoloGold=150;SoloHp=18;JoinForcesGold=50
+EVENT|LuminousChoir|EVENT.LUMINOUS_CHOIR|Gold=149
+EVENT|MorphicGrove|EVENT.MORPHIC_GROVE|MaxHp=5
+EVENT|SapphireSeed|EVENT.SAPPHIRE_SEED|Enchantment=0;Heal=9
+EVENT|SunkenStatue|EVENT.SUNKEN_STATUE|Relic=0;Gold=111;HpLoss=7
+EVENT|TabletOfTruth|EVENT.TABLET_OF_TRUTH|SmashHPGain=20;DecipherMaxHpLoss=3
+EVENT|UnrestSite|EVENT.UNREST_SITE|Heal=0;MaxHpLoss=8
+EVENT|Wellspring|EVENT.WELLSPRING|BatheCurses=1
+EVENT|WhisperingHollow|EVENT.WHISPERING_HOLLOW|Gold=35;HpLoss=9
+EVENT|WoodCarvings|EVENT.WOOD_CARVINGS|BirdCard=0;SnakeEnchantment=0;ToricCard=0
+EVENT|BrainLeech|EVENT.BRAIN_LEECH|RipHpLoss=5;RewardCount=1;CardChoiceCount=1;FromCardChoiceCount=5
+EVENT|CrystalSphere|EVENT.CRYSTAL_SPHERE|UncoverFutureCost=50;UncoverFutureProphesizeCount=3;PaymentPlanCount=6;CurseTitle=0
+EVENT|DollRoom|EVENT.DOLL_ROOM|TakeTimeHpLoss=5;ExamineHpLoss=15
+EVENT|FakeMerchant|EVENT.FAKE_MERCHANT|
+EVENT|MuseumOfTorture|EVENT.MUSEUM_OF_TORTURE|MaxHp=10
+EVENT|PotionCourier|EVENT.POTION_COURIER|FoulPotions=3
+EVENT|RanwidTheElder|EVENT.RANWID_THE_ELDER|Gold=100;Potion=0;Relic=0
+EVENT|RelicTrader|EVENT.RELIC_TRADER|TopRelicOwned=0;TopRelicNew=0;MiddleRelicOwned=0;MiddleRelicNew=0;BottomRelicOwned=0;BottomRelicNew=0
+EVENT|RoomFullOfCheese|EVENT.ROOM_FULL_OF_CHEESE|Damage=14
+EVENT|SelfHelpBook|EVENT.SELF_HELP_BOOK|Enchantment1=0;Enchantment2=0;Enchantment3=0;Enchantment1Amount=2;Enchantment2Amount=2;Enchantment3Amount=2
+EVENT|SlipperyBridge|EVENT.SLIPPERY_BRIDGE|RandomCard=0;HpLoss=3
+EVENT|StoneOfAllTime|EVENT.STONE_OF_ALL_TIME|DrinkRandomPotion=0;DrinkMaxHpGain=10;PushHpLoss=6;PushVigorousAmount=8
+EVENT|Symbiote|EVENT.SYMBIOTE|Enchantment=0;Cards=1
+EVENT|TeaMaster|EVENT.TEA_MASTER|BoneTeaCost=50;EmberTeaCost=150;BoneTeaDescription=0;EmberTeaDescription=0;TeaOfDiscourtesyDescription=0
+EVENT|TheFutureOfPotions|EVENT.THE_FUTURE_OF_POTIONS|
+EVENT|TheLegendsWereTrue|EVENT.THE_LEGENDS_WERE_TRUE|Damage=8
+EVENT|ThisOrThat|EVENT.THIS_OR_THAT|HpLoss=6;Gold=0;Curse=0
+EVENT|WarHistorianRepy|EVENT.WAR_HISTORIAN_REPY|
+EVENT|WelcomeToWongos|EVENT.WELCOME_TO_WONGOS|BargainBinCost=100;MysteryBoxCost=300;FeaturedItemCost=200;MysteryBoxRelicCount=3;MysteryBoxCombatCount=5;WongoPointAmount=0;RemainingWongoPointAmount=0;TotalWongoBadgeAmount=0;RandomRelic=0
+RELIC|BoneTea|Combats=1
+RELIC|EmberTea|Combats=5;StrengthPower=2
+RELIC|TeaOfDiscourtesy|Heal=1;Combats=1;DazedCount=2
+RELIC|ChosenCheese|MaxHp=1
+RELIC|Byrdpip|Repeat=6

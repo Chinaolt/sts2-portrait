@@ -1,0 +1,74 @@
+Runtime 9.0.17
+BEGIN Assembly
+6672e056-6803-48b0-bd60-8036a84e7fbd
+PASS Assembly
+BEGIN TestMode
+PASS TestMode
+BEGIN VanillaMods
+Mod state=Skipped; external types=0
+PASS VanillaMods
+BEGIN ModelDb.Init
+Registered models=1868
+PASS ModelDb.Init
+BEGIN ModelIdSerializationCache.Init
+PASS ModelIdSerializationCache.Init
+BEGIN ModelDb.InitIds
+PASS ModelDb.InitIds
+2
+AllWeakEncounters|DevotedSculptorWeak|ENCOUNTER.DEVOTED_SCULPTOR_WEAK
+AllWeakEncounters|ScrollsOfBitingWeak|ENCOUNTER.SCROLLS_OF_BITING_WEAK
+AllWeakEncounters|TurretOperatorWeak|ENCOUNTER.TURRET_OPERATOR_WEAK
+AllRegularEncounters|AxebotsNormal|ENCOUNTER.AXEBOTS_NORMAL
+AllRegularEncounters|ConstructMenagerieNormal|ENCOUNTER.CONSTRUCT_MENAGERIE_NORMAL
+AllRegularEncounters|FabricatorNormal|ENCOUNTER.FABRICATOR_NORMAL
+AllRegularEncounters|FrogKnightNormal|ENCOUNTER.FROG_KNIGHT_NORMAL
+AllRegularEncounters|GlobeHeadNormal|ENCOUNTER.GLOBE_HEAD_NORMAL
+AllRegularEncounters|OwlMagistrateNormal|ENCOUNTER.OWL_MAGISTRATE_NORMAL
+AllRegularEncounters|ScrollsOfBitingNormal|ENCOUNTER.SCROLLS_OF_BITING_NORMAL
+AllRegularEncounters|SlimedBerserkerNormal|ENCOUNTER.SLIMED_BERSERKER_NORMAL
+AllRegularEncounters|TheLostAndForgottenNormal|ENCOUNTER.THE_LOST_AND_FORGOTTEN_NORMAL
+AllEliteEncounters|KnightsElite|ENCOUNTER.KNIGHTS_ELITE
+AllEliteEncounters|MechaKnightElite|ENCOUNTER.MECHA_KNIGHT_ELITE
+AllEliteEncounters|SoulNexusElite|ENCOUNTER.SOUL_NEXUS_ELITE
+AllBossEncounters|AeonglassBoss|ENCOUNTER.AEONGLASS_BOSS
+AllBossEncounters|QueenBoss|ENCOUNTER.QUEEN_BOSS
+AllBossEncounters|TestSubjectBoss|ENCOUNTER.TEST_SUBJECT_BOSS
+AllMonsters|Axebot|MONSTER.AXEBOT
+AllMonsters|PunchConstruct|MONSTER.PUNCH_CONSTRUCT
+AllMonsters|CubexConstruct|MONSTER.CUBEX_CONSTRUCT
+AllMonsters|DevotedSculptor|MONSTER.DEVOTED_SCULPTOR
+AllMonsters|Aeonglass|MONSTER.AEONGLASS
+AllMonsters|Fabricator|MONSTER.FABRICATOR
+AllMonsters|Guardbot|MONSTER.GUARDBOT
+AllMonsters|Noisebot|MONSTER.NOISEBOT
+AllMonsters|Zapbot|MONSTER.ZAPBOT
+AllMonsters|Stabbot|MONSTER.STABBOT
+AllMonsters|FrogKnight|MONSTER.FROG_KNIGHT
+AllMonsters|GlobeHead|MONSTER.GLOBE_HEAD
+AllMonsters|FlailKnight|MONSTER.FLAIL_KNIGHT
+AllMonsters|SpectralKnight|MONSTER.SPECTRAL_KNIGHT
+AllMonsters|MagiKnight|MONSTER.MAGI_KNIGHT
+AllMonsters|MechaKnight|MONSTER.MECHA_KNIGHT
+AllMonsters|OwlMagistrate|MONSTER.OWL_MAGISTRATE
+AllMonsters|Queen|MONSTER.QUEEN
+AllMonsters|TorchHeadAmalgam|MONSTER.TORCH_HEAD_AMALGAM
+AllMonsters|ScrollOfBiting|MONSTER.SCROLL_OF_BITING
+AllMonsters|SlimedBerserker|MONSTER.SLIMED_BERSERKER
+AllMonsters|SoulNexus|MONSTER.SOUL_NEXUS
+AllMonsters|TestSubject|MONSTER.TEST_SUBJECT
+AllMonsters|TheLost|MONSTER.THE_LOST
+AllMonsters|TheForgotten|MONSTER.THE_FORGOTTEN
+AllMonsters|LivingShield|MONSTER.LIVING_SHIELD
+AllMonsters|TurretOperator|MONSTER.TURRET_OPERATOR
+AllAncients|Nonupeipe|EVENT.NONUPEIPE
+AllAncients|Tanx|EVENT.TANX
+AllAncients|Vakuu|EVENT.VAKUU
+AllEvents|BattlewornDummy|EVENT.BATTLEWORN_DUMMY
+AllEvents|GraveOfTheForgotten|EVENT.GRAVE_OF_THE_FORGOTTEN
+AllEvents|HungryForMushrooms|EVENT.HUNGRY_FOR_MUSHROOMS
+AllEvents|Reflections|EVENT.REFLECTIONS
+AllEvents|RoundTeaParty|EVENT.ROUND_TEA_PARTY
+AllEvents|ShrineOfTheWarlord|EVENT.SHRINE_OF_THE_WARLORD
+AllEvents|ThermaeNonupeipe|EVENT.THERMAE_NONUPEIPE
+AllEvents|TinkerTime|EVENT.TINKER_TIME
+AllEvents|Trial|EVENT.TRIAL

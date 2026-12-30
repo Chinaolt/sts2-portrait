@@ -1,0 +1,29 @@
+body>.castCard{position:fixed;pointer-events:none;z-index:24;width:clamp(64px,12dvh,98px);height:clamp(100px,18dvh,151px);left:50%;top:52%;translate:-50% -50%;box-shadow:inset 0 0 0 4px var(--inner),0 0 0 2px #efcc88,0 8px 20px #0009;text-align:center}
+body>.castCard[data-auto="1"]{box-shadow:inset 0 0 0 4px var(--inner),0 0 0 2px #ffe695,0 0 22px #ffad28}
+body>.castCard.waiting{opacity:.48;translate:-125% -44%;scale:.72}
+body>.castCard small{color:#ffe09f}
+body>.slashFX{height:7px;background:#fff7de;box-shadow:0 0 7px #ff7222,0 0 18px #ff3a00}
+body>.hitNumber{font-size:29px}
+#cycle{justify-content:space-between}
+
+
+#foes:has(.foe){align-items:safe center}
+
+body>.castCard.compact{width:108px;height:40px;display:flex;justify-content:center}
+body>.castCard.compact :is(.cap,.art,small){display:none}
+body>.castCard.compact b{font-size:13px}
+body>.castCard.compact.waiting{visibility:hidden}
+.aimRay{position:fixed;pointer-events:none;z-index:23;height:3px;transform-origin:left center;background:linear-gradient(90deg,#ffca3a77,#ffe281);box-shadow:0 0 8px #ffa31a}
+.aimRay:after{content:"";position:absolute;right:-2px;top:-6px;border-left:14px solid #ffe281;border-block:7px solid transparent}
+.foe.knockedOut{opacity:.33;filter:grayscale(1)}
+.phaseTitle{position:fixed;top:41%;left:0;right:0;z-index:80;text-align:center;color:#ffe093;font:bold clamp(28px,9vw,46px)/1.2 system-ui;letter-spacing:.1em;text-shadow:0 3px 4px #160f08,0 0 18px #d7832a8c;background:linear-gradient(90deg,transparent,#080e19e6 22%,#080e19e6 78%,transparent);padding:16px 0;pointer-events:none}
+.phaseTitle small{display:block;font:600 14px system-ui;letter-spacing:.12em;margin-top:5px;color:#fff3c8}
+.phaseTitle:before,.phaseTitle:after{content:"";position:absolute;inset:0 10% auto;height:1px;background:linear-gradient(90deg,transparent,#ffc55a,transparent)}
+.phaseTitle:after{top:auto;bottom:0}
+.flareTrail{position:fixed;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none;z-index:50;filter:drop-shadow(0 0 4px #ff7015)}
+.forgeStar{position:absolute;z-index:4;aspect-ratio:1;background:currentColor;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%);pointer-events:none}
+#changeStage .cooled .caption{color:#b7d6fa}
+#changeStage .cooled .face{box-shadow:inset 0 0 0 var(--trim) var(--inner),0 0 24px #87a8d6}
+body>.windSweep{position:fixed;pointer-events:none;z-index:23;width:min(88vw,430px);height:20px;border-radius:50%;border-bottom:3px solid #fff3ce;box-shadow:0 6px 7px -5px #ffa542,0 -10px 0 -8px #fff7de}
+body>.hitNumber{z-index:32;-webkit-text-stroke:1px #381210;paint-order:stroke fill;text-shadow:0 1px 3px #000,0 0 7px #100601}
+body>.castCard.waiting{opacity:.81;scale:.8}

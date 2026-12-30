@@ -1,0 +1,103 @@
+{
+ "WeakEncounters": {
+  "BowlbugsWeak": "盛碗虫",
+  "ExoskeletonsWeak": "外骨骼虫",
+  "ThievingHopperWeak": "偷窃草蜢",
+  "TunnelerWeak": "地道虫"
+ },
+ "RegularEncounters": {
+  "BowlbugsNormal": "盛碗虫群",
+  "ChompersNormal": "一对自动机械",
+  "ExoskeletonsNormal": "许多外骨骼虫",
+  "HunterKillerNormal": "猎人杀手",
+  "LouseProgenitorNormal": "虱虫之祖",
+  "MytesNormal": "一群异螨",
+  "OvicopterNormal": "直飞产卵虫",
+  "SlumberingBeetleNormal": "熟睡派对",
+  "SpinyToadNormal": "棘刺蟾蜍",
+  "TheObscuraNormal": "胧光怪"
+ },
+ "EliteEncounters": {
+  "DecimillipedeElite": "残杀千足虫",
+  "EntomancerElite": "蜂群术士",
+  "InfestedPrismsElite": "感染棱柱"
+ },
+ "BossEncounters": {
+  "KaiserCrabBoss": "帝皇蟹",
+  "KnowledgeDemonBoss": "知识恶魔",
+  "TheInsatiableBoss": "无厌沙虫"
+ },
+ "Monsters": {
+  "BowlbugEgg": "盛碗虫（卵）",
+  "BowlbugSilk": "盛碗虫（丝）",
+  "BowlbugNectar": "盛碗虫（蜜）",
+  "BowlbugRock": "盛碗虫（石）",
+  "Chomper": "啃咬机",
+  "DecimillipedeSegmentFront": "残杀千足虫",
+  "DecimillipedeSegmentMiddle": "残杀千足虫",
+  "DecimillipedeSegmentBack": "残杀千足虫",
+  "Entomancer": "蜂群术士",
+  "Exoskeleton": "外骨骼虫",
+  "HunterKiller": "猎人杀手",
+  "Crusher": "碾碎爪",
+  "Rocket": "火箭",
+  "InfestedPrism": "感染棱柱",
+  "KnowledgeDemon": "知识恶魔",
+  "LouseProgenitor": "虱虫之祖",
+  "Myte": "异螨",
+  "Ovicopter": "直飞产卵虫",
+  "ToughEgg": "结实的卵",
+  "SlumberingBeetle": "熟睡甲虫",
+  "SpinyToad": "棘刺蟾蜍",
+  "TheInsatiable": "无厌沙虫",
+  "TheObscura": "胧光怪",
+  "Parafright": "寄生惧魔",
+  "ThievingHopper": "偷窃草蜢",
+  "Tunneler": "地道虫",
+  "MysteriousKnight": "神秘骑士"
+ },
+ "Ancients": {
+  "Orobas": "欧洛巴斯",
+  "Pael": "佩尔",
+  "Tezcatara": "特兹卡塔拉"
+ },
+ "Events": {
+  "Amalgamator": "熔合者",
+  "Bugslayer": "害虫杀手",
+  "ColorfulPhilosophers": "色彩哲学家",
+  "ColossalFlower": "巨大花卉",
+  "FieldOfManSizedHoles": "人形洞穴之地",
+  "InfestedAutomaton": "被寄生的自动机械",
+  "LostWisp": "迷失鬼火",
+  "SpiritGrafter": "灵魂嫁接者",
+  "TheLanternKey": "灯火钥匙",
+  "ZenWeaver": "修禅织网者"
+ },
+ "items": {
+  "ElectricShrymp": "放电异虾",
+  "GlassEye": "玻璃眼珠",
+  "AlchemicalCoffer": "炼金箱",
+  "Driftwood": "浮木",
+  "RadiantPearl": "发光珍珠",
+  "SandCastle": "沙堡",
+  "PaelsLegion": "佩尔的士兵",
+  "PaelsFlesh": "佩尔之肉",
+  "PaelsHorn": "佩尔之角",
+  "PaelsTears": "佩尔之泪",
+  "PaelsWing": "佩尔之翼",
+  "PaelsEye": "佩尔之眼",
+  "PaelsBlood": "佩尔之血",
+  "NutritiousSoup": "营养汤",
+  "VeryHotCocoa": "烫嘴可可",
+  "YummyCookie": "美味饼干",
+  "BiiigHug": "大～抱抱",
+  "Storybook": "故事书",
+  "ToastyMittens": "烘焙手套",
+  "GoldenCompass": "黄金罗盘",
+  "PumpkinCandle": "南瓜蜡烛",
+  "ToyBox": "玩具盒",
+  "SealOfGold": "黄金印",
+  "LostWisp": "迷失鬼火",
+  "PollinousCore": "花粉核心"
+ }
+}
