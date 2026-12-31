@@ -35,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v1.0.3　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v1.0.4　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -43,12 +43,21 @@ function grant(k,next){
  sfx.play("relic_get");run.owned.push(k);
  const d=run.deck,t=relicName(k);
  function select(filter,fn,n=1,optional=false){
-  const opts=d.flatMap((key,i)=>filter(key)?[[(i+1)+" · "+cn(key)+"　"+card(key)[4],()=>{fn(i);if(n>1)select(filter,fn,n-1,optional);else next()}]]:[]);
-  if(!opts.length)return next();
-  if(optional)opts.push(["完成",next]);menu(t,relicData[k][2],opts)
+  const ids=d.flatMap((key,i)=>filter(key)?[i]:[]),limit=Math.min(n,ids.length);
+  if(!limit)return next();
+  deckView(ids.map(i=>d[i]),t+" · "+relicData[k][2],{min:optional?1:limit,max:limit,required:!optional,cancel:optional?next:null,pick:rows=>{
+   rows.map(j=>ids[j]).sort((a,b)=>b-a).forEach(i=>fn(i));next()
+  }})
  }
  function enchant(tag,ok,n=1){select(c=>changeable(c)&&!c.includes("@")&&ok(card(c)[6]||card(c)[0]),i=>d[i]=attach(d[i],tag),n,n>1)}
  switch(k){
+ case "SwordOfStone":run.counts[k]=0;break;
+ case "ArchaicTooth":return select(c=>!!ancientCards[plain(c)],i=>d[i]=ancientCards[plain(d[i])]+(d[i].endsWith("+")?"+":""));
+ case "TouchOfOrobas":{
+  const index=run.owned.findIndex(key=>ancientRelics[key]);
+  if(index>=0)run.owned[index]=ancientRelics[run.owned[index]];
+  break
+ }
  case "PaelsHorn":addCard("Relax");addCard("Relax");break;
  case "LoomingFruit":gainMax(31);break;
  case "SignetRing":coins(888);break;
@@ -150,7 +159,7 @@ function showOffer(title,{keys,note},next,info="",rerolled=false){
  if(has("Driftwood")&&!rerolled)button(el("options"),"重掷一次",()=>{
   el("choice").close();
   const last=[],fresh=keys.map(k=>{
-   const d=card(k),pool=d[0]==="无色"?samples.filter(a=>a[0]==="无色"):rolePool(roleOf(d[5]));
+   const d=card(k),pool=has("DingyRug")?rewardPool(rewards):d[0]==="无色"?samples.filter(a=>a[0]==="无色"):rolePool(roleOf(d[5]));
    const chosen=pick(pool.filter(a=>a[1]===d[1]&&!last.includes(a[5])&&a[5]!==plain(k)))||d;
    last.push(chosen[5]);
    return chosen[5]+(enchantKey(k)?"@"+enchantKey(k):"")+(k.endsWith("+")&&canUpgrade(chosen[5])?"+":"")

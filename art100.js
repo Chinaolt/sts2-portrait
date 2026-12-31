@@ -34,7 +34,7 @@ function artCard(node,id){
 }
 function creatureArt(btn,key,i){
  const part=key==="Crusher"||key==="Rocket";
- const tag=btn.querySelector(".sigil"),pic=artImage("pose",part?"KaiserCrab":key,"foePic");
+ const tag=btn.querySelector(".sigil"),pic=artImage("pose",part?"KaiserCrab":key,"foePic")||(nodes[current]?.type==="Boss"?artImage("boss",(nodes[current].boss||run.boss)+"icon","foePic"):null);
  if(part&&pic){pic.classList.add("crabPart",key);pic.alt="帝皇蟹"}
  if(pic){tag.textContent=String.fromCharCode(65+i);tag.append(pic);tag.classList.add("posed")}
 }

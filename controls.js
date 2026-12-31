@@ -15,10 +15,11 @@ function upgraded(k){
 }
 const canUpgrade=k=>!!k&&!k.endsWith("+")&&!!changes[plain(k)];
 function smith(){
- const options=run.deck.map((k,i)=>[k,i]).filter(([k])=>canUpgrade(k)).map(([k,i])=>[
-  (i+1)+" · "+cn(k)+" → "+cn(k+"+")+"　"+card(k+"+")[3]+" 费\n"+card(k+"+")[4],
-  ()=>menu("确认强化 "+cn(k)+"？","原牌　"+card(k)[3]+" 费　"+card(k)[4]+"\n强化　"+card(k+"+")[3]+" 费　"+card(k+"+")[4],[["强化并离开",()=>{run.deck[i]=k+"+";campDone("smith")},"primary"],["重选",smith]])]);
- menu("锻造","本次可永久强化一张。",options.concat([["返回休息处",camp]]))
+ const ids=run.deck.flatMap((k,i)=>canUpgrade(k)?[i]:[]);
+ deckView(ids.map(i=>run.deck[i]),"锻造 · 选择一张牌",{cancel:camp,pick:([j])=>{
+  const i=ids[j],k=run.deck[i];
+  menu("确认强化 "+cn(k)+"？",card(k)[4]+"\n→ "+card(k+"+")[4],[["强化并离开",()=>{run.deck[i]=k+"+";campDone("smith")},"primary"],["重选",smith]])
+ }})
 }
 let stats=[],playerState=[];
 function shortPower(name,n,count){

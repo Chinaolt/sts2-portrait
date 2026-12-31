@@ -4,11 +4,11 @@
 
 ## Android 安装
 
-从 [v1.0.3 发布页](https://github.com/Chinaolt/sts2-portrait/releases/tag/v1.0.3) 下载 **Portrait-v1.0.3-Android.apk**。请保留原存档，安装前核对文件的 SHA-256。
+从 [v1.0.4 发布页](https://github.com/Chinaolt/sts2-portrait/releases/tag/v1.0.4) 下载 **Portrait-v1.0.4-Android.apk**。请保留原存档，安装前核对文件的 SHA-256。
 
-`81e3e08dfabde7a544688dc056c8b2a363336179c68876c00610b4cbed737b11`
+`d23efef68232eebb0d5c961ffa2163abe95046b3c3278f58b810fb30e65bd88b`
 
-本版增加敌我战斗音效，可在设置里调节音量。部分动作使用通用采样。详见[更新日志](CHANGELOG.md)。
+本版调整战斗选牌顺序、跨幕任务与事件界面，补充偷窃草蜢机制及实验体阶段立绘。详见[更新日志](CHANGELOG.md)。
 
 ## 源码结构
 

@@ -75,3 +75,12 @@ img{user-select:none;-webkit-user-drag:none;pointer-events:none}
 header #soundToggle{padding:0 4px;min-width:30px;font-size:14px}
 @media(max-width:380px){header button{padding:0 5px}header #turn{font-size:12px}header{gap:3px}}
 @media(max-width:338px){header button{padding:0 3px;font-size:12px}header #turn{font-size:11px}}
+
+#choice.eventWindow{padding-top:0;max-height:95dvh;overflow-y:auto}
+#eventBar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px;background:#14232dfc;padding:8px 0;border-bottom:1px solid #dfbd7f66}
+#eventBar strong{grid-column:1/-1;color:#ffdf9c;font-size:16px}
+#eventBar .eventItems{display:flex;min-width:0;align-items:center;overflow:auto;gap:4px;touch-action:pan-x}
+#eventBar .eventItems button{flex:none;width:42px;height:42px;padding:0;min-height:0;font-size:11px}
+#choice.eventWindow #options{width:86%;margin-left:auto;display:grid;grid-template-columns:1fr}
+#choice.eventWindow #options button{text-align:left;overflow-wrap:anywhere}
+#choice.eventWindow #sceneArt{max-height:28dvh;object-fit:contain}

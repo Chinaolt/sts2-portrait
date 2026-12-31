@@ -9,7 +9,7 @@ function bake(item){
   if(!data.findSkin(process.argv[2])){console.error(data.skins.map(sk=>sk.name).join());process.exit(2)}
   sk.setSkinByName(process.argv[2]);sk.setSlotsToSetupPose()
  }
- const anim=data.animations.find(a=>/^idle$/i.test(a.name))||data.animations.find(a=>/idle/i.test(a.name))
+ const anim=data.animations.find(a=>a.name===process.env.POSE_ANIM)||data.animations.find(a=>/^idle$/i.test(a.name))||data.animations.find(a=>/idle/i.test(a.name))
  if(anim)anim.apply(sk,0,0.17,true,[],1,S.MixBlend.replace,S.MixDirection.mixIn)
  sk.updateWorldTransform(S.Physics.update)
  const imgs=atlas.pages.map((p,i)=>({w:p.width,h:p.height,pix:load(i+".rgba")}))

@@ -26,6 +26,8 @@ function mapLayout(graph){
  return {height,rows,xy,columns:right-left+1}
 }
 function roomLabel(node){
+ if(node.spoils)return roomText[node.type]+" · 藏宝图 +"+node.spoils+" 金币";
+ if(node.history)return "灯火钥匙 · 战史学家";
  if(node.type==="Ancient"&&isGlory())return glory.Ancients[run.ancient];
  if(node.type==="Ancient"&&isHive())return hive.Ancients[run.ancient]||"古神";
  if(node.type==="Ancient"&&isPort())return "港口补给";

@@ -1,4 +1,4 @@
-const events={...underdocks.Events,...glory.Events,...hive.Events,
+const events={WarHistorianRepy:"战史学家 · 付袭",...underdocks.Events,...glory.Events,...hive.Events,
  AromaOfChaos:"混沌芳香",ByrdonisNest:"多尼斯异鸟巢",DenseVegetation:"茂密的植被",JungleMazeAdventure:"丛林迷宫奇遇",LuminousChoir:"冷光合唱团",MorphicGrove:"变形灵林谷",SapphireSeed:"蓝宝石种子",SunkenStatue:"沉没雕像",TabletOfTruth:"真理石板",UnrestSite:"无休之处",Wellspring:"泉水",WhisperingHollow:"低语空谷",WoodCarvings:"木雕",
  BrainLeech:"脑蛭",RoomFullOfCheese:"满屋芝士",SelfHelpBook:"自助指南",SlipperyBridge:"滑脚木桥",TeaMaster:"茶艺大师",TheFutureOfPotions:"药水的未来？",TheLegendsWereTrue:"传说是真的",ThisOrThat:"这个还是那个？"
 };
@@ -59,7 +59,7 @@ function startBuffs(frame){
  if(str)buffs.push("dev,StrengthPower,0,"+(str+Number(p.StrengthPower||0)));
  if(has("BeltBuckle")&&!run.potions.length)buffs.push("dev,DexterityPower,0,"+(2+Number(p.DexterityPower||0)));
  if(run.teaReady)buffs.push("dev,energy,0,"+(2+Number(a[5])));
- if(battleStart.free)buffs.push("dev,add,"+battleStart.free);
+
  return buffs
 }
 function afterFight(room,noDrop=false){
@@ -73,6 +73,7 @@ function afterFight(room,noDrop=false){
  return drop?rollPotion():null
 }
 function eligible(id){
+ if(id==="WarHistorianRepy"||run.act>=3&&["TheLegendsWereTrue","TheLanternKey"].includes(id))return false;
  const r=run,d=r.deck;
  if(id==="WuppyInTrouble")return !has("Wuppy");
  if(id==="DrowningBeacon")return !has("FresnelLens")&&r.max>13;
@@ -92,7 +93,7 @@ function startEvent(id){
  const title="？ "+events[id],info=()=>"生命 "+r.hp+" / "+r.max+"　金币 "+r.gold+"　药水 "+r.potions.length+"/"+slots();
  function show(opts,msg=""){
   if(!opts.some(o=>o[1]))opts.push(["离开",finish]);
-  menu(title,info()+(msg?"\n"+msg:""),opts)
+  menu(title,msg,opts)
  }
  function done(){if(r.hp<=0){r.hp=0;r.finished=true;return menu("本局结束",events[id]+"中失去了最后的生命。",[["查看路线",finish]])}finish()}
  const pay=(amount,fn=done)=>()=>{r.hp-=amount;if(r.hp<=0)done();else fn()};
@@ -103,15 +104,15 @@ function startEvent(id){
   show([["继续",done]],got.join("、")||"药水栏已满")
  }
  function relic(){relicLoot(1,done)}
- function choose(msg,filter,apply,count=1,selected=[]){
-  const list=d.flatMap((k,i)=>filter(k)&&!selected.includes(i)?[[(i+1)+" · "+cn(k)+"　"+card(k)[4],()=>{
-   const ids=[...selected,i];if(ids.length<count)return choose(msg,filter,apply,count,ids);
-   ids.sort((a,b)=>b-a).forEach(j=>apply(j));done()
-  }]]:[]);
-  show(list,msg+" · 还需选择 "+(count-selected.length)+" 张")
+ function choose(msg,filter,apply,count=1){
+  const ids=d.flatMap((k,i)=>filter(k)?[i]:[]);
+  if(ids.length<count)return show([["离开",done]],"符合条件的牌不足");
+  deckView(ids.map(i=>d[i]),msg+" · 选择 "+count+" 张",{required:true,min:count,max:count,pick:rows=>{
+   rows.map(i=>ids[i]).sort((a,b)=>b-a).forEach(i=>apply(i));done()
+  }})
  }
  function draft(list,n=1){
-  show(list.map(c=>[c[2]+" · "+tiers[c[1]]+"　"+c[4],()=>{addCard(c[5]);if(n>1)draft(list.filter(x=>x!==c),n-1);else done()}]),"选择 "+n+" 张加入牌组")
+  deckView(list.map(c=>c[5]),"选择 "+n+" 张加入牌组",{required:true,min:n,max:n,pick:rows=>{rows.forEach(i=>addCard(list[i][5]));done()}})
  }
  function transform(n=1){choose("变化",changeable,i=>d[i]=pick(rewards.filter(a=>a[5]!==plain(d[i])))[5],n)}
  function upgrade(){choose("升级",canUpgrade,i=>d[i]+="+")}
@@ -119,8 +120,13 @@ function startEvent(id){
   const ok=k=>!k.includes("@")&&changeable(k)&&test(k);
   return [enchantNames[type]+" · "+desc,d.some(ok)?()=>choose("附魔 · "+enchantNames[type],ok,i=>d[i]=plain(d[i])+"@"+type+(d[i].endsWith("+")?"+":"")):null]
  }
+ function soul(){
+  const ok=k=>!k.includes("@")&&changeable(k)&&/(^|。)\s*消耗。/.test(card(k)[4]);
+  return ["灵魂之力 · 移除一张牌的消耗，获得腐朽",d.some(ok)?()=>choose("移除消耗",ok,i=>{d[i]=attach(d[i],"SoulsPower");addCard("Decay")}):null]
+ }
  function bridge(){
-  const i=pick(d.map((_,i)=>i));
+  const i=pick(d.flatMap((k,j)=>card(k)[4].includes("永恒")||["Greed","AscendersBane","Folly"].includes(plain(k))?[]:[j]));
+  if(i===undefined)return show([["离开",done]],"没有可移除的卡牌");
   show([["松手 · 移除 "+cn(d[i]),()=>{d.splice(i,1);done()}],["坚持 · 失去 3 生命，重抽",pay(3,bridge)]])
  }
  function tablet(n=0,msg=""){
@@ -177,7 +183,7 @@ function startEvent(id){
   return show([["获得受伤 · 救下60生命的瓦皮",()=>{addCard("Injury");rescue(60)}],["失去"+loss+"生命 · 救下30生命的瓦皮",pay(loss,()=>rescue(30))],["获得随机药水",()=>potion()]])
  }
  case "BattlewornDummy":return show(["75生命 · 随机药水","150生命 · 随机升级两张牌","300生命 · 随机遗物"].map((label,i)=>[label,()=>fight("BattlewornDummyEventV"+(i+1)+"Encounter")]),"在 3 回合内击败训练假人才能获得奖励。");
- case "GraveOfTheForgotten":return show([[relicLabel("ForgottenSoul"),()=>grant("ForgottenSoul",done)]]);
+ case "GraveOfTheForgotten":return show([soul(),[relicLabel("ForgottenSoul"),()=>grant("ForgottenSoul",done)]]);
  case "HungryForMushrooms":return show(["BigMushroom","FragrantMushroom"].map(k=>[relicLabel(k),()=>grant(k,done)]));
  case "Reflections":return show([["复制整个牌组，获得霉运",()=>{d.push(...d.slice());add("BadLuck")}],["随机降级2张牌，再随机升级4张牌",()=>{shuffle(d.flatMap((c,i)=>c.endsWith("+")?[i]:[])).slice(0,2).forEach(i=>d[i]=d[i].slice(0,-1));randomUpgrade(()=>true,4);done()}]]);
  case "RoundTeaParty":return show([["回满生命，获得王室猛毒",()=>{heal(r.max);grant("RoyalPoison",done)}],["失去11点生命，获得随机遗物",pay(11,relic)]]);
@@ -185,8 +191,9 @@ function startEvent(id){
  case "ThermaeNonupeipe":return show([["支付88金币，获得浴巾",r.gold>=88?()=>{r.gold-=88;grant("BathTowel",done)}:null],["失去全部金币，获得浴袍",()=>{r.gold=0;grant("BathRobes",done)}]]);
  case "Trial":return show([["判决有罪 · 获得悔恨和2件遗物",()=>{addCard("Regret");relicLoot(2,done)}],["判决无罪 · 获得羞耻并升级2张牌",()=>{addCard("Shame");randomUpgrade(()=>true,2);done()}]]);
  case "Amalgamator":return show([[starterCards()[0],"UltimateStrike"],[starterCards()[1],"UltimateDefend"]].map(([k,target])=>{
-  const indices=d.flatMap((c,i)=>plain(c)===k?[i]:[]).sort((a,b)=>Number(d[a].endsWith("+"))-Number(d[b].endsWith("+"))).slice(0,2);
-  return ["融合两张"+cn(k)+" → "+cn(target)+" · "+card(target)[4],indices.length===2?()=>{indices.sort((a,b)=>b-a).forEach(i=>d.splice(i,1));add(target)}:null]
+  return ["融合两张"+cn(k)+" → "+cn(target)+" · "+card(target)[4],d.filter(c=>plain(c)===k).length>=2?()=>{
+   let left=2;choose("融合 · "+cn(target),c=>plain(c)===k,i=>{d.splice(i,1);if(!--left)addCard(target)},2)
+  }:null]
  }));
  case "Bugslayer":return show(["Exterminate","Squash"].map(k=>[cn(k)+" · "+card(k)[4],()=>add(k)]));
  case "ColorfulPhilosophers":{
@@ -196,7 +203,7 @@ function startEvent(id){
  case "ColossalFlower":return flower(0);
  case "FieldOfManSizedHoles":return show([enchant("PerfectFit","洗牌时放到抽牌堆顶",()=>true),["移除2张牌，获得凡庸",removeCards(2,0,"Normality")]]);
  case "InfestedAutomaton":return show([["随机能力牌",()=>add(pick(rewards.filter(c=>c[0]==="能力"))[5])],["随机0费牌",()=>add(pick(rewards.filter(c=>c[3]===0))[5])]]);
- case "LostWisp":return show([["获得迷失鬼火和腐朽",r.max>1?()=>{addCard("Decay");grant("LostWisp",done)}:null],["获得60金币",()=>{coins(60);done()}]]);
+ case "LostWisp":return show([soul(),["获得迷失鬼火和腐朽",r.max>1?()=>{addCard("Decay");grant("LostWisp",done)}:null],["获得60金币",()=>{coins(60);done()}]]);
  case "SpiritGrafter":return show([["回复25生命，获得羽化",()=>{heal(25);add("Metamorphosis")}],["失去10生命，升级一张牌",d.some(canUpgrade)?pay(10,upgrade):null]]);
  case "TheLanternKey":return show([["留下钥匙 · 挑战神秘骑士",()=>fight("MysteriousKnightEventEncounter")],["交还钥匙 · 获得100金币",()=>{coins(100);done()}]]);
  case "ZenWeaver":return show([["25金币 · 获得开悟",r.gold>=25?()=>{r.gold-=25;add("Enlightenment")}:null],["125金币 · 移除1张牌",removeCards(1,125)],["250金币 · 移除2张牌",removeCards(2,250)],["离开",done]]);
@@ -216,7 +223,11 @@ function startEvent(id){
  case "LuminousChoir":return show([["支付 "+tribute+" 金币，获得随机遗物",r.gold>=tribute?()=>{r.gold-=tribute;relic()}:null],["移除两张牌，获得孢子心灵",d.length>=3?()=>{d.push("SporeMind");choose("移除",k=>k!=="SporeMind",i=>d.splice(i,1),2)}:null]]);
  case "MorphicGrove":return show([["失去全部金币，变化两张牌",()=>{r.gold=0;transform(2)}],["最大生命 +5",()=>{gainMax(5);done()}]]);
  case "SapphireSeed":return show([["回复 9 生命，升级一张牌",d.some(canUpgrade)?()=>{heal(9);upgrade()}:null],enchant("Sown","每场首次打出获得 1 能量",()=>true)]);
- case "SunkenStatue":return show([["失去 7 生命，获得 111 金币",pay(7,()=>{coins(111);done()})],["获得随机遗物",relic]]);
+ case "SunkenStatue":return show([["失去 7 生命，获得 111 金币",pay(7,()=>{coins(111);done()})],[relicLabel("SwordOfStone"),()=>grant("SwordOfStone",done)]]);
+ case "WarHistorianRepy":{
+  const unlock=fn=>()=>{const i=d.findIndex(k=>plain(k)==="LanternKey");if(i>=0)d.splice(i,1);fn()};
+  return show([[relicLabel("HistoryCourse"),unlock(()=>grant("HistoryCourse",done))],["获得 2 瓶药水和 2 件遗物",unlock(()=>{gainPotions(2);relicLoot(2,done)})]],"交出灯火钥匙")
+ }
  case "TabletOfTruth":return tablet();
  case "UnrestSite":return show([["最大生命 −8，获得随机遗物",r.max>8?()=>{gainMax(-8);relic()}:null],["回满生命，获得睡眠不佳",()=>{heal(r.max);add("PoorSleep")}]]);
  case "Wellspring":return show([["移除一张牌，获得愧疚（5 场后消失）",()=>choose("移除",()=>true,i=>{d.splice(i,1);d.push("Guilty");r.guilt=5})],["获得随机药水",()=>potion()]]);

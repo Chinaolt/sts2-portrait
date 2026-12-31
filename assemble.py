@@ -6,7 +6,7 @@ def splice(a,b,t):
  global s
  s=s[:s.index(a)]+t+s[s.index(b,s.index(a)):]
 s=s.replace('<title>', '<link rel="icon" href="data:,"><title>')
-s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v1.0.3').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+read('art100.css')+'</style>')
+s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v1.0.4').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+read('art100.css')+'</style>')
 splice('<header>','<button id="status"',read('world.html'))
 s=s.replace('</footer></main>','</footer></section></main>\n<dialog id="choice"><h3 id="title"></h3><p id="body"></p><div id="options"></div></dialog>').replace('返回战斗','返回')
 s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
@@ -54,6 +54,7 @@ for key,name,desc,*_ in list(csv.reader(read('状态文案.csv').splitlines(keep
 if not set(powers)<=powerText.keys():raise ValueError('状态ID缺失')
 relics_into(relics)
 relics.update(newRelics)
+relics.update({'SwordOfStone': ['石中剑', 'Event', '击败5组精英后变为玉之剑。', False, False], 'SwordOfJade': ['玉之剑', 'Event', '战斗开始获得3点力量。', True, False], 'HistoryCourse': ['历史课', 'Event', '回合开始打出上回合最后一张攻击牌的复制品。', True, False], 'ArchaicTooth': ['古老牙齿', 'Ancient', '变化你的职业特有初始牌。', False, False], 'TouchOfOrobas': ['欧罗巴斯之触', 'Ancient', '将初始遗物替换为强化版本。', False, False], 'WhisperingEarring': ['执迷耳环', 'Ancient', '每回合额外获得1点能量。瓦库接管第一回合。', True, False], 'BlackBlood': ['黑暗之血', 'Starter', '战斗胜利后回复12点生命。', False, False], 'RingOfTheDrake': ['长蛇戒指', 'Starter', '前3回合每回合多抽2张牌。', True, False], 'DivineDestiny': ['天命所归', 'Starter', '战斗开始获得7颗星星。', True, False], 'PhylacteryUnbound': ['无界命匣', 'Starter', '战斗开始召唤5，每回合召唤2。', True, False], 'InfusedCore': ['注能核心', 'Starter', '战斗开始生成3个闪电，充能球伤害增加1。', True, False], 'Storyteller': ['说书人', 'Starter', '开局获得12点瞄准，每回合结束增加3点。', True, False]})
 s=s.replace('const samples=', 'const artwork=new Set('+js(sorted(f.stem[4:] for f in Path("Lite").glob("art-*.webp")))+');\n'+read('art100.js')+'\nconst soundIndex='+read('sfx103.json')+';\n'+read('sfx103.js')+'\nconst [hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots]='+js([hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots])+';const samples=') 
 config+='const underdocks='+read('underdocks.json')+';'
 config+='const glory='+read('glory.json')+';'

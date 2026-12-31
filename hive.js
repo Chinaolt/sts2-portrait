@@ -34,7 +34,9 @@ async function beginAct(third){
   }
   const entries=Object.values(graph);
   if(!entries.some(n=>n.type==="Ancient")||!entries.some(n=>n.type==="Boss")||entries.some(n=>n.links.some(k=>!graph[k])))throw Error("地图连接不完整");
-  const maps=run.deck.filter(k=>plain(k)==="SpoilsMap").length;
+  const unused={SpoilsMap:Object.values(nodes).reduce((n,x)=>n+(x.spoils||0)/600,0),LanternKey:Object.values(nodes).filter(x=>x.history).length};
+  const keep=run.deck.filter(k=>!(unused[plain(k)]>0&&unused[plain(k)]--));
+  const maps=keep.filter(k=>plain(k)==="SpoilsMap").length;
   const state={...run,act:third?3:2,chapter:third?"glory":"hive",chapterTitle:third?"荣耀":"巢穴",previousPath:[...(run.previousPath||[]),...run.path,...current?[current]:[]],ancientHealed:false,paelChoices:null,path:[],
    weak:shuffle(Object.keys(model.WeakEncounters)).slice(0,2),normal:shuffle(Object.keys(model.RegularEncounters)),elites:shuffle(Object.keys(model.EliteEncounters)),
    boss:pick(Object.keys(model.BossEncounters)),ancient:pick(Object.keys(model.Ancients)),hp:run.hp,finished:false,mapGold:maps*600};
@@ -42,7 +44,13 @@ async function beginAct(third){
    state.secondBoss=pick(Object.keys(model.BossEncounters).filter(k=>k!==state.boss));
    for(const n of entries.filter(n=>n.type==="Boss"))n.boss=n.links.length?state.boss:state.secondBoss
   }
-  if(maps){state.gold+=state.mapGold;state.deck=watchDeck(run.deck.filter(k=>plain(k)!=="SpoilsMap"))}
+  state.deck=watchDeck(keep);state.questScope=state.act;
+  const routes=entries.filter(n=>!["Ancient","Boss"].includes(n.type));
+  if(keep.some(k=>plain(k)==="LanternKey")){
+   const spot=routes.filter(n=>n.type==="Unknown").sort((a,b)=>a.y-b.y)[0]||pick(routes);
+   spot.history=true;spot.type="Unknown"
+  }
+  if(maps)pick(routes.filter(n=>!n.history)).spoils=state.mapGold;
   state.ancientChoices=rollAncient(state.ancient);
   run=state;nodes=graph;save();
  }catch(e){
@@ -55,11 +63,19 @@ const ancientGifts={
  Pael:[["PaelsFlesh","PaelsHorn","PaelsTears"],["PaelsWing"],["PaelsBlood","PaelsLegion"]],
  Nonupeipe:[["LoomingFruit","Glitter","DelicateFrond","BrilliantScarf","DiamondDiadem","SignetRing","BlessedAntler","JewelryBox"]],
  Tanx:[["ThrowingAxe","WarHammer","IronClub","Sai","Crossbow","SpikedGauntlets","TanxsWhistle","Claws"]],
- Vakuu:[["Fiddle"],["PreservedFog","DistinguishedCape"],["MusicBox","JeweledMask"]],
+ Vakuu:[["Fiddle","WhisperingEarring"],["PreservedFog","DistinguishedCape"],["MusicBox","JeweledMask"]],
  Tezcatara:[["VeryHotCocoa","YummyCookie"],["Storybook","BiiigHug"],["SealOfGold"]]
 };
+const ancientCards={Bash:"Break",Neutralize:"Suppress",Unleash:"Protector",FallingStar:"MeteorShower",Dualcast:"Quadcast",FoolishShot:"DivineShot"};
+const ancientRelics={BurningBlood:"BlackBlood",RingOfTheSnake:"RingOfTheDrake",DivineRight:"DivineDestiny",BoundPhylactery:"PhylacteryUnbound",CrackedCore:"InfusedCore",SongBow:"Storyteller"};
 function rollAncient(id){
  const groups=ancientGifts[id].map(pool=>shuffle(pool.filter(k=>!has(k)&&relicData[k])));
+ if(id==="Orobas"){
+  const options=[];
+  if(run.deck.some(k=>ancientCards[plain(k)])&&!has("ArchaicTooth"))options.push("ArchaicTooth");
+  if(run.owned.some(k=>ancientRelics[k])&&!has("TouchOfOrobas"))options.push("TouchOfOrobas");
+  if(options.length)groups.push([pick(options)])
+ }
  const result=groups.map(pool=>pool.pop()).filter(Boolean);
  return result.concat(shuffle(groups.flat()).slice(0,3-result.length))
 }
@@ -67,7 +83,7 @@ function hiveEntrance(){
  const firstVisit=!run.ancientHealed;
  if(firstVisit){heal(Math.round((run.max-run.hp)*(asc()>=2?.8:1)));run.ancientHealed=true}
  const left=(run.ancientChoices??=run.paelChoices||rollAncient(run.ancient)).filter(k=>!has(k));
- menu((isGlory()?"第三幕 · "+glory.Ancients[run.ancient]:"第二幕 · "+hive.Ancients[run.ancient]),(firstVisit?"生命 "+run.hp+"/"+run.max+" · ":"")+"首领 "+tideName(run.boss)+(run.mapGold?"\n藏宝图已兑现 "+run.mapGold+" 金币。":"")+"\n选择一件遗物。",[
+ menu((isGlory()?"第三幕 · "+glory.Ancients[run.ancient]:"第二幕 · "+hive.Ancients[run.ancient]),(firstVisit?"生命 "+run.hp+"/"+run.max+" · ":"")+"首领 "+tideName(run.boss)+(run.mapGold?"\n藏宝图已标记 "+run.mapGold+" 金币。":"")+"\n选择一件遗物。",[
  ...left.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),["跳过",finish]])
 }
 function glassEye(i,next){
