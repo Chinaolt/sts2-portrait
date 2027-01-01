@@ -56,7 +56,7 @@ async function burnGroup(group){
    const src=el("cards").querySelector('[data-uid="'+id+'"]');
    const [x,y]=center(src||el("cards")),w=Math.min(116,(innerWidth-28)/cols-6,innerHeight*.43/rows);
    const row=Math.floor(i/cols),size=Math.min(cols,batch.length-row*cols);
-   const target=innerWidth/2+(i%cols-(size-1)/2)*(w+6),top=innerHeight*.52+(row-(rows-1)/2)*(w/.64+18);
+   const target=innerWidth*(playback.active?.current==="exchange"&&cols===1?.31:.5)+(i%cols-(size-1)/2)*(w+6),top=innerHeight*.52+(row-(rows-1)/2)*(w/.64+18);
    const layer=document.createElement("div");layer.className="burnLayer";
    layer.style.cssText="width:"+w+"px;left:"+target+"px;top:"+top+"px";
    const face=document.createElement("div");frame(face,card(key));layer.append(face);document.body.append(layer);

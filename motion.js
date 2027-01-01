@@ -48,7 +48,7 @@ function hitMotion([,id,shield,loss],prev,log,round){
  if(i){
   node.querySelector("meter").value=old[0];node.querySelector("small").textContent=old[0]+" / "+old[1]+(old[2]?"　格挡 "+old[2]:"")
  }else{set("hero","生命 "+old[0]+"/"+old[1]);set("shield","格挡 "+old[2])}
- if(i&&old[0]===0)node.classList.add("knockedOut");
+ if(i&&old[0]===0&&!split(playback.active.result[22]).includes(id))defeat(node);
  if(quietFX())return;
  const [x,y]=center(node),tilt=round%2?32:-32;
  const slash=floating("slashFX","",x,y,[{transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(0)"},{transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(1)",opacity:1,offset:.4},{opacity:0,transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(.65)"}],120);

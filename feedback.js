@@ -41,6 +41,7 @@ async function syncEffects(f,action,prev,log){
  for(let i=0;i<prev.length;i++){
   const old=prev[i],row=i?next[ids.indexOf(foeIds[i-1])]:[null,f[2],f[3],f[4],f[6]];
   if(!row&&f[1]==="loss")continue;
+  if(!row&&i){defeat(targets[i]);continue}
   const hurt=!row&&!log.hit.has(i)||row&&(+row[1]<old[0]||action!=="end"&&+row[3]<old[2]&&!action.startsWith("dev"));
   if(impact(targets[i],hurt,old[4],row?.[4]))show=true
  }

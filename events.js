@@ -5,16 +5,15 @@ const events={
 const potions={StrengthPower:["力量药水",2,0],block:["格挡药水",12,0],DexterityPower:["敏捷药水",2,1],energy:["能量药水",2,1],ArtifactPower:["远古药水",1,2]};
 const commonPotions=Object.keys(potions);
 potions.PotionShapedRock=["药水形状的石头",15,0];potions.Ambergris=["龙涎香",50,2];
-function usePotion(){
- menu("使用药水","本场战斗立即生效。",[...run.potions.map((k,i)=>[potions[k][0]+" · "+(k==="Ambergris"?"回复 50% 最大生命并获得额外回合":k==="PotionShapedRock"?"造成 15 点伤害":props[k]+" +"+potions[k][1]),()=>{
+function drink(i){
+ const k=run.potions[i];
  const n=({block:playerState[2],energy:playerState[3]})[k]??Number(Object.fromEntries(split(playerState[4]).map(x=>x.split(":")))[k]||0);
  function apply(value){
-  run.potions.splice(i,1);
+  run.potions.splice(i,1);belt();
   act(["potion",k,value,Number(has("ReptileTrinket")),Number(has("BeltBuckle")&&!run.potions.length)].join(","))
  }
  if(k==="PotionShapedRock")return menu("选择目标","造成 15 点伤害",[...foes.map((f,j)=>[String.fromCharCode(65+j)+" · "+monsterNames[f[0]],()=>apply(j)]),back]);
  apply(n+potions[k][1])
- }]),back])
 }
 function gainMax(n){run.max+=n;run.hp=Math.min(run.max,run.hp+Math.max(n,0))}
 function heal(n){run.hp=Math.min(run.max,run.hp+n)}

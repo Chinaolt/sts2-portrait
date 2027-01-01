@@ -11,7 +11,7 @@ try:
   page.on('pageerror',lambda e:print('ERR',e))
   page.on('console',lambda m:print(m.text) if m.type=="error" else None)
   page.set_default_timeout(6500)
-  page.goto(url)
+  page.goto(url);page.evaluate("if(!el('lobby').hidden){el('lobby').hidden=true;fresh()}")
   def tap(sel):
    page.locator(sel).first.tap()
    page.wait_for_function("!busy")

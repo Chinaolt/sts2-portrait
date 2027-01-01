@@ -40,7 +40,7 @@ function combatChanges(f,action){
  }
  // Changing piles keeps the same instance. Played powers leave combat normally.
  const gone=[...combatInventory].filter(([id])=>!next.has(id)&&!played.has(id)).map(([,key])=>key);
- if(gone.length===1&&added.length===1&&action!=="end")changes.push([gone.pop(),added.pop()]);
+
  return changes.concat(gone.map(k=>[k,null]),added.map(k=>[null,k]))
 }
 const showChange=(before,after)=>showChanges([[before,after]]);

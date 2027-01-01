@@ -46,7 +46,11 @@ function menu(title,body,opts){
  if(busy)return;
  set("title",title);set("body",body);const box=el("options");box.replaceChildren();
  for(const [label,fn,style] of opts)button(box,label,()=>{if(busy)return;el("choice").close();fn()},style).disabled=!fn;
- if(!el("choice").open)el("choice").showModal();el("choice").scrollTop=0
+ const d=el("choice"),loot=title==="战斗胜利";
+ d.classList.toggle("lootWindow",loot);
+ if(loot)d.style.setProperty("--lootTop",el("belt").getBoundingClientRect().bottom+"px");
+ if(!d.open)loot?d.show():d.showModal();
+ d.scrollTop=0
 }
 el("choice").oncancel=e=>e.preventDefault();
 const back=["返回",()=>{},"secondary"];
@@ -66,7 +70,7 @@ async function fresh(){
  }
  run={owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:watchDeck([...basic]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
  busy=false;save();world()
- }catch{busy=false;menu("无法生成地图","请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
+ }catch{busy=false;menu("无法生成地图","请重试。电脑版请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
 }
 function world(){
  if(busy)return;
@@ -92,10 +96,11 @@ function world(){
   b.className=n===here?"here":run.path.includes(n.id)?"visited":b.disabled?"":"next"
  }
  for(let i=0;i<17;i++){const span=document.createElement("small");span.textContent=i+1;span.style.top=(1080-65*i)+"px";paper.append(span)}
- el("trail").scrollTop=1080-(here?.y||0)*65-el("trail").clientHeight*.75;
+
  const route=el("route");route.replaceChildren();
  if(run.finished)button(route,run.hp?"密林通关 · 新开一局":"本局结束 · 重新出发",fresh);
  next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(n.type==="Boss"?names[pool.indexOf(run.boss)]:roomText[n.type]),()=>enter(n)));
+ el("trail").scrollTop=1080-(here?.y||0)*65-el("trail").clientHeight*.75;
 }
 function finish(){run.path.push(current);save();world()}
 function enter(n){
@@ -137,7 +142,7 @@ function reward(){
  }
  lootPanel(room,money,potion,leave)
 }
-el("new").onclick=()=>menu("重新开始？","这会替换当前密林进度。",[["确认新开一局",fresh],back]);
+el("new").onclick=()=>menu("重新开始？","这会替换当前密林进度。",[["返回主菜单",()=>{sessionStorage.removeItem("forest5");front()}],back]);
 el("lab").onclick=developer;
 const trials=()=>menu("独立试验 · A0","试验不改变当前密林进度。可指定一张起手牌，或挑战任一原版遭遇。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
@@ -215,7 +220,7 @@ function render(raw){
  el("cycle").replaceChildren();
  el("exhaust").querySelector("b").textContent=split(exhaust).length;el("exhaust").onclick=()=>deckView(split(exhaust),"消耗堆");
  button(el("cycle"),"开发者",developer,"devopen");
- if(!sandbox&&run.potions.length)button(el("cycle"),"药水 "+run.potions.length,usePotion);
+
  if(sandbox)button(el("cycle"),"退出试验",world);
  const [used,damage]=last.split(":");
  notice=used==="AUTO"?"惊逃 · 自动出牌":used==="EDIT"?"已更新战斗数据":used==="START"?"攻击选敌人，其他牌点交战区":used==="REPLY"?"敌方行动 · 损失 "+damage+" 生命":cn(used)+" 已结算"+(+damage>0?" · 造成 "+damage+" 点生命损失":"");
@@ -248,8 +253,8 @@ async function act(action){
  const initial=frame;
  if(action.includes("|")&&!sandbox){
   await changeTail;
-  await showChanges(battleStart.intro||[]);
-  for(const cmd of startBuffs(frame)){const old=frame;frame=await post(cmd);if(cmd.startsWith("dev,add,")&&frame.split("|")[26]!==old.split("|")[26])await showChange(null,cmd.slice(8))}
+  await showChanges((battleStart.intro||[]).filter(([before])=>before));
+  for(const cmd of startBuffs(frame))frame=await post(cmd)
  }
  if(!action.includes("|")){
   if(+frame.split("|")[2]<playerState[0])battleStart.hurt=true;
@@ -275,6 +280,6 @@ try{
   const id=Object.keys(relicData).find(k=>relicName(k)===name);
   if(id&&!has(id))run.owned.push(id);return !id
  });
- world()}else fresh()
-}catch{fresh()}
+ world()}else front()
+}catch{front()}
 

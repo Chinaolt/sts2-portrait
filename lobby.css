@@ -1,0 +1,48 @@
+main{position:relative;min-height:0}
+#lobby{position:absolute;inset:0;z-index:100;background:#101d28;color:#fff0c9;overflow:auto;isolation:isolate}
+.vista,.vista:after{position:absolute;inset:0;content:"";pointer-events:none}
+.vista{z-index:-1;background:linear-gradient(#224456,#c69367 34%,#112431)}
+.vista svg{height:100%}
+.vista:after{background:linear-gradient(#07152555,transparent 28%,#08121ed9 63%,#0a1521)}
+#lobby section{display:flex;flex-direction:column;min-height:100%;align-items:center;justify-content:center;padding:18px 12px;gap:clamp(6px,1.4dvh,14px)}
+#lobby h1,#lobby h2{margin:0;font:bold 32px serif;letter-spacing:3px;text-shadow:0 2px 5px #120f0c}
+#lobby h1 em{font-size:1.32em;color:#ffba5c}
+#lobby.page0 section{align-items:flex-start;padding-left:8%;justify-content:flex-end;padding-bottom:6dvh}
+#lobby.page0 h1{margin-bottom:5dvh;font-size:clamp(31px,9vw,44px)}
+#lobby section>button,#ascent button,#portraits button{background:linear-gradient(#354758,#172433);border:1px solid #96835c;box-shadow:inset 0 0 0 3px #121f2e,0 3px 5px #0006;color:#ffe6ae;border-radius:8px;width:64%;font:bold 17px system-ui;min-height:44px;letter-spacing:3px}
+#lobby section>button.primary{background:linear-gradient(#ab5434,#63261b);border-color:#f2bf73;box-shadow:inset 0 0 0 3px #451d19;color:#ffe4a1}
+#lobby button:disabled{opacity:.55;filter:grayscale(.8)}
+#lobby small{color:#d7bd8f;font-size:12px;margin:8px 0}
+#lobby.page2 .vista:after{background:#071421b8}
+#lobby.page2 h2{font-size:18px}
+#lobby.page2 h1{color:var(--tone);font-size:28px}
+.seal{width:min(23dvh,185px);aspect-ratio:1;border-radius:50%;border:1px solid var(--tone);background:radial-gradient(#2c2023,#111825);display:grid;place-items:center;color:var(--tone);box-shadow:inset 0 0 0 6px #172331,inset 0 0 0 7px #a69468,0 0 50px #ffb77224}
+.seal span{font: min(13dvh,104px) "Segoe UI Symbol",system-ui;text-shadow:0 0 26px currentColor}
+#lobby p{margin:0;color:#ffdf9b}
+.lore{padding:9px;border-block:1px solid #dbb56866;width:91%;background:#0d172488;text-align:center;font-size:14px}
+#portraits,#ascent,#belt{display:flex;align-items:center;justify-content:center;gap:4px}
+#portraits{width:100%;margin:6px 0}
+#portraits button{min-width:0;padding:2px 0;letter-spacing:0;font-size:23px;line-height:1.4;color:var(--badge)}
+#portraits button[aria-pressed=true]{border:2px solid var(--badge);background:#492d2c;transform:translateY(-4px)}
+#portraits button small{display:block;font:10px system-ui;color:#ffe5bb;margin:0 0 3px}
+#ascent{gap:22px;white-space:nowrap}
+#ascent button{width:42px;font-size:26px}
+#belt{height:clamp(30px,5dvh,42px);flex:none;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+#belt button{padding:0;background:none;height:100%;aspect-ratio:1;opacity:1;flex:none}
+#belt svg{height:100%;width:auto}
+#inspect button{margin-top:7px}
+#inspect p{white-space:pre-line;font-size:16px}
+#foes:has(.foe),#pending:not(:empty)~#foes{align-items:flex-start;padding-top:clamp(3px,calc(14dvh - 86px),42px)}
+#foes .foe.hitNow{animation-name:sideHit}
+@keyframes sideHit{0%,100%{transform:none}20%,60%{transform:translateX(-3px);background:#8a3438}40%,80%{transform:translateX(3px)}}
+#legend{font-size:clamp(9px,3vw,12px)}
+#foes .knockedOut{opacity:0;pointer-events:none}
+#pending:not(:empty){top:auto;bottom:calc(100% - 10px);right:0;left:auto;max-width:calc(100% - var(--holsters,126px));justify-content:safe flex-end}
+#pending .queued{height:48px;width:52px;line-height:1}
+#pending .queued b,#pending .queued small{font-size:10px}
+#choice.lootWindow{position:fixed;top:var(--lootTop);bottom:0;margin:auto;max-height:calc(100dvh - var(--lootTop) - 10px);z-index:43}
+main:has(~.lootWindow[open]) :is(#world,#fight){filter:brightness(.24);pointer-events:none}
+main:has(~.lootWindow[open]) #belt{position:relative;z-index:46}
+@media(max-height:680px){#lobby section{gap:5px;padding:5px 10px}.seal{width:17dvh}#lobby section>button{min-height:38px}#belt{height:29px}#foes .foe{min-height:0}#message{margin:2px auto}#pending:not(:empty){bottom:calc(100% - 15px)}}
+
+body[data-loading]:after{position:fixed;inset:0;z-index:150;display:grid;place-items:center;content:attr(data-loading);color:#ffe0a2;font:bold 20px system-ui;background:#081720d9;letter-spacing:3px}

@@ -5,7 +5,7 @@
 .relicIcon small{font:10px/1.3 system-ui;color:#ffebc7}
 #fight{position:relative}
 #pending{display:flex;position:absolute;z-index:28;top:0;left:0;right:0;overflow:auto;gap:5px;scrollbar-width:none;pointer-events:none;padding:2px}
-#pending:not(:empty)~#foes{padding-top:65px}
+#pending:not(:empty)~#foes{padding-top:5px}
 #pending .queued{width:60px;height:60px;flex:none;padding:3px;pointer-events:auto;--rim:2px;--trim:1px;box-shadow:0 0 5px #eeb452;animation:lift .14s ease-out}
 .queued .art,.queued .cap,.queued .enchant{display:none}
 .queued b,.queued small{font:11px/1.15 system-ui}
@@ -25,5 +25,5 @@
 .chestArt.opened .lid{transform:translateY(-18px) scaleY(.34);transform-origin:center 40px;animation:openLid .34s ease-out}
 .chestArt.opened .relicIcon{position:absolute;left:50%;top:0;translate:-50% -15%;box-shadow:0 0 32px 8px #ffd065ab;animation:lift .5s ease-out}
 @keyframes openLid{from{transform:none}}
-@media(max-height:680px){#trinkets .relicIcon{height:32px;font-size:16px;width:35px}#trinkets{padding:1px}#foes .foe:only-child .sigil{font-size:23px}#foes .foe{padding-block:4px;gap:2px}#pending:not(:empty)~#foes{padding-top:0}#pending:not(:empty){top:0;max-width:40%;flex-wrap:nowrap}#pending .queued{width:47px;height:43px}}
+@media(max-height:680px){#trinkets .relicIcon{height:32px;font-size:16px;width:35px}#trinkets{padding:1px}#foes .foe:only-child .sigil{font-size:23px}#foes .foe{padding-block:4px;gap:2px}#pending:not(:empty){top:0;max-width:40%;flex-wrap:nowrap}#pending .queued{width:47px;height:43px}}
 

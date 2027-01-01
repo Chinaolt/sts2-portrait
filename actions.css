@@ -8,7 +8,7 @@ body>.hitNumber{font-size:29px}
 
 
 #foes:has(.foe){align-items:safe center}
-body:has(>.castCard) #foes{align-items:flex-start}
+
 body>.castCard.compact{width:108px;height:40px;display:flex;justify-content:center}
 body>.castCard.compact :is(.cap,.art,small){display:none}
 body>.castCard.compact b{font-size:13px}

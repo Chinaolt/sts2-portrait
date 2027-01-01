@@ -9,6 +9,7 @@ function relicIcon(k){
  return icon
 }
 function relicStrip(){
+ belt();
  set("relics","遗物 "+(run.owned.length+run.relics.length));
  const bar=el("trinkets"),offset=bar.scrollLeft;bar.replaceChildren();
  for(const key of [...run.owned,...run.relics]){
@@ -17,7 +18,7 @@ function relicStrip(){
   const action=()=>{
    if(busy)return;
    const text=relicData[key]?.[2]||({"天选芝士":"战斗胜利时，最大生命增加 1。","异鸟宝宝":"多尼斯异鸟蛋已孵化，获得异鸟扑击。"}[key]||"事件遗物");
-   menu(name,text+(count==null?"":"\n当前计数 "+count),[back])
+   inspectBox(name,text+(count==null?"":"\n当前计数 "+count),[back])
   };
   const b=button(bar,"",action);b.append(relicIcon(key));b.setAttribute("aria-label",name);
   if(count!=null)b.dataset.count=count;

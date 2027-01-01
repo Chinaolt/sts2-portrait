@@ -10,6 +10,15 @@ function planActions(events){
   }
   plan.push({kind,items})
  }
+ // Merge only the generation and exhaustion of this cast, never adjacent casts.
+ for(let i=0;i<plan.length-1;i++){
+  const a=plan[i],b=plan[i+1],c=plan[i+2];
+  if(a.kind==="born"&&b.kind==="finish"&&c?.kind==="burn"&&b.items[0][3]==="Exhaust"&&c.items.some(x=>x[2]===b.items[0][2])){
+   plan.splice(i,3,{kind:"exchange",items:[a,b,c]})
+  }else if((a.kind==="burn"&&b.kind==="born")||(a.kind==="born"&&b.kind==="burn")){
+   plan.splice(i,2,{kind:"exchange",items:[a,b]})
+  }
+ }
  return plan
 }
 function pileIndex(f){
@@ -111,7 +120,7 @@ function showStatus(item,units,log){
  else{row.id="heroPowers";el("heroPowers")?.replaceWith(row)}
 }
 async function performAction({kind,items},units,log){
- const item=items[0],[,key,id]=item,s=playback.active.state,cast=log.stack.at(-1);
+ const item=items[0],[,key,id]=kind==='exchange'?[]:item,s=playback.active.state,cast=log.stack.at(-1);
 
 
  if(kind==="turn"){
@@ -143,16 +152,11 @@ async function performAction({kind,items},units,log){
   for(const hit of items)hitMotion(hit,units,log,round);
   await wait(spin?150:195);return
  }
- if(kind==="born"){
-  for(const [,k] of items)log.generated.add(k);
-  await showChanges(items.map(([,k])=>[null,k]));
-  for(const [,k,uid] of items){
-   const pile=log.piles.get(uid);
-   if(pile==="hand")playback.move(["hand",k,uid]);
-   else if(pile)countPile(pile,s.counts[pile]+1)
-  }
+ if(kind==="exchange"){
+  await Promise.all(items.map(step=>step.kind==="born"?flyCreated(step.items,log,true):performAction(step,units,log)));
   return
  }
+ if(kind==="born")return flyCreated(items,log);
  if(kind==="draw"){
   if(!s.counts.draw&&s.counts.discard)await shuffleMotion();
   set("message","抽牌 · "+cn(key));log.lastDraw=id;
@@ -181,10 +185,12 @@ async function dealOpening(frame,initial){
  el("draw").querySelector("b").textContent=left+remaining;
  try{
   await phaseTitle("战斗开始");
+  const added=await flyOpening(frame,initial);
   const title=phaseTitle("玩家回合",f[0]);
   for(const [i,b] of cards.entries()){
    const fromDraw=drawn.has(ids[i]);
-   const [x,y]=center(el(fromDraw?"draw":"deck")),[tx,ty]=center(b);
+   if(added.has(ids[i])){b.style.visibility='';if(fromDraw)el('draw').querySelector('b').textContent=left+--remaining;continue}
+   const [x,y]=center(el("draw")),[tx,ty]=center(b);
    el("draw").querySelector("b").textContent=left+(fromDraw?--remaining:remaining);
    b.style.visibility="";
    await tween(b,[{opacity:0,transform:"translate("+(x-tx)+"px,"+(y-ty)+"px) scale(.32)"},{opacity:1,transform:"none"}],110)
