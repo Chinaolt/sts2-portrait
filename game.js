@@ -256,6 +256,7 @@ async function act(action){
  if(action.includes("|")){el("cards").replaceChildren();el("foes").replaceChildren();set("floor","进入战斗…")}
  try{
  let frame=await post(action);
+ const initial=frame;
  if(action.includes("|")&&!sandbox){
   await changeTail;
   await showChanges(battleStart.intro||[]);
@@ -266,9 +267,9 @@ async function act(action){
   try{await feedback(frame,action)}catch(e){console.error("播放中断，恢复结算结果",e)}
  }
  combatInventory=inventory(frame.split("|"));busy=false;render(frame);
- if(action.includes("|")&&!sandbox&&result==="play"&&!quietFX()){
+ if(action.includes("|")&&result==="play"&&!quietFX()){
   busy=true;
-  try{await dealOpening(frame)}catch(e){console.error(e)}
+  try{await dealOpening(frame,initial)}catch(e){console.error(e)}
   finally{busy=false}
  }
  if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()

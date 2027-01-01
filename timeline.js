@@ -9,13 +9,19 @@ const playback={
    cards:new Map(handIds.map((id,i)=>[id,hand[i]])),energy:playerState[3],
    counts:Object.fromEntries(["draw","discard","exhaust"].map(id=>[id,+el(id).querySelector("b").textContent]))};
   log.stack=[];log.generated=new Set();log.fromDraw=new Set([...combatInventory.keys()].slice(hand.length,hand.length+state.counts.draw));log.piles=pileIndex(f);log.action=action;
-  const session=this.active={result:f,state,queue:[],animations:new Set()};
+  const session=this.active={result:f,state,queue:[],animations:new Set(),trails:[]};
   const enqueue=(name,execute)=>session.queue.push({name,execute});
   const events=items=>{
    for(const step of planActions(items))enqueue(step.kind,()=>performAction(step,state.units,log))
   };
-  events(log.before);
-  if(action==="end")enqueue("enemy",()=>{log.enemy=true;return replay(f[19],state.units,log)});
+  if(action==="end"&&f[19]){
+   let cut=log.before.length;
+   while(cut&&log.before[cut-1][0]==="drop")cut--;
+   events(log.before.slice(0,cut));
+   enqueue("enemyTitle",()=>{log.title=phaseTitle("敌方回合")});
+   events(log.before.slice(cut));
+   enqueue("enemy",async()=>{await log.title;log.enemy=true;await replay(f[19],state.units,log)})
+  }else events(log.before);
   events(log.after);
   const edits=combatChanges(f,action);if(edits.length)enqueue("cardChange",()=>showChanges(edits.filter(([,key])=>!key||!log.generated.has(key))));
   enqueue("sync",()=>syncEffects(f,action,state.units,log));
@@ -24,13 +30,14 @@ const playback={
     session.current=step.name;
     await step.execute()
    }
-   await Promise.allSettled([...session.animations].map(a=>a.finished))
+   await Promise.allSettled([log.title,...session.trails,...[...session.animations].map(a=>a.finished)])
   }finally{
    for(const a of session.animations)a.finish();
    for(const cast of log.stack)cast.node?.remove();
    this.active=null
   }
  },
+ trackTrail(promise){this.active.trails.push(promise)},
  track(a){
   const set=this.active?.animations;
   if(set){set.add(a);a.finished.then(()=>set.delete(a),()=>set.delete(a))}

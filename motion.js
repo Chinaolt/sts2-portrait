@@ -35,7 +35,7 @@ function cardMotion([what,k,id],log){
   {transform:fly(0,0,drawing?.22:1,-8),opacity:.8},
   {transform:fly((tx-sx)*.45,(ty-sy)*.45-42,1.05,what==="burn"?15:-5),opacity:1},
   {transform:fly(tx-sx,ty-sy,drawing?1:.15,what==="burn"?60:4),opacity:drawing?.85:0}
- ],345);
+ ],drawing?190:345);
  dest.animate([{filter:"brightness(1)"},{filter:"brightness(2)"},{filter:"brightness(1)"}],{duration:durationFor(330)})
 }
 function hitMotion([,id,shield,loss],prev,log,round){
@@ -51,9 +51,9 @@ function hitMotion([,id,shield,loss],prev,log,round){
  if(i&&old[0]===0)node.classList.add("knockedOut");
  if(quietFX())return;
  const [x,y]=center(node),tilt=round%2?32:-32;
- const slash=floating("slashFX","",x,y,[{transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(0)"},{transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(1)",opacity:1,offset:.4},{opacity:0,transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(.65)"}],290);
+ const slash=floating("slashFX","",x,y,[{transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(0)"},{transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(1)",opacity:1,offset:.4},{opacity:0,transform:"translate(-50%,-50%) rotate("+tilt+"deg) scaleX(.65)"}],120);
  slash.style.width=Math.min(124,node.clientWidth*.92)+"px";
  const label=(+shield?"◇"+shield+" ":"")+(+loss?"−"+loss:+shield?"":"0");
- floating("hitNumber"+(+shield&&!+loss?" guarded":""),label,x,y-16,[{transform:"translate(-50%,0) scale(.5)"},{transform:"translate(-50%,-18px) scale(1.15)",opacity:1,offset:.38},{transform:"translate(-50%,-56px)",opacity:0}],410);
+ floating("hitNumber"+(+shield&&!+loss?" guarded":""),label,x+((round-1)%3-1)*Math.min(18,node.clientWidth*.18),y-10,[{transform:"translate(-50%,0) scale(.5)"},{transform:"translate(-50%,-12px) scale(1.18)",opacity:1,offset:.14},{transform:"translate(-50%,-55px) scale(.94)",opacity:1,offset:.73},{transform:"translate(-50%,-79px)",opacity:0}],475);
  impact(node,true,"","")
 }

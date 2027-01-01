@@ -51,7 +51,7 @@ try:
   assert [r['kind'] for r in rows]==['play','draw','play','hit','finish','draw','draw','play','hit','hit','finish','status','finish']
   assert rows[1]['hand'][-1]=='StrikeIronclad' and rows[2]['cards']==2
   assert rows[4]['piles']['discard']==1 and rows[-1]['piles']['discard']==3
-  assert rows[9]['time']-rows[8]['time']>500
+  assert rows[9]['time']-rows[8]['time']>220
   rows=play("end")
   assert sum(r['kind']=='shuffle' for r in rows)==1
   assert '补抽' not in page.locator('#cycle').inner_text()

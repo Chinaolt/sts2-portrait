@@ -56,7 +56,7 @@ async function startCard(item,log){
  const trigger=cast.auto&&log.lastDraw===id&&playback.active.state.units[0][4].includes("HellraiserPower");
  const reason=trigger?"地狱狂徒":prev?cn(prev.key):log.action==="end"&&playerState[4].includes("StampedePower")?"惊逃":"";
  set("message",(cast.auto?(reason?reason+" · ":"")+"自动打出 ":"打出 ")+cn(key));
- if(trigger)await tween(document.querySelector('[data-power="HellraiserPower"]'),[{filter:"brightness(1)"},{filter:"brightness(2.6)",transform:"scale(1.18)"},{filter:"brightness(1)"}],215);
+ if(trigger)await tween(document.querySelector('[data-power="HellraiserPower"]'),[{filter:"brightness(1)"},{filter:"brightness(2.6)",transform:"scale(1.18)"},{filter:"brightness(1)"}],125);
  if(!quietFX()){
   const node=cast.node=document.createElement("div");
   node.className="castCard";node.dataset.uid=id;node.dataset.auto=auto;
@@ -68,7 +68,7 @@ async function startCard(item,log){
   node.style.top=(arena.bottom-node.offsetHeight/2-4)+"px";
   const [cx,cy]=center(node);
   slot?.classList.add("spent");
-  await tween(node,[{transform:"translate("+(x-cx)+"px,"+(y-cy)+"px) scale(.65)"},{transform:"translate(0,0) scale(1)"}],210)
+  await tween(node,[{transform:"translate("+(x-cx)+"px,"+(y-cy)+"px) scale(.65)"},{transform:"translate(0,0) scale(1)"}],155)
  }
  playback.move(item);
  if(cast.auto&&!slot&&playback.active.state.counts.draw>0&&log.fromDraw.has(id))countPile("draw",playback.active.state.counts.draw-1);
@@ -77,7 +77,7 @@ async function startCard(item,log){
   const ray=document.createElement("div");ray.className="aimRay";
   ray.style.cssText="left:"+a+"px;top:"+b+"px;width:"+Math.hypot(tx-a,ty-b)+"px;rotate:"+Math.atan2(ty-b,tx-a)+"rad";
   document.body.append(ray);
-  try{await tween(unitNode(target,log),[{filter:"brightness(1)"},{filter:"brightness(2)",outline:"3px solid #ffdc84"},{filter:"brightness(1)"}],265)}finally{ray.remove()}
+  try{await tween(unitNode(target,log),[{filter:"brightness(1)"},{filter:"brightness(2)",outline:"3px solid #ffdc84"},{filter:"brightness(1)"}],185)}finally{ray.remove()}
  }
 }
 async function finishCard(item,log){
@@ -85,7 +85,11 @@ async function finishCard(item,log){
  if(!cast)return;
  const dest=last==="1"?({Discard:"discard",Draw:"draw",Hand:"cards"})[pile]:null;
  try{
-  if(dest&&cast.node){
+  if(dest==="discard"&&cast.node){
+   const origin=center(cast.node);
+   await tween(cast.node,[{transform:"scale(1)"},{transform:"scale(.1)",opacity:0}],85);
+   playback.trackTrail(flareTrail(document.body,origin,center(el(dest)),415))
+  }else if(dest&&cast.node){
    const [x,y]=center(cast.node),[tx,ty]=center(el(dest));
    await tween(cast.node,[{transform:"none"},{transform:"translate("+(tx-x)+"px,"+(ty-y)+"px) scale(.19)",opacity:0}],195)
   }else if(!dest)await tween(cast.node,[{opacity:1},{opacity:0,transform:"scale(.72)"}],120);
@@ -111,7 +115,7 @@ async function performAction({kind,items},units,log){
 
 
  if(kind==="turn"){
-  log.enemy=false;s.energy=+key;units[0][2]=+id;
+  log.title=phaseTitle("玩家回合",item[3]);log.enemy=false;s.energy=+key;units[0][2]=+id;
   set("energy","能量 "+key+"/"+playback.active.result[18]);set("shield","格挡 "+id);
   set("turn",el("turn").textContent.replace(/回合 \d+/,"回合 "+item[3]));return
  }
@@ -126,19 +130,18 @@ async function performAction({kind,items},units,log){
   await wait(100);return
  }
  if(kind==="shuffle")return shuffleMotion();
- if(kind==="play"){await startCard(item,log);log.lastDraw=null;return}
+ if(kind==="play"){await log.title;await startCard(item,log);log.lastDraw=null;return}
  if(kind==="finish")return finishCard(item,log);
  if(kind==="hit"){
   const round=cast?++cast.round:1;
   if(cast)set("message",cn(cast.key)+" · 第 "+round+" 击");
-  const target=unitNode(key,log);
-  if(cast?.node&&target){
-   const [x,y]=center(cast.node),[tx,ty]=center(target);
-   const dx=items.length>1?0:(tx-x)*.22,dy=(ty-y)*.19;
-   await tween(cast.node,[{transform:"none"},{transform:"translate("+dx+"px,"+dy+"px) rotate("+(round%2?9:-9)+"deg) scale(1.1)"},{transform:"none"}],145)
+  const spin=cast&&plain(cast.key)==="Whirlwind";
+  if(spin&&!quietFX()){
+   const [x,y]=center(el("foes"));
+   floating("windSweep","",x,y,[{transform:"translate(-85%,-50%) scaleX(.25)",opacity:0},{opacity:1,offset:.28},{transform:"translate(-15%,-50%) scaleX(1.2)",opacity:0}],245)
   }
   for(const hit of items)hitMotion(hit,units,log,round);
-  await wait(420);return
+  await wait(spin?150:195);return
  }
  if(kind==="born"){
   for(const [,k] of items)log.generated.add(k);
@@ -153,9 +156,9 @@ async function performAction({kind,items},units,log){
  if(kind==="draw"){
   if(!s.counts.draw&&s.counts.discard)await shuffleMotion();
   set("message","抽牌 · "+cn(key));log.lastDraw=id;
-  if(!quietFX()){cardMotion(item,log);await wait(345)}
+  if(!quietFX()){cardMotion(item,log);await wait(190)}
   playback.move(item);log.fromDraw.delete(id);
-  await wait(65);return
+  await wait(35);return
  }
  if(kind==="burn"||kind==="drop"){
   set("message",(kind==="burn"?"消耗":"弃牌")+" × "+items.length+"　"+items.map(e=>cn(e[1])).join("、"));
@@ -168,19 +171,24 @@ async function performAction({kind,items},units,log){
 }
 
 
-async function dealOpening(frame){
+async function dealOpening(frame,initial){
  const f=frame.split("|"),ids=split(f[26]);
- const draws=split(f[24],"/").filter(x=>x.startsWith("draw:")).map(x=>x.split(":")[2]);
- if(!ids.length||ids.some((id,i)=>id!==draws[i])||draws.length!==ids.length)return;
+ if(!ids.length){await phaseTitle("战斗开始");await phaseTitle("玩家回合",f[0]);return}
  const cards=[...el("cards").children],left=split(f[8]).length;
  cards.forEach(b=>b.style.visibility="hidden");
- el("draw").querySelector("b").textContent=left+cards.length;
+ const drawn=new Set(split(initial.split("|")[24],"/").filter(x=>x.startsWith("draw:")).map(x=>x.split(":")[2]));
+ let remaining=ids.filter(id=>drawn.has(id)).length;
+ el("draw").querySelector("b").textContent=left+remaining;
  try{
+  await phaseTitle("战斗开始");
+  const title=phaseTitle("玩家回合",f[0]);
   for(const [i,b] of cards.entries()){
-   const [x,y]=center(el("draw")),[tx,ty]=center(b);
-   el("draw").querySelector("b").textContent=left+cards.length-i-1;
+   const fromDraw=drawn.has(ids[i]);
+   const [x,y]=center(el(fromDraw?"draw":"deck")),[tx,ty]=center(b);
+   el("draw").querySelector("b").textContent=left+(fromDraw?--remaining:remaining);
    b.style.visibility="";
-   await tween(b,[{opacity:0,transform:"translate("+(x-tx)+"px,"+(y-ty)+"px) scale(.32)"},{opacity:1,transform:"none"}],145)
+   await tween(b,[{opacity:0,transform:"translate("+(x-tx)+"px,"+(y-ty)+"px) scale(.32)"},{opacity:1,transform:"none"}],110)
   }
+  await title
  }finally{cards.forEach(b=>b.style.visibility="")}
 }

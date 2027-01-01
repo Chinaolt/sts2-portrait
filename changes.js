@@ -73,7 +73,7 @@ async function animatePiece(stage,before,after,count){
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms*2/playback.speed));
   if(quietFX()){if(after)paint(after);title.textContent=kind+" · "+cn(before||after);await pause(650);return}
   await play(piece,[{opacity:0,transform:"scale(.84)"},{opacity:1,transform:"scale(1)"}],145);
-  await pause(count>1?560:425);
+  await pause(count>1?410:330);
   if(kind==="加入"){
    const target=el("deck"),rect=target.getBoundingClientRect();
    const marker=document.createElement("span");
@@ -81,9 +81,9 @@ async function animatePiece(stage,before,after,count){
    marker.style.cssText="position:fixed;display:grid;place-items:center;border:1px solid #ffe8a3;color:#fff0b1;background:#2e2931;border-radius:9px;font-size:13px;font-weight:bold;left:"+rect.left+"px;top:"+rect.top+"px;width:"+rect.width+"px;height:"+rect.height+"px";
    if(!stage.querySelector(".deckMark")){marker.className="deckMark";stage.prepend(marker)}
    const [x,y]=center(el("deck")),[a,b]=center(piece);
-   await Promise.all([play(title,[{opacity:1},{opacity:0}],95),
-    play(piece,[{transform:"translate(0,0) scale(1)"},{transform:"translate("+(x-a)+"px,"+(y-b)+"px) scale(.08)"}],660,"cubic-bezier(.5,0,.8,.5)")])
-   if(marker.isConnected)await play(marker,[{filter:"brightness(2)",transform:"scale(1.15)"},{filter:"brightness(1)",transform:"scale(1)"}],175)
+   await play(piece,[{transform:"scale(1)",opacity:1},{transform:"scale(.12)",opacity:0,filter:"brightness(3)"}],125);
+   await flareTrail(stage,[a,b],[x,y]);
+   if(marker.isConnected)await play(marker,[{filter:"brightness(2)",transform:"scale(1.15)"},{filter:"brightness(1)",transform:"scale(1)"}],110)
   }else if(kind==="移除"){
    const other=face.cloneNode(true),line=document.createElement("div");
    piece.append(other,line);line.className="cut";
@@ -91,16 +91,20 @@ async function animatePiece(stage,before,after,count){
    other.style.clipPath="polygon(0 0,0 100%,100% 100%)";
    const w=face.offsetWidth,h=face.offsetHeight;
    line.style.width=Math.hypot(w,h)+"px";line.style.rotate=Math.atan2(h,w)+"rad";
-   await play(line,[{transform:"scaleX(0)"},{transform:"scaleX(1)"} ],340,"linear");
-   await Promise.all([play(line,[{opacity:1},{opacity:0}],390),...[face,other].map((node,i)=>play(node,[{opacity:1,transform:"none"},{opacity:.98,offset:.34,transform:i?"translate(-9px,10px)":"translate(9px,-10px)"},{opacity:0,transform:i?"translate(-32px,38px) rotate(-9deg)":"translate(32px,-38px) rotate(9deg)"}],740))])
-  }else if(kind==="升级"){
-   const tilt=angles=>play(face,angles.map(a=>({transform:"rotate("+a+"deg)",filter:"brightness("+(a?1.45:1)+")"})),470,"steps(1,end)");
-   await tilt([0,-25,22,-16]);paint(after);title.textContent="升级成功 ↑";piece.classList.add("forged");
-   await tilt([-16,16,-8,0]);await play(face,[{transform:"scale(1.13)",filter:"brightness(1.8)"},{transform:"none",filter:"brightness(1)"}],310);await pause(440)
+   await play(line,[{transform:"scaleX(0)"},{transform:"scaleX(1)"} ],125,"linear");
+   await Promise.all([play(line,[{opacity:1},{opacity:0}],165),...[face,other].map((node,i)=>play(node,[{opacity:1,transform:"none"},{opacity:.98,offset:.34,transform:i?"translate(-9px,10px)":"translate(9px,-10px)"},{opacity:0,transform:i?"translate(-32px,38px) rotate(-9deg)":"translate(32px,-38px) rotate(9deg)"}],210))])
+  }else if(kind==="升级"||kind==="降级"){
+   const up=kind==="升级";
+   const sparks=stars(piece,up);
+   await play(face,[{filter:"none"},{filter:up?"brightness(1.9)":"brightness(.5) saturate(.3)"}],135);
+   paint(after);piece.classList.add(up?"forged":"cooled");
+   title.textContent=up?"升级成功":"降级";
+   await Promise.all([sparks,play(face,[{filter:up?"brightness(1.9)":"brightness(.5)"},{filter:"none"}],270)]);
+   await pause(170)
   }else{
    const white=document.createElement("div");white.className="flash";piece.append(white);
-   await play(white,[{opacity:0},{opacity:1}],380);paint(after);await pause(160);
-   await play(white,[{opacity:1},{opacity:0}],405);await pause(470)
+   await play(white,[{opacity:0},{opacity:1}],160);paint(after);await pause(50);
+   await play(white,[{opacity:1},{opacity:0}],180);await pause(340)
   }
   await play(piece,[{opacity:1},{opacity:0}],100)
 }

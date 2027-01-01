@@ -23,8 +23,8 @@ function impact(node,damage,before,after){
   else if(Math.abs(+amount)>Math.abs(old[key]||0))dirs.add(/Vulnerable|Weak|Frail|Constrict|Ringing|Shrink|Tangled|NoDraw|Slow|Poison|Entangle|Infested|Debuff|Confus|LoseStrength/.test(key)?"down":"up")
  }
  if(damage){
-  node.classList.remove("hitNow");void node.offsetWidth;node.classList.add("hitNow");
-  setTimeout(()=>node.classList.remove("hitNow"),durationFor(360))
+  clearTimeout(node.hitTimer);node.classList.remove("hitNow");void node.offsetWidth;node.classList.add("hitNow");
+  node.hitTimer=setTimeout(()=>node.classList.remove("hitNow"),durationFor(125))
  }
  for(const dir of dirs){
   const a=document.createElement("span");
