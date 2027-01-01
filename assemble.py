@@ -17,6 +17,8 @@ rows,ups,aims,powers=json.loads(read('catalog.json'))
 rows.extend([["任务",None,"探寻","—","进入 4 个问号房间后变化为富足。不能打出。","Dowsing"],["诅咒",None,"贪婪","—","不能打出。永恒。","Greed"],["攻击",2,"涅奥之怒",1,"造成 10 点伤害。从弃牌堆中取回至多 2 张牌。消耗。","NeowsFury","","远古"],["技能",2,"富足",1,"从三张已升级能力牌中获得一张，本回合免费。消耗。","Abundance","","远古"]])
 ups.update(NeowsFury=[1,"造成 14 点伤害。从弃牌堆中取回至多 3 张牌。消耗。"],Abundance=[0,rows[-1][4]])
 aims.update(NeowsFury=True,Abundance=False)
+from hive_data import extend,hive,relics_into
+extend(rows,ups,aims)
 values=[v for v in values if v[5] not in aims]+rows
 s=s.replace("图鉴 · 16","图鉴 · "+str(len(values))).replace("if(i===6)","if(false)")
 s=s.replace('const level=tiers[tier]||kind;', 'const level=data[7]||tiers[tier]||kind;').replace('kind,tiers[tier],','kind,data[7]||tiers[tier],')
@@ -34,16 +36,18 @@ for key,name,desc,*_ in list(csv.reader(read('状态文案.csv').splitlines(keep
  if not key or key in powerText or not name or not desc:raise ValueError(key)
  powerText[key]=[name,desc]
 if not set(powers)<=powerText.keys():raise ValueError('状态ID缺失')
+relics_into(relics)
+config+='const hive='+js(hive)+';'
 config+='const [relicData,powerText]='+js([relics,powerText]).replace("</","<\\/")+';'
 config+='const detailText='+read('details054.json')+';'
 server=read('server.py')
-server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\ncombat_relics='+repr([k for k,v in relics.items() if v[3]])+'\n'+server[server.index('def valid_relics'):]
+server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed','Toxic','FranticEscape'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\ncombat_relics='+repr([k for k,v in relics.items() if v[3]])+'\n'+server[server.index('def valid_relics'):]
 for f in ['server.py','Lite/server.py']:Path(f).write_text(server,encoding='utf8')
 s=s.replace('原版 v0.115.0 · 未升级。点牌查看效果和模型名。','v0.115.0　普通 · 灰　罕见 · 蓝　稀有 · 金')
 splice(' const names={FrailPower',' const effects=raw','')
 s=s.replace('const [key,n]=v.split(":"),[title,desc]=names[key]','const [key,n]=v.split(":"),[title,desc]=powerInfo(key,n,name)')
 s=s.replace('el("status").onclick=','el("status").onclick=')
 s=s.replace('<script>',read('controls.html')+'<script>')
-s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('harbor.js')+'\n'+read('controls.js')+'\n'+read('relics.js')+'\n'+read('viewer.js')+'\n'+read('motion.js')+'\n'+read('changes.js')+read('rhythm.js')+'\n'+read('actions.js')+'\n'+read('timeline.js')+'\n'+read('feedback.js')+'\n'+read('events.js')+read('combat.js')+'\n'+read('fast.js')+'\n'+read('loot.js')+'\n'+read('stage.js')+'\n'+read('lobby.js')+'\n'+read('resume.js')+'\n'+read('game.js')+'\n</script></html>'
+s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('chapterView.js')+'\n'+read('hive.js')+'\n'+read('harbor.js')+'\n'+read('controls.js')+'\n'+read('relics.js')+'\n'+read('viewer.js')+'\n'+read('motion.js')+'\n'+read('changes.js')+read('rhythm.js')+'\n'+read('actions.js')+'\n'+read('timeline.js')+'\n'+read('feedback.js')+'\n'+read('events.js')+read('combat.js')+'\n'+read('fast.js')+'\n'+read('loot.js')+'\n'+read('stage.js')+'\n'+read('lobby.js')+'\n'+read('resume.js')+'\n'+read('game.js')+'\n</script></html>'
 for f in ['portrait.html','Lite/portrait.html']:Path(f).write_text(s,encoding='utf8')
 

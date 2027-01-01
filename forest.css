@@ -7,10 +7,14 @@ header{flex:none}header button{padding:0 9px;min-height:37px}
 #heading{display:flex;align-items:center;justify-content:space-between}
 #heading b{font-size:21px;color:#f5dead}#vitals{font-size:13px;color:#f0d598}
 #trail{overflow-y:auto;border-radius:14px;background:linear-gradient(#0b171dcc,#0e2025aa);border:1px solid #40594e;scrollbar-width:thin;flex:1;min-height:120px}
-#paper{height:1110px;position:relative;margin:0 25px 0 38px}
+#paper{container-type:inline-size;position:relative;margin:0 25px 0 38px}
 #paper svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
 #paper button{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:1px solid #496862;background:#193036;color:#c5d3c6;font-weight:600}
 #paper button[data-type=Elite],#paper button[data-type=Boss]{color:#f6a18e;border-color:#a45e50}
+#paper button{width:min(40px,calc(100% / var(--columns,6) - 2px));height:40px;padding:0}
+#heading{gap:5px;flex-wrap:wrap}
+#heading b{font-size:clamp(15px,4.7vw,20px)}
+#route{max-height:19dvh;overflow-y:auto}
 #paper button.visited{background:#39675c;color:#ecf8ec}
 #paper button.next{color:#241d15;background:#f3d58e;border:2px solid #fff2cd;box-shadow:0 0 15px #f0c55266}
 #paper button.here{border:2px solid #87e0ca}

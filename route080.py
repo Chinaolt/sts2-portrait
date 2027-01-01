@@ -12,7 +12,7 @@ body="""
  page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
  page.emulate_media(reduced_motion='reduce')
  page.evaluate("current=Object.keys(nodes).find(k=>nodes[k].type==='Boss');run.path=Array(16).fill('0_0');run.hp=17;run.potions=['energy'];run.deck=watchDeck([...Array(10).fill('Bludgeon'),'SpoilsMap']);battleStart={};reward()")
- tap("#options button:last-child");tap("#options button")
+ tap("#options button:last-child");tap("#options button:last-child")
  assert page.evaluate("run.act===2&&run.deck.length===10&&run.hp===80&&run.gold===699&&run.potions[0]==='energy'")
  page.reload();tap('#lobby button:has-text("继续第二幕")')
  tap("#route button");tap("#options button:last-child")

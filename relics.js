@@ -1,9 +1,9 @@
-const rankName={Starter:"初始",Common:"普通",Uncommon:"罕见",Rare:"稀有",Shop:"商店",Neow:"涅奥"};
+const rankName={Event:"事件",Ancient:"古神",Starter:"初始",Common:"普通",Uncommon:"罕见",Rare:"稀有",Shop:"商店",Neow:"涅奥"};
 const tracked=["PenNib","HappyFlower","Pendulum","JossPaper","TuningFork","Nunchaku"];
 const has=k=>!!run?.owned?.includes(k);
 const relicName=k=>relicData[k][0];
 const relicLabel=k=>"◆ "+relicName(k)+" · "+rankName[relicData[k][1]]+"\n"+relicData[k][2];
-const slots=()=>3+(has("PotionBelt")?2:0)+(has("PhialHolster")?1:0);
+const slots=()=>3+(has("AlchemicalCoffer")?4:0)+(has("PotionBelt")?2:0)+(has("PhialHolster")?1:0);
 function coins(n){
  const amount=Math.floor(n*(has("BowlerHat")?1.25:1));
  run.gold+=amount;if(has("DragonFruit"))gainMax(1);return amount
@@ -32,7 +32,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.8.1　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.9.0　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -46,6 +46,11 @@ function grant(k,next){
  }
  function enchant(tag,ok,n=1){select(c=>changeable(c)&&!c.includes("@")&&ok(card(c)[6]||card(c)[0]),i=>d[i]=attach(d[i],tag),n,n>1)}
  switch(k){
+ case "GlassEye":return glassEye(0,next);
+ case "AlchemicalCoffer":for(let i=0;i<4;i++)run.potions.push(pick(commonPotions));break;
+ case "SandCastle":randomUpgrade(()=>true,6);break;
+ case "YummyCookie":return select(canUpgrade,i=>d[i]+="+",4);
+ case "Storybook":addCard("BrightestFlame");break;
  case "Strawberry":case "LeesWaffle":gainMax(7);if(k==="LeesWaffle")heal(run.max);break;
  case "Mango":gainMax(14);break;
  case "Pear":gainMax(10);break;

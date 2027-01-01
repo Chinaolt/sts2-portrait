@@ -136,6 +136,7 @@ function developer(reopen=false){
  listOptions("subject",[[0,"我方 · 铁甲战士"],...(fighting?foes.map((f,i)=>[i+1,String.fromCharCode(65+i)+" · "+monsterNames[f[0]]]):[])],reopen===true?val("subject"):0);
  el("killAll").hidden=!fighting;
  el("jumpRoom").hidden=fighting||run.hp<=0;
+ el("jumpHive").hidden=fighting||run.act===2||run.hp<=0;
  el("jumpPort").hidden=fighting||!run.original||run.act===2||run.hp<=0;
  el("practice").hidden=fighting;showDevTab(reopen===true&&!el("devStats").hidden);
  if(!el("dev").open)el("dev").showModal()
@@ -145,6 +146,10 @@ el("subject").onchange=propList;el("prop").onchange=readProp;
 el("zone").onchange=editList;
 el("killAll").onclick=()=>{if(busy||!inFight()||result!=="play")return;el("dev").close();act("dev,win,all")};
 el("jumpRoom").onclick=()=>{el("dev").close();world(true)};
+el("jumpHive").onclick=()=>{
+ el("dev").close();
+ menu("前往巢穴？","结束当前地图并回复全部生命，保留牌组、遗物、金币和药水。",[["确认进入",beginHive,"primary"],back])
+};
 el("jumpPort").onclick=()=>{
  el("dev").close();
  menu("前往潮汐铸城？","将结束当前地图，回满生命并保留牌组与资源。",[["确认进入",beginPort,"primary"],back])

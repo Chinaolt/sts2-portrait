@@ -366,6 +366,7 @@ class CardCheck {
    Do(state,"set_CurrentSide",Get(hero,"Side"));
    int carry=j>1&&relics.Any(o=>o.GetType().Name=="IceCream")?(int)Get(pcs,"Energy"):0;
    int capacity=Energy(hero);
+   if(j>=3&&relics.Any(o=>o.GetType().Name=="PaelsFlesh"))capacity++;
    if(relics.Any(o=>o.GetType().Name=="Bread"))capacity+=j==1?0:1;
    Do(pcs,"set_Energy",capacity+carry);
    if(relics.Count>0)Do(hook,"AfterEnergyReset",state,player);
@@ -531,8 +532,9 @@ class CardCheck {
   var coord=node.GetType().GetField("coord",flags).GetValue(node);
   return coord.GetType().GetField("col",flags).GetValue(coord)+"_"+coord.GetType().GetField("row",flags).GetValue(coord);
  }
+ static bool hiveMap;
  static void Map(){
-  var act=Do(Method(T("Models.ModelDb"),"Act",0).MakeGenericMethod(T("Models.Acts.Overgrowth")).Invoke(null,null),"ToMutable");
+  var act=Do(Method(T("Models.ModelDb"),"Act",0).MakeGenericMethod(T(hiveMap?"Models.Acts.Hive":"Models.Acts.Overgrowth")).Invoke(null,null),"ToMutable");
   ulong seed=(ulong)DateTime.UtcNow.Ticks;
   var rng=Activator.CreateInstance(T("Random.Rng"),new object[]{seed});
   var map=Activator.CreateInstance(T("Map.StandardActMap"),flags,null,new object[]{rng,act,false,false,false,null,true},null);
@@ -572,7 +574,7 @@ class CardCheck {
   if(db)db=Step("ModelIdSerializationCache.Init",delegate{Call("Multiplayer.Serialization.ModelIdSerializationCache","Init");});
   if(db)db=Step("ModelDb.InitIds",delegate{Call("Models.ModelDb","InitIds");});
   string mode=db?" + upgrade":" base only";
-  if(args.Length>1)return Step("Map",Map)?0:22;
+  if(args.Length>1)return Step("Map",delegate{hiveMap=args[1]=="hive";Map();})?0:22;
   bool ok=Step("Battle",delegate{var m=Method(T("Runs.RunState"),"CreateForTest",7);Battle(NewBattle(m,Console.ReadLine()));});
   return ok?0:19;
  }

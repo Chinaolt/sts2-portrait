@@ -1,7 +1,7 @@
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
-with ZipFile('versions/Portrait-v0.8.1-Android.apk') as archive,sync_playwright() as pw:
+with ZipFile('versions/Portrait-v0.9.0-Android.apk') as archive,sync_playwright() as pw:
  browser=pw.chromium.launch(channel='msedge',headless=True)
  ctx=browser.new_context(viewport={'width':360,'height':740},has_touch=True)
  def serve(r):

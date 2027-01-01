@@ -14,7 +14,7 @@ function detail(k){
   set("caption",[data[0],data[7]||tiers[data[1]],data[3]==="—"?"不可打出":data[3]+" 费"].filter(Boolean).join(" · "));
   set("description",detailText[plain(key)+(key.endsWith("+")?"+":"")]||data[4]);
   const tag=enchantKey(key);
-  const text={Adroit:"获得 1 点格挡。",Momentum:"本场战斗中，每次打出后伤害增加 5 点。",Sharp:"伤害增加 2 点。",Sharp3:"伤害增加 3 点。",Nimble:"格挡增加 2 点。",Swift:"每场首次打出时抽 2 张牌。",Swift1:"每场首次打出时抽 1 张牌。",Sown:"每场首次打出时获得 1 点能量。",Slither:"抽到时费用随机变为 0 到 3。",RoyallyApproved:"固有、保留。",Glam:"每场战斗可以重放一次。"};
+  const text={PerfectFit:"洗牌时放到抽牌堆顶。",Adroit:"获得 1 点格挡。",Momentum:"本场战斗中，每次打出后伤害增加 5 点。",Sharp:"伤害增加 2 点。",Sharp3:"伤害增加 3 点。",Nimble:"格挡增加 2 点。",Swift:"每场首次打出时抽 2 张牌。",Swift1:"每场首次打出时抽 1 张牌。",Sown:"每场首次打出时获得 1 点能量。",Slither:"抽到时费用随机变为 0 到 3。",RoyallyApproved:"固有、保留。",Glam:"每场战斗可以重放一次。"};
   set("enchantInfo",tag?(enchantNames[tag]||tag)+" · "+(text[tag]||""):"")
  }
  toggle.onchange=display;display();
@@ -57,7 +57,7 @@ function deckView(list,title,options={}){
  confirm.hidden=!options.pick;
  function update(){
   set("pileHint",(options.hint||(options.pick?"点击选牌":"点牌查看详情"))+" · 长按查看升级");
-  confirm.disabled=!chosen.size;
+  confirm.disabled=chosen.size<(options.min||1);
   set("pickCards",(options.confirm||"确认选择")+"　"+chosen.size+" / "+max);
   for(const b of el("list").children)if(options.pick)b.setAttribute("aria-pressed",String(chosen.has(+b.dataset.pos)))
  }
@@ -83,8 +83,9 @@ function deckView(list,title,options={}){
   const b=button(el("sortBar"),label,()=>{direction=sort===i?-direction:1;sort=i;draw()});
   b.append(document.createElement("span"))
  });
- confirm.onclick=()=>{if(!chosen.size)return;dialog.close();options.pick([...chosen])};
- el("closePile").onclick=()=>dialog.close();
+ confirm.onclick=()=>{if(chosen.size<(options.min||1))return;dialog.close();options.pick([...chosen])};
+ el("closePile").onclick=()=>{dialog.close();options.cancel?.()};
+ dialog.oncancel=options.cancel?e=>{e.preventDefault();dialog.close();options.cancel()}:null;
  search.oninput=draw;draw();dialog.showModal();el("list").scrollTop=0
 }
 

@@ -1,0 +1,76 @@
+Runtime 9.0.17
+BEGIN Assembly
+6672e056-6803-48b0-bd60-8036a84e7fbd
+PASS Assembly
+BEGIN TestMode
+PASS TestMode
+BEGIN VanillaMods
+Mod state=Skipped; external types=0
+PASS VanillaMods
+BEGIN ModelDb.Init
+Registered models=1868
+PASS ModelDb.Init
+BEGIN ModelIdSerializationCache.Init
+PASS ModelIdSerializationCache.Init
+BEGIN ModelDb.InitIds
+PASS ModelDb.InitIds
+weak 2 rooms 14
+AllWeakEncounters|BowlbugsWeak|ENCOUNTER.BOWLBUGS_WEAK
+AllWeakEncounters|ExoskeletonsWeak|ENCOUNTER.EXOSKELETONS_WEAK
+AllWeakEncounters|ThievingHopperWeak|ENCOUNTER.THIEVING_HOPPER_WEAK
+AllWeakEncounters|TunnelerWeak|ENCOUNTER.TUNNELER_WEAK
+AllRegularEncounters|BowlbugsNormal|ENCOUNTER.BOWLBUGS_NORMAL
+AllRegularEncounters|ChompersNormal|ENCOUNTER.CHOMPERS_NORMAL
+AllRegularEncounters|ExoskeletonsNormal|ENCOUNTER.EXOSKELETONS_NORMAL
+AllRegularEncounters|HunterKillerNormal|ENCOUNTER.HUNTER_KILLER_NORMAL
+AllRegularEncounters|LouseProgenitorNormal|ENCOUNTER.LOUSE_PROGENITOR_NORMAL
+AllRegularEncounters|MytesNormal|ENCOUNTER.MYTES_NORMAL
+AllRegularEncounters|OvicopterNormal|ENCOUNTER.OVICOPTER_NORMAL
+AllRegularEncounters|SlumberingBeetleNormal|ENCOUNTER.SLUMBERING_BEETLE_NORMAL
+AllRegularEncounters|SpinyToadNormal|ENCOUNTER.SPINY_TOAD_NORMAL
+AllRegularEncounters|TheObscuraNormal|ENCOUNTER.THE_OBSCURA_NORMAL
+AllEliteEncounters|DecimillipedeElite|ENCOUNTER.DECIMILLIPEDE_ELITE
+AllEliteEncounters|EntomancerElite|ENCOUNTER.ENTOMANCER_ELITE
+AllEliteEncounters|InfestedPrismsElite|ENCOUNTER.INFESTED_PRISMS_ELITE
+AllBossEncounters|KaiserCrabBoss|ENCOUNTER.KAISER_CRAB_BOSS
+AllBossEncounters|KnowledgeDemonBoss|ENCOUNTER.KNOWLEDGE_DEMON_BOSS
+AllBossEncounters|TheInsatiableBoss|ENCOUNTER.THE_INSATIABLE_BOSS
+AllMonsters|BowlbugEgg|MONSTER.BOWLBUG_EGG
+AllMonsters|BowlbugSilk|MONSTER.BOWLBUG_SILK
+AllMonsters|BowlbugNectar|MONSTER.BOWLBUG_NECTAR
+AllMonsters|BowlbugRock|MONSTER.BOWLBUG_ROCK
+AllMonsters|Chomper|MONSTER.CHOMPER
+AllMonsters|DecimillipedeSegmentFront|MONSTER.DECIMILLIPEDE_SEGMENT_FRONT
+AllMonsters|DecimillipedeSegmentMiddle|MONSTER.DECIMILLIPEDE_SEGMENT_MIDDLE
+AllMonsters|DecimillipedeSegmentBack|MONSTER.DECIMILLIPEDE_SEGMENT_BACK
+AllMonsters|Entomancer|MONSTER.ENTOMANCER
+AllMonsters|Exoskeleton|MONSTER.EXOSKELETON
+AllMonsters|HunterKiller|MONSTER.HUNTER_KILLER
+AllMonsters|Crusher|MONSTER.CRUSHER
+AllMonsters|Rocket|MONSTER.ROCKET
+AllMonsters|InfestedPrism|MONSTER.INFESTED_PRISM
+AllMonsters|KnowledgeDemon|MONSTER.KNOWLEDGE_DEMON
+AllMonsters|LouseProgenitor|MONSTER.LOUSE_PROGENITOR
+AllMonsters|Myte|MONSTER.MYTE
+AllMonsters|Ovicopter|MONSTER.OVICOPTER
+AllMonsters|ToughEgg|MONSTER.TOUGH_EGG
+AllMonsters|SlumberingBeetle|MONSTER.SLUMBERING_BEETLE
+AllMonsters|SpinyToad|MONSTER.SPINY_TOAD
+AllMonsters|TheInsatiable|MONSTER.THE_INSATIABLE
+AllMonsters|TheObscura|MONSTER.THE_OBSCURA
+AllMonsters|Parafright|MONSTER.PARAFRIGHT
+AllMonsters|ThievingHopper|MONSTER.THIEVING_HOPPER
+AllMonsters|Tunneler|MONSTER.TUNNELER
+AllAncients|Orobas|EVENT.OROBAS
+AllAncients|Pael|EVENT.PAEL
+AllAncients|Tezcatara|EVENT.TEZCATARA
+AllEvents|Amalgamator|EVENT.AMALGAMATOR|Card1=0;Card2=0
+AllEvents|Bugslayer|EVENT.BUGSLAYER|Card1=0;Card2=0
+AllEvents|ColorfulPhilosophers|EVENT.COLORFUL_PHILOSOPHERS|Cards=3
+AllEvents|ColossalFlower|EVENT.COLOSSAL_FLOWER|Prize1=35;Prize2=75;Prize3=135
+AllEvents|FieldOfManSizedHoles|EVENT.FIELD_OF_MAN_SIZED_HOLES|Gold=75;Cards=2;ResistCurse=0;Enchantment=0
+AllEvents|InfestedAutomaton|EVENT.INFESTED_AUTOMATON|
+AllEvents|LostWisp|EVENT.LOST_WISP|Gold=60;Relic=0;Curse=0
+AllEvents|SpiritGrafter|EVENT.SPIRIT_GRAFTER|RejectionHpLoss=10;LetItInHealAmount=25
+AllEvents|TheLanternKey|EVENT.THE_LANTERN_KEY|Gold=100
+AllEvents|ZenWeaver|EVENT.ZEN_WEAVER|BreathingTechniquesCost=25;EmotionalAwarenessCost=125;ArachnidAcupunctureCost=250
