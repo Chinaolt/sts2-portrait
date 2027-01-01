@@ -94,8 +94,9 @@ async function animateEvents(events,prev,log,auto=false){
   const verb={burn:"消耗",drop:"弃牌",draw:"抽牌"}[kind];if(!verb)continue;
   set("message",verb+" × "+group.length+"　"+group.map(e=>cn(e[1])).join("、"));
   if(!quietFX()){
-   for(const e of group){cardMotion(e,log);await wait(68)}
-   await wait(275)
+   if(kind==="burn")await burnGroup(group);
+   else for(const e of group){cardMotion(e,log);await wait(68)}
+   if(kind!=="burn")await wait(275)
   }
   for(const e of group)playback.move(e)
  }

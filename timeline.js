@@ -88,6 +88,6 @@ function drawHand(ids,keys,final=false,costs=[],gold=[]){
   if(d[2].length>3)btn.querySelector("b").style.fontSize="clamp(10px,20cqw,14px)";
   btn.style.opacity=final&&allowed[i]!=="1"?".58":""
  });
- old.forEach(btn=>btn.remove());
+ old.forEach(btn=>btn.remove());layoutHand(-1);
  if(!keys.length&&final)set("cards","手牌已空")
 }

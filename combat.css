@@ -1,0 +1,26 @@
+#cards{position:relative;overflow:clip;isolation:isolate;z-index:1}
+#cards .card{position:absolute;bottom:3px;height:calc(100% - 18px);touch-action:none;transition:left .17s ease,transform .17s ease}
+#cards .card.fold{background:#202633;opacity:1!important}
+#cards .fold>*{visibility:hidden}
+#cards .fold .cap em{visibility:visible;position:absolute;top:4px;left:calc((var(--edge) - 18px)/2 - 4px);width:18px;font-size:12px}
+#cards .fold.rightEdge .cap em{left:auto;right:calc((var(--edge) - 18px)/2 - 4px)}
+#cards .fold:before{content:attr(data-label);position:absolute;left:-4px;top:25px;bottom:3px;width:var(--edge);display:flex;align-items:center;writing-mode:vertical-rl;font-size:clamp(10px,1.7dvh,14px);line-height:1;overflow:hidden;letter-spacing:0}
+#cards .fold.rightEdge:before{left:auto;right:-4px}
+#cards .fold.plus:before{color:#89efae}
+#cards .fold.condition:after{left:2px;right:auto;bottom:0}
+#cards .fold.rightEdge.condition:after{right:2px;left:auto}
+#foes{align-content:safe center}
+#foes .foe .statusRow,#heroPowers{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:100%;min-width:0}
+#foes .foe .statusRow:empty,#heroPowers:empty{display:none}
+#heroPowers{flex:none;max-height:54px;overflow:auto;padding:2px 0}
+#foes .foe .powerChip,#heroPowers .powerChip{display:inline-block;cursor:help;touch-action:none;background:#173c50;color:#a5efff;font:bold 12px/1.3 system-ui;padding:4px 5px;border:1px solid #31627b;border-radius:6px;overflow-wrap:anywhere}
+#foes .foe .powerChip[data-bad=true],#heroPowers .powerChip[data-bad=true]{color:#ffd0fa;background:#462442;border-color:#915180}
+#powerTip{position:fixed;pointer-events:none;z-index:500;width:min(280px,90vw);white-space:pre-line;border-radius:10px;padding:12px 15px;background:#101929;color:#eff6ff;box-shadow:0 6px 22px #0009;border:1px solid #819297;font:14px/1.6 system-ui}
+#powerTip:first-line{color:#ffd789;font-weight:bold}
+.burnLayer{position:fixed;z-index:300;aspect-ratio:.64;pointer-events:none;filter:drop-shadow(0 6px 12px #0009)}
+.burnLayer .frame{height:100%;width:100%;--rim:6px;--trim:5px}
+.fireEdge{position:absolute;width:100%;height:5px;background:#fff2a1;box-shadow:0 0 6px 4px #ffbe26,0 0 18px 9px #ef4604}
+.fireEdge i,.fireEdge b{position:absolute;bottom:0;width:10%;border-radius:100% 0 60% 40%;background:linear-gradient(#ff3a00aa,#ff9800 55%,#fff9b2);animation:lick .25s ease-in-out infinite alternate;transform-origin:bottom}
+.fireEdge b{width:3px;height:5px;background:#ffdc75;box-shadow:0 0 6px orange}
+@keyframes lick{from{transform:skew(-12deg) scaleY(.53)}to{transform:skew(14deg) scaleY(1.13)}}
+

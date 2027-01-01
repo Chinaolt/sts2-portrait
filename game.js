@@ -189,7 +189,7 @@ function select(i){
  const key=hand[chosen],aim=key&&attack(key),can=allowed[chosen]==="1";
  document.querySelectorAll(".card").forEach((b,k)=>b.setAttribute("aria-pressed",String(k===chosen)));
  document.querySelectorAll(".foe").forEach(b=>{b.disabled=!(aim&&can);b.classList.toggle("aim",!b.disabled)});
- const me=el("self");me.disabled=!(key&&!aim&&can);me.classList.toggle("aim",!me.disabled);
+ layoutHand(chosen);const me=el("self");me.disabled=!(key&&!aim&&can);me.classList.toggle("aim",!me.disabled);
  me.onclick=()=>play(chosen+",0");
  set("end",key?"取消选择":"结束回合");el("end").classList.toggle("cancel",!!key);
  if(!key){set("message",notice);numbers(-1);return}
@@ -214,11 +214,14 @@ function render(raw){
  oldFoes.delete(uid);btn.dataset.uid=uid;
  if(el("foes").children[i]!==btn)el("foes").insertBefore(btn,el("foes").children[i]||null);
  btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span class="intents">'+intentIcon(intent)+'</span><meter value="'+hp+'" max="'+max+'"></meter><small>'+hp+" / "+max+(+block?"　格挡 "+block:"")+"</small>";
+ btn.append(statusRow(powers.replaceAll(";",","),"敌方 · "+name));
  renderSide("foeBuff","敌方 · "+name,"生命 "+hp+" / "+max+"　格挡 "+block+"　"+intentText(intent),powers.replaceAll(";",","))
  });
  oldFoes.forEach(btn=>btn.remove());
  if(foes.length>1)set("foeBuff",foes.length+" 名敌人");
  renderSide("myBuff","我方 · 铁甲战士","生命 "+h+" / "+m+"　格挡 "+b+"　能量 "+e+" / "+cap,p);
+ el("heroPowers")?.remove();
+ const row=statusRow(p,"我方 · 铁甲战士");row.id="heroPowers";el("self").after(row);
  el("status").disabled=false;
  for(const [id,list,title] of [["draw",draw,"抽牌堆"],["discard",discard,"弃牌堆"]]){
  const btn=el(id);btn.disabled=false;btn.innerHTML=title+"<b>"+split(list).length+"</b>";btn.onclick=()=>deckView(split(list),title)
@@ -239,7 +242,7 @@ function render(raw){
  if(p.includes("ConstrictPower"))notice+=" · 紧缠 "+p.match(/ConstrictPower:(\d+)/)[1]+" 点回合末伤害";
  if(!allowed.includes("1"))notice+=" · 可结束回合";
  drawHand(handIds,hand,true,costs,split(raw.split("|")[27]));
- el("cards").scrollLeft=last==="EDIT"?el("cards").scrollWidth:0;select(-1);
+ select(-1);
  if(out!=="play"){
   if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改密林进度。",[["返回地图",world],["重试",launch]]);
   run.hp=+h;run.max=+m;

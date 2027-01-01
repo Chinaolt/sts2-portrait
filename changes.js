@@ -53,13 +53,13 @@ async function showChange(before,after){
  }
  paint(before||after);
  document.body.append(stage);
- const play=(node,frames,ms,easing="ease-in-out")=>node.animate(frames,{duration:ms/playback.speed,easing,fill:"forwards"}).finished;
- const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms/playback.speed));
+ const play=(node,frames,ms,easing="ease-in-out")=>node.animate(frames,{duration:ms/Math.min(playback.speed,1.25),easing,fill:"forwards"}).finished;
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms/Math.min(playback.speed,1.25)));
  try{
   stage.showModal();
   if(quietFX()){if(after)paint(after);await pause(280);return}
   await play(piece,[{opacity:0,transform:"scale(.84)"},{opacity:1,transform:"scale(1)"}],145);
-  await pause(245);
+  await pause(425);
   if(kind==="加入"){
    const target=el("deck"),rect=target.getBoundingClientRect();
    const marker=document.createElement("span");
@@ -68,7 +68,7 @@ async function showChange(before,after){
    stage.prepend(marker);
    const [x,y]=center(el("deck")),[a,b]=center(piece);
    await Promise.all([play(title,[{opacity:1},{opacity:0}],95),
-    play(piece,[{transform:"translate(0,0) scale(1)"},{transform:"translate("+(x-a)+"px,"+(y-b)+"px) scale(.08)"}],465,"cubic-bezier(.5,0,.8,.5)")])
+    play(piece,[{transform:"translate(0,0) scale(1)"},{transform:"translate("+(x-a)+"px,"+(y-b)+"px) scale(.08)"}],660,"cubic-bezier(.5,0,.8,.5)")])
    await play(marker,[{filter:"brightness(2)",transform:"scale(1.15)"},{filter:"brightness(1)",transform:"scale(1)"}],175)
   }else if(kind==="移除"){
    const other=face.cloneNode(true),line=document.createElement("div");
@@ -77,15 +77,15 @@ async function showChange(before,after){
    other.style.clipPath="polygon(0 0,0 100%,100% 100%)";
    const w=face.offsetWidth,h=face.offsetHeight;
    line.style.width=Math.hypot(w,h)+"px";line.style.rotate=Math.atan2(h,w)+"rad";
-   await play(line,[{transform:"scaleX(0)"},{transform:"scaleX(1)"}],155,"linear");
-   await Promise.all([play(line,[{opacity:1},{opacity:0}],180),...[face,other].map((node,i)=>play(node,[{opacity:1,transform:"none"},{opacity:.98,offset:.34,transform:i?"translate(-9px,10px)":"translate(9px,-10px)"},{opacity:0,transform:i?"translate(-32px,38px) rotate(-9deg)":"translate(32px,-38px) rotate(9deg)"}],430))])
+   await play(line,[{transform:"scaleX(0)"},{transform:"scaleX(1)"} ],340,"linear");
+   await Promise.all([play(line,[{opacity:1},{opacity:0}],390),...[face,other].map((node,i)=>play(node,[{opacity:1,transform:"none"},{opacity:.98,offset:.34,transform:i?"translate(-9px,10px)":"translate(9px,-10px)"},{opacity:0,transform:i?"translate(-32px,38px) rotate(-9deg)":"translate(32px,-38px) rotate(9deg)"}],740))])
   }else if(kind==="升级"){
-   const tilt=angles=>play(face,angles.map(a=>({transform:"rotate("+a+"deg)",filter:"brightness("+(a?1.45:1)+")"})),225,"steps(1,end)");
-   await tilt([0,-14,12,-9]);paint(after);await tilt([-9,7,-4,0]);await pause(290)
+   const tilt=angles=>play(face,angles.map(a=>({transform:"rotate("+a+"deg)",filter:"brightness("+(a?1.45:1)+")"})),470,"steps(1,end)");
+   await tilt([0,-23,19,-15]);paint(after);await tilt([-15,12,-7,0]);await pause(500)
   }else{
    const white=document.createElement("div");white.className="flash";piece.append(white);
-   await play(white,[{opacity:0},{opacity:1}],240);paint(after);await pause(65);
-   await play(white,[{opacity:1},{opacity:0}],235);await pause(300)
+   await play(white,[{opacity:0},{opacity:1}],380);paint(after);await pause(160);
+   await play(white,[{opacity:1},{opacity:0}],405);await pause(470)
   }
   await play(piece,[{opacity:1},{opacity:0}],100)
  }finally{stage.close();stage.remove()}

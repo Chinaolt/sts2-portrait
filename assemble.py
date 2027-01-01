@@ -6,7 +6,7 @@ def splice(a,b,t):
  global s
  s=s[:s.index(a)]+t+s[s.index(b,s.index(a)):]
 s=s.replace('<title>', '<link rel="icon" href="data:,"><title>')
-s=s.replace('双尾鼠 · 竖屏战斗试验','密林 · A0 · 竖屏').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+'</style>')
+s=s.replace('双尾鼠 · 竖屏战斗试验','密林 · A0 · 竖屏').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+'</style>')
 splice('<header>','<button id="status"',read('world.html'))
 s=s.replace('</footer></main>','</footer></section></main>\n<dialog id="choice"><h3 id="title"></h3><p id="body"></p><div id="options"></div></dialog>').replace('返回战斗','返回')
 s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
@@ -28,7 +28,13 @@ splice('if([0,3','const b=document.createElement("button");frame',"""if(samples[
 def js(o):return json.dumps(o,ensure_ascii=False)
 config='const [upgrades,aims,translated]='+js([ups,aims,powers])+';'
 relics,powerText=json.loads(read('content053.json'))
-config+='const [relicData,powerText]='+js([relics,powerText])+';'
+import csv
+powerText={}
+for key,name,desc,*_ in list(csv.reader(read('状态文案.csv').splitlines(keepends=True)))[1:]:
+ if not key or key in powerText or not name or not desc:raise ValueError(key)
+ powerText[key]=[name,desc]
+if not set(powers)<=powerText.keys():raise ValueError('状态ID缺失')
+config+='const [relicData,powerText]='+js([relics,powerText]).replace("</","<\\/")+';'
 config+='const detailText='+read('details054.json')+';'
 server=read('server.py')
 server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\ncombat_relics='+repr([k for k,v in relics.items() if v[3]])+'\n'+server[server.index('def valid_relics'):]
@@ -38,6 +44,6 @@ splice(' const names={FrailPower',' const effects=raw','')
 s=s.replace('const [key,n]=v.split(":"),[title,desc]=names[key]','const [key,n]=v.split(":"),[title,desc]=powerInfo(key,n,name)')
 s=s.replace('el("status").onclick=','el("status").onclick=')
 s=s.replace('<script>',read('controls.html')+'<script>')
-s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('controls.js')+'\n'+read('relics.js')+'\n'+read('viewer.js')+'\n'+read('motion.js')+'\n'+read('changes.js')+read('timeline.js')+'\n'+read('feedback.js')+'\n'+read('events.js')+read('game.js')+'\n</script></html>'
+s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('controls.js')+'\n'+read('relics.js')+'\n'+read('viewer.js')+'\n'+read('motion.js')+'\n'+read('changes.js')+read('timeline.js')+'\n'+read('feedback.js')+'\n'+read('events.js')+read('combat.js')+'\n'+read('game.js')+'\n</script></html>'
 for f in ['portrait.html','Lite/portrait.html']:Path(f).write_text(s,encoding='utf8')
 

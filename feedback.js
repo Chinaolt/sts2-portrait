@@ -6,21 +6,10 @@ function intentIcon(value){
  }).join("")
 }
 function powerInfo(k,n,owner){
- const entry=powerText[k]||powerLabels[k];if(!entry)return;
- const desc={
-  VulnerablePower:n+" 回合内，受到的攻击伤害增加 "+(owner.startsWith("敌方")&&!sandbox&&has("PaperPhrog")?75:50)+"%。",
-  WeakPower:n+" 回合内，造成的攻击伤害减少 25%。",
-  FrailPower:n+" 回合内，从卡牌中获得的格挡值减少 25%。",
-  StrengthPower:(n<0?"减少":"增加")+"攻击牌造成的伤害值 "+Math.abs(n)+" 点。",
-  DexterityPower:(n<0?"减少":"增加")+"从卡牌中获得的格挡值 "+Math.abs(n)+" 点。",
-  ShrinkPower:(n<0?"缩小甲虫存活时":n+" 回合内")+"，攻击伤害减少 30%。",
-  SlowPower:"本回合每打出一张牌，该敌人受到的攻击伤害增加 10%。",
-  ColossusPower:n+" 回合内，你从易伤敌人处受到的伤害减少 50%。",
-  ToricToughnessPower:"在下 "+n+" 个回合开始时获得格挡。",
-  TangledPower:n+" 回合内，攻击牌耗能增加 1 点。",
-  ThornsPower:"每次被攻击命中时，对攻击者造成 "+n+" 点伤害。"
- };
- return [entry[0],desc[k]||entry[1].replaceAll("#",n)]
+ const entry=powerText[k];if(!entry)return;
+ return [entry[0],entry[1].replaceAll("{易伤率}",owner.startsWith("敌方")&&!sandbox&&has("PaperPhrog")?75:50)
+ .replaceAll("{增减}",n<0?"减少":"增加").replaceAll("{绝对值}",Math.abs(n))
+ .replaceAll("{缩小时限}",n<0?"缩小甲虫存活时":n+" 回合内").replaceAll("#",n)]
 }
 let foeIds=[];
 function impact(node,damage,before,after){
