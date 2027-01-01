@@ -1,0 +1,93 @@
+// Deck mutations can come from rewards, events, relics, shops or the editor.
+let changeTail=Promise.resolve(),combatInventory=new Map();
+function watchDeck(deck){
+ function changed(a,b){
+  if(a===b)return;
+  changeTail=changeTail.then(()=>showChange(a,b)).catch(console.error)
+ }
+ return new Proxy(deck,{
+  get(items,key,receiver){
+   if(key==="splice")return (i,n,...insert)=>{
+    const removed=items.splice(i,n,...insert);
+    for(let j=0;j<Math.max(insert.length,removed.length);j++)changed(removed[j],insert[j]);
+    return removed
+   };
+   return Reflect.get(items,key,receiver)
+  },
+  set(items,key,value){
+   if(/^\d+$/.test(key))changed(items[key],value);
+   return Reflect.set(items,key,value)
+  }
+ })
+}
+function inventory(f){
+ return new Map(split(f[28]).map(token=>{const [key,id]=token.split(":");return [id,key]}))
+}
+function combatChanges(f,action){
+ if(!f[28])return [];
+ const next=inventory(f),changes=[],added=[];
+ const played=new Set(split(f[24],"/").filter(x=>x.startsWith("play:")).map(x=>x.split(":")[2]));
+ for(const [id,key] of next){
+  const before=combatInventory.get(id);
+  if(!before)added.push(key);
+  else if(before!==key)changes.push([before,key])
+ }
+ // Changing piles keeps the same instance. Played powers leave combat normally.
+ const gone=[...combatInventory].filter(([id])=>!next.has(id)&&!played.has(id)).map(([,key])=>key);
+ if(gone.length===1&&added.length===1&&action!=="end")changes.push([gone.pop(),added.pop()]);
+ return changes.concat(gone.map(k=>[k,null]),added.map(k=>[null,k]))
+}
+async function showChange(before,after){
+ if(before===after)return;
+ const kind=!before?"加入":!after?"移除":after===before+"+"?"升级":before===after+"+"?"降级":"变化";
+ const stage=document.createElement("dialog");
+ stage.id="changeStage";stage.dataset.kind=kind;
+ stage.setAttribute("aria-label",kind+" · "+cn(before||after));
+ stage.oncancel=e=>e.preventDefault();
+ stage.innerHTML='<div class="piece"><div class="caption"></div><div class="face"></div></div>';
+ const piece=stage.firstChild,face=piece.lastChild,title=piece.firstChild;
+ title.textContent=kind;
+ function paint(key){
+  face.className="face";frame(face,card(key));
+  face.classList.toggle("plus",key.endsWith("+"))
+ }
+ paint(before||after);
+ document.body.append(stage);
+ const play=(node,frames,ms,easing="ease-in-out")=>node.animate(frames,{duration:ms/playback.speed,easing,fill:"forwards"}).finished;
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms/playback.speed));
+ try{
+  stage.showModal();
+  if(quietFX()){if(after)paint(after);await pause(280);return}
+  await play(piece,[{opacity:0,transform:"scale(.84)"},{opacity:1,transform:"scale(1)"}],145);
+  await pause(245);
+  if(kind==="加入"){
+   const target=el("deck"),rect=target.getBoundingClientRect();
+   const marker=document.createElement("span");
+   marker.textContent="牌组";
+   marker.style.cssText="position:fixed;display:grid;place-items:center;border:1px solid #ffe8a3;color:#fff0b1;background:#2e2931;border-radius:9px;font-size:13px;font-weight:bold;left:"+rect.left+"px;top:"+rect.top+"px;width:"+rect.width+"px;height:"+rect.height+"px";
+   stage.prepend(marker);
+   const [x,y]=center(el("deck")),[a,b]=center(piece);
+   await Promise.all([play(title,[{opacity:1},{opacity:0}],95),
+    play(piece,[{transform:"translate(0,0) scale(1)"},{transform:"translate("+(x-a)+"px,"+(y-b)+"px) scale(.08)"}],465,"cubic-bezier(.5,0,.8,.5)")])
+   await play(marker,[{filter:"brightness(2)",transform:"scale(1.15)"},{filter:"brightness(1)",transform:"scale(1)"}],175)
+  }else if(kind==="移除"){
+   const other=face.cloneNode(true),line=document.createElement("div");
+   piece.append(other,line);line.className="cut";
+   face.style.clipPath="polygon(0 0,100% 0,100% 100%)";
+   other.style.clipPath="polygon(0 0,0 100%,100% 100%)";
+   const w=face.offsetWidth,h=face.offsetHeight;
+   line.style.width=Math.hypot(w,h)+"px";line.style.rotate=Math.atan2(h,w)+"rad";
+   await play(line,[{transform:"scaleX(0)"},{transform:"scaleX(1)"}],155,"linear");
+   await Promise.all([play(line,[{opacity:1},{opacity:0}],180),...[face,other].map((node,i)=>play(node,[{opacity:1,transform:"none"},{opacity:.98,offset:.34,transform:i?"translate(-9px,10px)":"translate(9px,-10px)"},{opacity:0,transform:i?"translate(-32px,38px) rotate(-9deg)":"translate(32px,-38px) rotate(9deg)"}],430))])
+  }else if(kind==="升级"){
+   const tilt=angles=>play(face,angles.map(a=>({transform:"rotate("+a+"deg)",filter:"brightness("+(a?1.45:1)+")"})),225,"steps(1,end)");
+   await tilt([0,-14,12,-9]);paint(after);await tilt([-9,7,-4,0]);await pause(290)
+  }else{
+   const white=document.createElement("div");white.className="flash";piece.append(white);
+   await play(white,[{opacity:0},{opacity:1}],240);paint(after);await pause(65);
+   await play(white,[{opacity:1},{opacity:0}],235);await pause(300)
+  }
+  await play(piece,[{opacity:1},{opacity:0}],100)
+ }finally{stage.close();stage.remove()}
+}
+

@@ -22,6 +22,7 @@ const playback={
   events(log.before,action==="end");
   if(action==="end")enqueue("enemy",()=>{log.enemy=true;return replay(f[19],state.units,log)});
   events(log.after);
+  for(const pair of combatChanges(f,action))enqueue("cardChange",()=>showChange(...pair));
   enqueue("sync",()=>syncEffects(f,action,state.units,log));
   try{
    for(const step of session.queue){

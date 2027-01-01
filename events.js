@@ -19,9 +19,10 @@ function usePotion(){
 function gainMax(n){run.max+=n;run.hp=Math.min(run.max,run.hp+Math.max(n,0))}
 function heal(n){run.hp=Math.min(run.max,run.hp+n)}
 function hatch(){run.deck.splice(run.deck.indexOf("ByrdonisEgg"),1,"ByrdSwoop");run.relics.push("异鸟宝宝");campDone("egg")}
-function prepareDeck(deck){
+function prepareDeck(deck,intro=[]){
+ if(run.badTea)intro.push([null,"Dazed"],[null,"Dazed"]);
  if(run.badTea)deck=shuffle([...deck,"Dazed","Dazed"]);
- if(run.bone)deck=deck.map((k,i)=>i<5&&canUpgrade(k)?k+"+":k);
+ if(run.bone)deck=deck.map((k,i)=>i<5&&canUpgrade(k)?(intro.push([k,k+"+"]),k+"+"):k);
  return deck.sort((a,b)=>Number(b.includes("RoyallyApproved")||card(b)[4].includes("固有。"))-Number(a.includes("RoyallyApproved")||card(a)[4].includes("固有。")))
 }
 function startBuffs(frame){
@@ -102,7 +103,7 @@ function startEvent(id){
  case "SunkenStatue":return show([["失去 7 生命，获得 111 金币",pay(7,()=>{coins(111);done()})],["获得随机遗物",relic]]);
  case "TabletOfTruth":return tablet();
  case "UnrestSite":return show([["最大生命 −8，获得随机遗物",r.max>8?()=>{gainMax(-8);relic()}:null],["回满生命，获得睡眠不佳",()=>{heal(r.max);add("PoorSleep")}]]);
- case "Wellspring":return show([["移除一张牌，获得愧疚（5 场后消失）",()=>choose("移除",()=>true,i=>{d.splice(i,1,"Guilty");r.guilt=5})],["获得随机药水",()=>potion()]]);
+ case "Wellspring":return show([["移除一张牌，获得愧疚（5 场后消失）",()=>choose("移除",()=>true,i=>{d.splice(i,1);d.push("Guilty");r.guilt=5})],["获得随机药水",()=>potion()]]);
  case "WhisperingHollow":return show([["支付 35 金币，获得两瓶药水",r.gold>=35?()=>{r.gold-=35;potion(2)}:null],["失去 9 生命，变化一张牌",d.some(changeable)?pay(9,()=>transform()):null]]);
  case "WoodCarvings":return show([...["Peck","ToricToughness"].map(k=>["初始牌变为"+cn(k)+" · "+card(k)[4],()=>choose("变化",isBasic,i=>d[i]=k)]),enchant("Slither","抽到时费用随机为 0 到 3",k=>typeof card(k)[3]==="number")]);
  case "BrainLeech":return show([["失去 5 生命，选择无色牌",pay(5,()=>draft(samples.filter(a=>a[0]==="无色")))],["从五张随机牌选一张",()=>draft(shuffle(rewards).slice(0,5))]]);

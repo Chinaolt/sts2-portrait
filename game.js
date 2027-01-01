@@ -64,7 +64,7 @@ async function fresh(){
   const [id,type,links]=line.split("|"),[x,y]=id.split("_").map(Number);
   nodes[id]={id,type,x,y,links:split(links)}
  }
- run={owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:[...basic],path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
+ run={owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:watchDeck([...basic]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
  busy=false;save();world()
  }catch{busy=false;menu("无法生成地图","请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
 }
@@ -160,8 +160,8 @@ function fight(mob,trial=false,deck=shuffle(run.deck)){
  if(busy)return;
  sandbox=trial;currentMob=mob;
  if(!trial&&has("PetrifiedToad")&&run.potions.length<slots())run.potions.push("PotionShapedRock");
- if(!trial)deck=prepareDeck(deck);
- battleStart={deck,hp:trial?run.max:run.hp,max:run.max};
+ const intro=[];if(!trial)deck=prepareDeck(deck,intro);
+ battleStart={deck,intro,hp:trial?run.max:run.hp,max:run.max};
  if(!trial&&has("Toolbox"))return menu("工具箱","选择一张无色牌加入起手。",samples.filter(a=>a[0]==="无色").map(d=>[d[2]+" · "+d[4],()=>{battleStart.free=d[5];launch()}]));
  launch()
 }
@@ -173,11 +173,11 @@ function play(action){
   const limit=id==="Headbutt"?1:key.endsWith("+")?3:2;
   return deckView(discardKeys,"弃牌堆 · "+cn(key),{max:limit,hint:id==="Headbutt"?"选择放回抽牌堆顶的牌":"选择至多 "+limit+" 张牌取回",pick:ids=>act(action+","+ids.join(","))})
  }
- if(id==="BurningPact"&&hand.length>1){
+ if((id==="BurningPact"||id==="Brand")&&hand.length>1){
   const source=handIds[i],targets=handIds.filter((_,n)=>n!==i);
-  return deckView(hand.filter((_,n)=>n!==i),"燃烧契约 · 选择消耗目标",{hint:"选定一张手牌，返回可取消",confirm:"确认消耗",pick:([n])=>act("pact,"+source+","+targets[n])})
+  return deckView(hand.filter((_,n)=>n!==i),cn(key)+" · 选择消耗目标",{hint:"选定一张手牌，返回可取消",confirm:"确认消耗",pick:([n])=>act("pact,"+source+","+targets[n])})
  }
- if(["Armaments","Brand","TrueGrit+"].includes(key.replace(/@\w+/,""))){
+ if(["Armaments","TrueGrit+"].includes(key.replace(/@\w+/,""))){
   const list=hand.filter((k,n)=>i!==n&&(id!=="Armaments"||canUpgrade(k)));
   if(list.length)return deckView(list,"手牌 · "+cn(key),{hint:id==="Armaments"?"选择强化一张手牌":"选择消耗一张手牌",pick:ids=>act(action+","+ids[0])})
  }
@@ -254,19 +254,21 @@ async function act(action){
  try{
  let frame=await post(action);
  if(action.includes("|")&&!sandbox){
-  for(const cmd of startBuffs(frame))frame=await post(cmd)
+  await changeTail;
+  for(const pair of battleStart.intro||[])await showChange(...pair);
+  for(const cmd of startBuffs(frame)){const old=frame;frame=await post(cmd);if(cmd.startsWith("dev,add,")&&frame.split("|")[26]!==old.split("|")[26])await showChange(null,cmd.slice(8))}
  }
  if(!action.includes("|")){
   if(+frame.split("|")[2]<playerState[0])battleStart.hurt=true;
   try{await feedback(frame,action)}catch(e){console.error("播放中断，恢复结算结果",e)}
  }
- busy=false;render(frame);if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
+ combatInventory=inventory(frame.split("|"));busy=false;render(frame);if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
  }catch(err){busy=false;console.error(err);menu("战斗未能继续","上个房间的进度已保留。可以重试本场战斗。",[["重试",launch],["返回地图",world]])}
  finally{el("fight").inert=false;busy=false;el("end").disabled=false;el("route").style.pointerEvents=""}
 }
 try{
  const saved=JSON.parse(sessionStorage.getItem("forest5"));
- if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};nodes=saved.nodes;
+ if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};nodes=saved.nodes;run.deck=watchDeck(run.deck);
  if(!saved.run.owned)run.relics=run.relics.filter(name=>{
   const id=Object.keys(relicData).find(k=>relicName(k)===name);
   if(id&&!has(id))run.owned.push(id);return !id
