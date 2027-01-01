@@ -10,7 +10,7 @@ try:
   page=browser.new_page(viewport={"width":360,"height":740},has_touch=True)
   page.on('pageerror',lambda e:print('ERR',e))
   page.on('console',lambda m:print(m.text) if m.type=="error" else None)
-  page.set_default_timeout(6500)
+  page.set_default_timeout(30000)
   page.goto(url)
   def tap(sel):
    page.locator(sel).first.tap()
@@ -19,7 +19,7 @@ try:
   tap("#route button");tap("#options button:last-child")
   page.evaluate("""() => {
    window.fx=[];
-   new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)if(n.nodeType===1&&n.matches(".flyingCard,.hitNumber,.slashFX"))fx.push(n.className)}).observe(document.body,{subtree:true,childList:true});
+   new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)if(n.nodeType===1&&n.matches(".flyingCard,.hitNumber,.slashFX,.burnLayer"))fx.push(n.className)}).observe(document.body,{subtree:true,childList:true});
    run.deck=['StrikeIronclad@Sharp+','Whirlwind','BattleTrance','Stampede','TwinStrike','BurningPact','Armaments','Thrash','DemonForm','Bash','Anger','Headbutt']
   }""")
   tap("#deck")

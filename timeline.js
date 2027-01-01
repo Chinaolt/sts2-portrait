@@ -8,21 +8,16 @@ const playback={
   const state={units:[playerState.slice(),...foes.map(x=>[+x[1],+x[2],+x[3],0,x[4]])],
    cards:new Map(handIds.map((id,i)=>[id,hand[i]])),energy:playerState[3],
    counts:Object.fromEntries(["draw","discard","exhaust"].map(id=>[id,+el(id).querySelector("b").textContent]))};
+  log.stack=[];log.generated=new Set();log.fromDraw=new Set([...combatInventory.keys()].slice(hand.length,hand.length+state.counts.draw));log.piles=pileIndex(f);log.action=action;
   const session=this.active={result:f,state,queue:[],animations:new Set()};
   const enqueue=(name,execute)=>session.queue.push({name,execute});
-  const events=(items,auto=false)=>{
-   for(let i=0;i<items.length;){
-    const start=i,kind=items[i++][0];
-    if(kind==="hit")while(items[i]?.[0]==="hit")i++;
-    else if(["draw","burn","drop"].includes(kind))while(items[i]?.[0]===kind)i++;
-    const batch=items.slice(start,i);
-    enqueue(kind,()=>animateEvents(batch,state.units,log,auto))
-   }
+  const events=items=>{
+   for(const step of planActions(items))enqueue(step.kind,()=>performAction(step,state.units,log))
   };
-  events(log.before,action==="end");
+  events(log.before);
   if(action==="end")enqueue("enemy",()=>{log.enemy=true;return replay(f[19],state.units,log)});
   events(log.after);
-  const edits=combatChanges(f,action);if(edits.length)enqueue("cardChange",()=>showChanges(edits));
+  const edits=combatChanges(f,action);if(edits.length)enqueue("cardChange",()=>showChanges(edits.filter(([,key])=>!key||!log.generated.has(key))));
   enqueue("sync",()=>syncEffects(f,action,state.units,log));
   try{
    for(const step of session.queue){
@@ -32,6 +27,7 @@ const playback={
    await Promise.allSettled([...session.animations].map(a=>a.finished))
   }finally{
    for(const a of session.animations)a.finish();
+   for(const cast of log.stack)cast.node?.remove();
    this.active=null
   }
  },
@@ -42,11 +38,11 @@ const playback={
  },
  move([kind,key,id]){
   const s=this.active.state;
-  if(kind==="draw")s.cards.set(id,key);
+  if(kind==="draw"||kind==="hand")s.cards.set(id,key);
   else s.cards.delete(id);
   const pile={draw:"draw",drop:"discard",burn:"exhaust"}[kind];
   if(pile){
-   if(kind==="draw"&&!s.counts.draw){s.counts.draw=s.counts.discard;s.counts.discard=0}
+
    s.counts[pile]=Math.max(0,s.counts[pile]+(kind==="draw"?-1:1));
    for(const [name,n] of Object.entries(s.counts))el(name).querySelector("b").textContent=n
   }

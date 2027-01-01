@@ -1,0 +1,18 @@
+body>.castCard{position:fixed;pointer-events:none;z-index:24;width:clamp(64px,12dvh,98px);height:clamp(100px,18dvh,151px);left:50%;top:52%;translate:-50% -50%;box-shadow:inset 0 0 0 4px var(--inner),0 0 0 2px #efcc88,0 8px 20px #0009;text-align:center}
+body>.castCard[data-auto="1"]{box-shadow:inset 0 0 0 4px var(--inner),0 0 0 2px #ffe695,0 0 22px #ffad28}
+body>.castCard.waiting{opacity:.48;translate:-125% -44%;scale:.72}
+body>.castCard small{color:#ffe09f}
+body>.slashFX{height:7px;background:#fff7de;box-shadow:0 0 7px #ff7222,0 0 18px #ff3a00}
+body>.hitNumber{font-size:29px}
+#cycle{justify-content:space-between}
+
+
+#foes:has(.foe){align-items:safe center}
+body:has(>.castCard) #foes{align-items:flex-start}
+body>.castCard.compact{width:108px;height:40px;display:flex;justify-content:center}
+body>.castCard.compact :is(.cap,.art,small){display:none}
+body>.castCard.compact b{font-size:13px}
+body>.castCard.compact.waiting{visibility:hidden}
+.aimRay{position:fixed;pointer-events:none;z-index:23;height:3px;transform-origin:left center;background:linear-gradient(90deg,#ffca3a77,#ffe281);box-shadow:0 0 8px #ffa31a}
+.aimRay:after{content:"";position:absolute;right:-2px;top:-6px;border-left:14px solid #ffe281;border-block:7px solid transparent}
+.foe.knockedOut{opacity:.33;filter:grayscale(1)}

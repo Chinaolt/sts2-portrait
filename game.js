@@ -199,7 +199,7 @@ function select(i){
 el("end").onclick=()=>chosen>=0?select(-1):act("end");
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))select(-1)});
 function render(raw){
- const [j,out,h,m,b,e,p,keys,draw,discard,exhaust,cycles,recycled,topUp,enemy,last,permitted,previews,cap]=raw.split("|");
+ const [j,out,h,m,b,e,p,keys,draw,discard,exhaust,,,,enemy,last,permitted,previews,cap]=raw.split("|");
  handIds=split(raw.split("|")[26]);foeIds=split(raw.split("|")[22]);recordRelics(raw.split("|"));
  const costs=split(raw.split("|")[20]);discardKeys=split(discard);
  stats=split(previews);playerState=[+h,+m,+b,+e,p];result=out;chosen=-1;allowed=split(permitted);hand=split(keys);frail=p.includes("FrailPower");
@@ -211,7 +211,7 @@ function render(raw){
  foes.forEach(([key,hp,max,block,powers,intent],i)=>{
  const name=(monsterNames[key]||key)+(foes.filter(x=>x[0]===key).length>1?" "+(i+1):"");
  const uid=foeIds[i],btn=oldFoes.get(uid)||button(el("foes"),"",()=>play(chosen+","+btn.dataset.index),"foe");
- oldFoes.delete(uid);btn.dataset.uid=uid;
+ oldFoes.delete(uid);btn.dataset.uid=uid;btn.classList.remove("knockedOut");
  if(el("foes").children[i]!==btn)el("foes").insertBefore(btn,el("foes").children[i]||null);
  btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span class="intents">'+intentIcon(intent)+'</span><meter value="'+hp+'" max="'+max+'"></meter><small>'+hp+" / "+max+(+block?"　格挡 "+block:"")+"</small>";
  btn.append(statusRow(powers.replaceAll(";",","),"敌方 · "+name));
@@ -226,7 +226,7 @@ function render(raw){
  for(const [id,list,title] of [["draw",draw,"抽牌堆"],["discard",discard,"弃牌堆"]]){
  const btn=el(id);btn.disabled=false;btn.innerHTML=title+"<b>"+split(list).length+"</b>";btn.onclick=()=>deckView(split(list),title)
  }
- set("cycle",+recycled?"洗回 "+recycled+" · 补抽 "+topUp:"洗牌 "+cycles+" 次");
+ el("cycle").replaceChildren();
  el("exhaust").querySelector("b").textContent=split(exhaust).length;el("exhaust").onclick=()=>deckView(split(exhaust),"消耗堆");
  button(el("cycle"),"开发者",developer,"devopen");
  if(!sandbox&&run.potions.length)button(el("cycle"),"药水 "+run.potions.length,usePotion);
@@ -265,7 +265,13 @@ async function act(action){
   if(+frame.split("|")[2]<playerState[0])battleStart.hurt=true;
   try{await feedback(frame,action)}catch(e){console.error("播放中断，恢复结算结果",e)}
  }
- combatInventory=inventory(frame.split("|"));busy=false;render(frame);if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
+ combatInventory=inventory(frame.split("|"));busy=false;render(frame);
+ if(action.includes("|")&&!sandbox&&result==="play"&&!quietFX()){
+  busy=true;
+  try{await dealOpening(frame)}catch(e){console.error(e)}
+  finally{busy=false}
+ }
+ if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
  }catch(err){busy=false;console.error(err);menu("战斗未能继续","上个房间的进度已保留。可以重试本场战斗。",[["重试",launch],["返回地图",world]])}
  finally{el("fight").inert=false;busy=false;el("end").disabled=false;el("route").style.pointerEvents=""}
 }
@@ -278,3 +284,4 @@ try{
  });
  world()}else fresh()
 }catch{fresh()}
+

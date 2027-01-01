@@ -21,7 +21,7 @@ function statusRow(raw,owner){
   const [key,n]=item.split(":"),[name,text]=powerInfo(key,n,owner)||[key,"暂无说明"];
   const chip=document.createElement("span");
   chip.className="powerChip";
-  chip.dataset.bad=+n<0||/^(Vulnerable|Weak|Frail|Constrict|Tangled|NoDraw|Ringing|Poison|Shrink)Power$/.test(key);
+  chip.dataset.power=key;chip.dataset.bad=+n<0||/^(Vulnerable|Weak|Frail|Constrict|Tangled|NoDraw|Ringing|Poison|Shrink)Power$/.test(key);
   chip.textContent=name+" "+n;chip.dataset.tip=owner+"　"+name+" "+n+"\n"+text;
   chip.setAttribute("aria-label",chip.dataset.tip);row.append(chip)
  }
