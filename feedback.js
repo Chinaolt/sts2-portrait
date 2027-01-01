@@ -24,12 +24,12 @@ function impact(node,damage,before,after){
  }
  if(damage){
   node.classList.remove("hitNow");void node.offsetWidth;node.classList.add("hitNow");
-  setTimeout(()=>node.classList.remove("hitNow"),360)
+  setTimeout(()=>node.classList.remove("hitNow"),durationFor(360))
  }
  for(const dir of dirs){
   const a=document.createElement("span");
   a.className="powerArrow "+dir;a.textContent=dir==="up"?"⬆":"⬇";
-  a.setAttribute("aria-hidden","true");node.append(a);setTimeout(()=>a.remove(),520)
+  a.setAttribute("aria-hidden","true");node.append(a);setTimeout(()=>a.remove(),durationFor(520))
  }
  return !!damage||dirs.size>0
 }

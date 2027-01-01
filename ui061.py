@@ -20,10 +20,10 @@ try:
   page.on("pageerror",lambda e:errors.append(str(e)))
   page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
   tap("#route button");tap("#options button:last-child")
-  tap("#speed");tap("#speed")
+  tap("#speed")
   page.evaluate("""()=>{
    window.seenFX=[];
-   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.id==='changeStage')seenFX.push(n.dataset.kind)}))).observe(document.body,{childList:true})
+   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.id==='changeStage')seenFX.push(...Array.from(n.querySelectorAll(".piece"),p=>p.dataset.kind))}))).observe(document.body,{childList:true})
    run.deck.push('Anger');run.deck[10]='Anger+';run.deck[10]='Anger';run.deck[10]='Bash';run.deck.splice(10,1)
   }""")
   page.wait_for_function("document.querySelector('#changeStage .cut')")

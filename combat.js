@@ -49,13 +49,14 @@ for(const name of ["pointerup","pointercancel"])document.addEventListener(name,e
 },true);
 document.addEventListener("click",e=>{if(e.target.closest(".powerChip")){e.preventDefault();e.stopImmediatePropagation()}},true);
 async function burnGroup(group){
- const speed=Math.min(1.3,playback.speed);
- for(let j=0;j<group.length;j+=3){
-  const batch=group.slice(j,j+3);
+ const speed=playback.speed/2;
+ {
+  const batch=group,cols=Math.min(batch.length,Math.max(3,Math.ceil(Math.sqrt(batch.length)))),rows=Math.ceil(batch.length/cols);
   await Promise.all(batch.map(async([,key,id],i)=>{
    const src=el("cards").querySelector('[data-uid="'+id+'"]');
-   const [x,y]=center(src||el("cards")),w=Math.min(116,(innerWidth-28)/batch.length-6);
-   const target=innerWidth/2+(i-(batch.length-1)/2)*(w+6),top=innerHeight*.52;
+   const [x,y]=center(src||el("cards")),w=Math.min(116,(innerWidth-28)/cols-6,innerHeight*.43/rows);
+   const row=Math.floor(i/cols),size=Math.min(cols,batch.length-row*cols);
+   const target=innerWidth/2+(i%cols-(size-1)/2)*(w+6),top=innerHeight*.52+(row-(rows-1)/2)*(w/.64+18);
    const layer=document.createElement("div");layer.className="burnLayer";
    layer.style.cssText="width:"+w+"px;left:"+target+"px;top:"+top+"px";
    const face=document.createElement("div");frame(face,card(key));layer.append(face);document.body.append(layer);

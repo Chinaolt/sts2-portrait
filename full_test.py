@@ -10,7 +10,7 @@ try:
   page=browser.new_page(viewport={"width":360,"height":740},has_touch=True)
   page.on('pageerror',lambda e:print('ERR',e))
   page.on('console',lambda m:print(m.text) if m.type=="error" else None)
-  page.set_default_timeout(6500)
+  page.set_default_timeout(30000)
   page.goto(url)
   def tap(sel):
    page.locator(sel).first.tap()

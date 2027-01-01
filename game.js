@@ -22,9 +22,9 @@ function card(k){
 }
 const cn=k=>card(k)[2],attack=k=>aims[plain(k)]??(card(k)[0]==="攻击"||card(k)[6]==="攻击");
 const rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]);
-function drops(room){
+function drops(room,count=3){
  const list=[],elite=room==="Elite";
- for(let i=0;i<3;i++){
+ for(let i=0;i<count;i++){
   const roll=Math.random()*100,rare=(elite?10:3)+(run.rare??-5);
   const rank=room==="Boss"||roll<rare?2:roll<rare+(elite?40:37)?1:0;
   const available=has("DingyRug")?rewards.concat(samples.filter(d=>d[0]==="无色")):rewards;
@@ -117,7 +117,7 @@ function enter(n){
  }
  if(kind==="Shop")return shop();
  if(kind==="Treasure"){
-  if(run.emptyChest){run.emptyChest=false;return menu("宝箱","银坩埚使这个宝箱变空了。",[["离开",finish]])}
+  if(run.emptyChest){run.emptyChest=false;return menu("宝箱","白银熔炉使这个宝箱变空了。",[["离开",finish]])}
   return relicLoot(1,finish,"宝箱")
  }
  startEvent()
@@ -237,7 +237,7 @@ function render(raw){
   const auto=split(raw.split("|")[24],"/").find(x=>x.startsWith("play:"));
   notice=(auto?"惊逃打出 "+cn(auto.split(":")[1]):"惊逃未打出攻击牌")+" · "+notice
  }
- if(hand.length>5)notice+=" · 左右滑动手牌";
+
  if(p.includes("RingingPower"))notice+=" · 昏眩：本回合限一张牌";
  if(p.includes("ConstrictPower"))notice+=" · 紧缠 "+p.match(/ConstrictPower:(\d+)/)[1]+" 点回合末伤害";
  if(!allowed.includes("1"))notice+=" · 可结束回合";
@@ -258,7 +258,7 @@ async function act(action){
  let frame=await post(action);
  if(action.includes("|")&&!sandbox){
   await changeTail;
-  for(const pair of battleStart.intro||[])await showChange(...pair);
+  await showChanges(battleStart.intro||[]);
   for(const cmd of startBuffs(frame)){const old=frame;frame=await post(cmd);if(cmd.startsWith("dev,add,")&&frame.split("|")[26]!==old.split("|")[26])await showChange(null,cmd.slice(8))}
  }
  if(!action.includes("|")){

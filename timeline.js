@@ -1,6 +1,6 @@
 // Each response owns one immutable result and one transient display state.
 const playback={
- speed:Number(localStorage.getItem("combatSpeed"))||1,
+ speed:[.5,1,1.5].includes(+localStorage.combatSpeed063)?+localStorage.combatSpeed063:1,
  active:null,
  async run(frame,action){
   if(this.active)throw Error("Playback already active");
@@ -22,7 +22,7 @@ const playback={
   events(log.before,action==="end");
   if(action==="end")enqueue("enemy",()=>{log.enemy=true;return replay(f[19],state.units,log)});
   events(log.after);
-  for(const pair of combatChanges(f,action))enqueue("cardChange",()=>showChange(...pair));
+  const edits=combatChanges(f,action);if(edits.length)enqueue("cardChange",()=>showChanges(edits));
   enqueue("sync",()=>syncEffects(f,action,state.units,log));
   try{
    for(const step of session.queue){
@@ -53,13 +53,14 @@ const playback={
   drawHand([...s.cards.keys()],[...s.cards.values()])
  }
 };
-const durationFor=ms=>quietFX()?0:ms/playback.speed;
+const durationFor=ms=>quietFX()?0:2*ms/playback.speed;
 function speedButton(){
  const btn=el("speed");
+ document.documentElement.style.setProperty("--pace",2/playback.speed);
  btn.textContent=playback.speed+"×";
  btn.onclick=()=>{
-  playback.speed=({1:1.5,1.5:2,2:0.5,0.5:1})[playback.speed]||1;
-  localStorage.setItem("combatSpeed",playback.speed);speedButton()
+  playback.speed=({1:1.5,1.5:0.5,0.5:1})[playback.speed]||1;
+  localStorage.setItem("combatSpeed063",playback.speed);speedButton()
  }
 }
 speedButton();
@@ -86,7 +87,7 @@ function drawHand(ids,keys,final=false,costs=[],gold=[]){
   btn.classList.toggle("condition",gold[i]==="1");
   if(gold[i]==="1")btn.setAttribute("aria-label",btn.getAttribute("aria-label")+" · 条件已满足");
   if(d[2].length>3)btn.querySelector("b").style.fontSize="clamp(10px,20cqw,14px)";
-  btn.style.opacity=final&&allowed[i]!=="1"?".58":""
+  btn.classList.toggle("unplayable",final&&allowed[i]!=="1")
  });
  old.forEach(btn=>btn.remove());layoutHand(-1);
  if(!keys.length&&final)set("cards","手牌已空")

@@ -5,25 +5,25 @@ root=Path(__file__).resolve().parent
 os.chdir(root)
 py=Path(sys.base_prefix)
 net=Path(os.environ["ProgramFiles"])/"dotnet"
-src=Path('versions/portrait-v0.6.2.zip')
+src=Path('versions/portrait-v0.6.3.zip')
 assert hashlib.sha256(src.read_bytes()).hexdigest()==src.with_suffix('.sha256').read_text().split()[0]
-dest=Path('versions/Portrait-v0.6.2-Windows-x64.zip')
+dest=Path('versions/Portrait-v0.6.3-Windows-x64.zip')
 launch="""@echo off
 setlocal
 pushd "%~dp0app" || (echo Please extract the entire ZIP first. & pause & exit /b 1)
-title Portrait v0.6.2 - Close this window to stop
+title Portrait v0.6.3 - Close this window to stop
 set "DOTNET_ROOT=%CD%\\net"
 set "DOTNET_MULTILEVEL_LOOKUP=0"
 set "DOTNET_ROLL_FORWARD=LatestPatch"
 set "PATH=%CD%\\net;%CD%\\py;%PATH%"
-echo Starting Portrait v0.6.2 ...
+echo Starting Portrait v0.6.3 ...
 echo Keep this window open. To stop playing, close this window.
 echo If the browser does not open, copy the address below into it.
 "py\\python.exe" -I -B -X utf8 server.py
 if errorlevel 1 pause
 popd
 """
-readme="""密林 · 铁甲战士  v0.6.2  |  Windows x64 便携版
+readme="""密林 · 铁甲战士  v0.6.3  |  Windows x64 便携版
 
 1. 右键压缩包，选择「全部解压」。不要在压缩包内直接运行。
 2. 双击「开始游戏.cmd」。浏览器会自动打开游戏。若没有自动打开，复制窗口里的本机地址到浏览器。
@@ -33,7 +33,7 @@ readme="""密林 · 铁甲战士  v0.6.2  |  Windows x64 便携版
 游戏在本机运行，使用系统默认浏览器。每次启动的本机地址不同，建议只开一个游戏标签页。
 刷新可恢复同一标签页中上个已完成房间。关闭标签页或重启后不会保留进度。不会读取或修改 Steam 存档。
 
-本包是 v0.6.2 第一幕竖屏试玩版。
+本包是 v0.6.3 第一幕竖屏试玩版。
 """
 with ZipFile(src) as old, ZipFile(dest,'x',ZIP_DEFLATED,compresslevel=5) as z:
  z.writestr("开始游戏.cmd",launch.replace('\n','\r\n').encode('ascii'))

@@ -431,6 +431,8 @@ class CardCheck {
     var subjects=new object[]{hero}.Concat(order).ToArray();
     var prior=subjects.Select(Snapshot).ToArray();
     var intent=Intent(f,state);
+    if(Get(f,"Monster").GetType().Name=="Wriggler" && intent=="Stun")
+     Method(T("Models.MonsterModel"),"set_SpawnedThisTurn",1).Invoke(Get(f,"Monster"),new object[]{false});
     capture();trace.Add("actor:"+Array.IndexOf(order,f));Do(f,"TakeTurn");
     var updates=subjects.Select((o,k)=>prior[k]==Snapshot(o)?"":k+"="+Snapshot(o)).Where(x=>x.Length>0);
     moves.Add(Array.IndexOf(order,f)+"!"+intent+"!"+string.Join(",",updates));

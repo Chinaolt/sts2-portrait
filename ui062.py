@@ -10,7 +10,7 @@ try:
   page=browser.new_page(viewport={"width":360,"height":740},has_touch=True)
   page.on('pageerror',lambda e:print('ERR',e))
   page.on('console',lambda m:print(m.text) if m.type=="error" else None)
-  page.set_default_timeout(6500)
+  page.set_default_timeout(18000)
   page.goto(url)
   def tap(sel):
    page.locator(sel).first.tap()
@@ -20,7 +20,7 @@ try:
   page.on("pageerror",lambda e:errors.append(str(e)))
   page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
   tap("#route button");tap("#options button:last-child")
-  tap("#speed");tap("#speed")
+  tap("#speed")
   page.evaluate("fight('NibbitsNormal',true,['Anger','Brand','EvilEye','ForgottenRitual','Bash','Anger','Bash','Anger'])")
   page.wait_for_function("!busy")
   for cmd in ['dev,VulnerablePower,1,2','dev,StrengthPower,0,3']+['dev,add,Anger']*5:

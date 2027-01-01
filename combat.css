@@ -1,6 +1,6 @@
 #cards{position:relative;overflow:clip;isolation:isolate;z-index:1}
 #cards .card{position:absolute;bottom:3px;height:calc(100% - 18px);touch-action:none;transition:left .17s ease,transform .17s ease}
-#cards .card.fold{background:#202633;opacity:1!important}
+#cards .card.fold{background:#202633;opacity:1}
 #cards .fold>*{visibility:hidden}
 #cards .fold .cap em{visibility:visible;position:absolute;top:4px;left:calc((var(--edge) - 18px)/2 - 4px);width:18px;font-size:12px}
 #cards .fold.rightEdge .cap em{left:auto;right:calc((var(--edge) - 18px)/2 - 4px)}

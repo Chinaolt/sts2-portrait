@@ -10,7 +10,7 @@ try:
   page=browser.new_page(viewport={"width":360,"height":740},has_touch=True)
   page.on('pageerror',lambda e:print('ERR',e))
   page.on('console',lambda m:print(m.text) if m.type=="error" else None)
-  page.set_default_timeout(6500)
+  page.set_default_timeout(18000)
   page.goto(url)
   def tap(sel):
    page.locator(sel).first.tap()
@@ -20,11 +20,11 @@ try:
   page.on("pageerror",lambda e:errors.append(str(e)))
   page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
   tap("#route button");tap("#options button:last-child")
-  tap("#speed");tap("#speed")
+  tap("#speed")
   for key in ["BurningPact","BurningPact+","BurningPact@Sharp+","BurningPact@Sown+"]:
    page.evaluate("key=>fight('NibbitsNormal',true,['Anger',key,'EvilEye','ForgottenRitual','Bash','Anger','Bash','Anger'])",key)
    page.wait_for_function("!busy")
-   assert page.evaluate("playback.speed===2&&!document.querySelector('.condition')")
+   assert page.evaluate("playback.speed===1.5&&!document.querySelector('.condition')")
    page.evaluate("window.eye=el('cards').children[2];window.enemy=el('foes').firstChild")
    tap(".card:nth-child(2)");tap("#self");tap("#closePile")
    assert page.evaluate("hand.length===5&&playerState[3]===3")

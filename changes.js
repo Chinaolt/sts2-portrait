@@ -1,9 +1,15 @@
 // Deck mutations can come from rewards, events, relics, shops or the editor.
 let changeTail=Promise.resolve(),combatInventory=new Map();
 function watchDeck(deck){
+ let pending;
  function changed(a,b){
   if(a===b)return;
-  changeTail=changeTail.then(()=>showChange(a,b)).catch(console.error)
+  if(!pending){
+   const batch=pending=[];
+   queueMicrotask(()=>pending=null);
+   changeTail=changeTail.then(()=>showChanges(batch)).catch(console.error)
+  }
+  pending.push([a,b])
  }
  return new Proxy(deck,{
   get(items,key,receiver){
@@ -37,39 +43,47 @@ function combatChanges(f,action){
  if(gone.length===1&&added.length===1&&action!=="end")changes.push([gone.pop(),added.pop()]);
  return changes.concat(gone.map(k=>[k,null]),added.map(k=>[null,k]))
 }
-async function showChange(before,after){
- if(before===after)return;
- const kind=!before?"加入":!after?"移除":after===before+"+"?"升级":before===after+"+"?"降级":"变化";
+const showChange=(before,after)=>showChanges([[before,after]]);
+async function showChanges(pairs){
+ if(!pairs.length)return;
  const stage=document.createElement("dialog");
- stage.id="changeStage";stage.dataset.kind=kind;
- stage.setAttribute("aria-label",kind+" · "+cn(before||after));
- stage.oncancel=e=>e.preventDefault();
- stage.innerHTML='<div class="piece"><div class="caption"></div><div class="face"></div></div>';
- const piece=stage.firstChild,face=piece.lastChild,title=piece.firstChild;
- title.textContent=kind;
+ stage.id="changeStage";stage.oncancel=e=>e.preventDefault();
+ const cols=Math.ceil(Math.sqrt(pairs.length)),rows=Math.ceil(pairs.length/cols);
+ stage.style.gridTemplateColumns="repeat("+cols+",auto)";
+ stage.style.setProperty("--size",Math.min(172,innerWidth*.87/cols,(innerHeight*.87/rows-38)*.63)+"px");
+ document.body.append(stage);
+ try{
+  stage.showModal();
+  await Promise.all(pairs.map(([a,b])=>animatePiece(stage,a,b,pairs.length)))
+ }finally{stage.close();stage.remove()}
+}
+async function animatePiece(stage,before,after,count){
+ const kind=!before?"加入":!after?"移除":after===before+"+"?"升级":before===after+"+"?"降级":"变化";
+ stage.dataset.kind=kind;
+ const piece=document.createElement("div");piece.className="piece";stage.append(piece);
+ piece.innerHTML='<div class="caption"></div><div class="face"></div>';
+ const face=piece.lastChild,title=piece.firstChild;
+ title.textContent=kind;piece.dataset.kind=kind;
  function paint(key){
   face.className="face";frame(face,card(key));
   face.classList.toggle("plus",key.endsWith("+"))
  }
  paint(before||after);
- document.body.append(stage);
- const play=(node,frames,ms,easing="ease-in-out")=>node.animate(frames,{duration:ms/Math.min(playback.speed,1.25),easing,fill:"forwards"}).finished;
- const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms/Math.min(playback.speed,1.25)));
- try{
-  stage.showModal();
-  if(quietFX()){if(after)paint(after);await pause(280);return}
+ const play=(node,frames,ms,easing="ease-in-out")=>node.animate(frames,{duration:ms*2/playback.speed,easing,fill:"forwards"}).finished;
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms*2/playback.speed));
+  if(quietFX()){if(after)paint(after);title.textContent=kind+" · "+cn(before||after);await pause(650);return}
   await play(piece,[{opacity:0,transform:"scale(.84)"},{opacity:1,transform:"scale(1)"}],145);
-  await pause(425);
+  await pause(count>1?560:425);
   if(kind==="加入"){
    const target=el("deck"),rect=target.getBoundingClientRect();
    const marker=document.createElement("span");
    marker.textContent="牌组";
    marker.style.cssText="position:fixed;display:grid;place-items:center;border:1px solid #ffe8a3;color:#fff0b1;background:#2e2931;border-radius:9px;font-size:13px;font-weight:bold;left:"+rect.left+"px;top:"+rect.top+"px;width:"+rect.width+"px;height:"+rect.height+"px";
-   stage.prepend(marker);
+   if(!stage.querySelector(".deckMark")){marker.className="deckMark";stage.prepend(marker)}
    const [x,y]=center(el("deck")),[a,b]=center(piece);
    await Promise.all([play(title,[{opacity:1},{opacity:0}],95),
     play(piece,[{transform:"translate(0,0) scale(1)"},{transform:"translate("+(x-a)+"px,"+(y-b)+"px) scale(.08)"}],660,"cubic-bezier(.5,0,.8,.5)")])
-   await play(marker,[{filter:"brightness(2)",transform:"scale(1.15)"},{filter:"brightness(1)",transform:"scale(1)"}],175)
+   if(marker.isConnected)await play(marker,[{filter:"brightness(2)",transform:"scale(1.15)"},{filter:"brightness(1)",transform:"scale(1)"}],175)
   }else if(kind==="移除"){
    const other=face.cloneNode(true),line=document.createElement("div");
    piece.append(other,line);line.className="cut";
@@ -81,13 +95,12 @@ async function showChange(before,after){
    await Promise.all([play(line,[{opacity:1},{opacity:0}],390),...[face,other].map((node,i)=>play(node,[{opacity:1,transform:"none"},{opacity:.98,offset:.34,transform:i?"translate(-9px,10px)":"translate(9px,-10px)"},{opacity:0,transform:i?"translate(-32px,38px) rotate(-9deg)":"translate(32px,-38px) rotate(9deg)"}],740))])
   }else if(kind==="升级"){
    const tilt=angles=>play(face,angles.map(a=>({transform:"rotate("+a+"deg)",filter:"brightness("+(a?1.45:1)+")"})),470,"steps(1,end)");
-   await tilt([0,-23,19,-15]);paint(after);await tilt([-15,12,-7,0]);await pause(500)
+   await tilt([0,-25,22,-16]);paint(after);title.textContent="升级成功 ↑";piece.classList.add("forged");
+   await tilt([-16,16,-8,0]);await play(face,[{transform:"scale(1.13)",filter:"brightness(1.8)"},{transform:"none",filter:"brightness(1)"}],310);await pause(440)
   }else{
    const white=document.createElement("div");white.className="flash";piece.append(white);
    await play(white,[{opacity:0},{opacity:1}],380);paint(after);await pause(160);
    await play(white,[{opacity:1},{opacity:0}],405);await pause(470)
   }
   await play(piece,[{opacity:1},{opacity:0}],100)
- }finally{stage.close();stage.remove()}
 }
-

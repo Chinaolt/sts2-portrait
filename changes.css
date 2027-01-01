@@ -8,3 +8,31 @@
 #changeStage .flash{position:absolute;inset:0;border-radius:12px;background:white;box-shadow:0 0 32px #fff9;opacity:0}
 #changeStage .cut{position:absolute;left:0;top:0;height:3px;background:white;transform-origin:left;box-shadow:0 0 5px white,0 0 14px #ffbd57}
 
+#cards .card.unplayable{filter:brightness(.51) saturate(.55)}
+#cards .card.unplayable[aria-pressed=true]{filter:brightness(.75) saturate(.7)}
+#changeStage[open]{place-content:center;gap:38px 7px}
+#changeStage .piece{width:var(--size);max-width:44vw}
+#changeStage .forged .face{box-shadow:inset 0 0 0 var(--trim) var(--inner),0 0 13px 4px #83ff98,0 0 39px #31b468}
+#changeStage .forged .caption,#changeStage .forged .face b{color:#99ffad;text-shadow:0 0 9px #3dcc6b}
+#changeStage .caption{font-size:clamp(11px,calc(var(--size) * .135),18px);letter-spacing:0;bottom:calc(100% + 7px)}
+#changeStage .piece .frame b,.burnLayer .frame b{font-size:clamp(10px,16cqw,19px)}
+#changeStage .piece .frame,.burnLayer .frame{overflow:hidden}
+#choice:has(.rewardRow){width:min(97%,530px);padding:14px 10px;background:linear-gradient(165deg,#223447,#0b1523);overflow-x:hidden}
+#choice:has(.rewardRow) :is(h3,p){text-align:center}
+#choice:has(.rewardRow) p{font-size:13px;margin:4px 0}
+.rewardRow{display:flex;gap:8px;overflow:auto;padding:23px 10px 26px;margin:0 -9px;scrollbar-width:thin;justify-content:safe center}
+#options .rewardCard{flex:0 0 calc((100% - 16px)/3);min-width:90px;min-height:214px;gap:5px;padding:7px 5px;justify-content:flex-start;line-height:1.2}
+.rewardCard .art{width:78%;height:clamp(42px,7dvh,74px);flex:none}
+.rewardCard b{font-size:clamp(12px,15cqw,17px)}
+.rewardCard.plus b{color:#a6ffba}
+.rewardCard .rewardText{font-size:clamp(11px,13cqw,14px);line-height:1.42;text-align:left;color:#fff3dc;overflow-wrap:anywhere}
+#options .rewardCard[data-rank="1"]{box-shadow:inset 0 0 0 3px #57bbff,0 0 9px 1px #309dffb0}
+#options .rewardCard[data-rank="1"] small{color:#83d6ff}
+#options .rewardCard[data-rank="2"]{box-shadow:inset 0 0 0 3px #ffce57,0 0 7px #fff4ae,0 0 22px 4px #ffb313bf}
+#options .rewardCard[data-rank="2"] small{color:#ffdc79}
+
+
+
+.rewardCard .rarityDrop{position:absolute;inset:3px;display:grid;place-items:center;background:#192436;color:#dfdfda;font-weight:bold;border-radius:5px;z-index:3}
+.rewardCard[data-rank="1"] .rarityDrop{background:radial-gradient(#214b73,#121927);color:#8bdbff}
+.rewardCard[data-rank="2"] .rarityDrop{background:radial-gradient(#89541a,#211927);color:#ffe581;text-shadow:0 0 10px #ffc43c}

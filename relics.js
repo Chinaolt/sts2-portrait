@@ -31,7 +31,7 @@ function relicBook(){
  function gallery(rank){
   menu("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- menu("我的遗物 · "+run.owned.length,"v0.6.2　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ menu("我的遗物 · "+run.owned.length,"v0.6.3　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -108,12 +108,30 @@ function neow(){
 function attach(k,tag){return plain(k)+"@"+tag+(k.endsWith("+")?"+":"")}
 function offer(title,list,next,info=""){
  const i=has("WingCharm")?Math.floor(Math.random()*list.length):-1;
+ const silver=has("SilverCrucible")&&run.silver>0;
  const keys=list.map((d,j)=>{
-  let k=learned(d[5]);if((run.silver||battleStart?.perfect)&&canUpgrade(k))k+="+";
+  let k=learned(d[5]);if((silver||battleStart?.perfect)&&canUpgrade(k))k+="+";
   return run.glam?attach(k,"Glam"):i===j?attach(k,"Swift1"):k
  });
- if(run.silver)run.silver--;run.glam=false;
- menu(title,info+"\n选择一张加入牌组。",[...keys.map(k=>[cn(k)+" · "+tiers[card(k)[1]]+" · "+card(k)[3]+" 费\n"+card(k)[4],()=>{addCard(k);next()}]),["跳过",next,"secondary"]])
+ if(silver)run.silver--;
+ run.glam=false;
+ const eggs=["MoltenEgg","ToxicEgg","FrozenEgg"].filter(has).map(relicName);
+ const note=silver?"白银熔炉 · 本组升级，剩余 "+run.silver+" 次":battleStart?.perfect?"熔岩灯 · 无伤升级":eggs.length?"分类升级 · "+eggs.join("、"):"";
+ menu(title,[info,note,"选择一张加入牌组 · 长按查看详情"].filter(Boolean).join("\n"),[["跳过",next,"secondary"]]);
+ const row=document.createElement("div");row.className="rewardRow";
+ el("options").prepend(row);
+ for(const k of keys){
+  const d=card(k),b=button(row,"",()=>{if(busy||!el("choice").open)return;el("choice").close();addCard(k);next()},"rewardCard");
+  frame(b,d,tiers[d[1]]);b.classList.toggle("plus",k.endsWith("+"));b.dataset.rank=d[1];
+  const text=document.createElement("span");text.className="rewardText";text.textContent=d[4];b.append(text);longPress(b,k);
+  if(!quietFX()){
+   const cover=document.createElement("span");cover.className="rarityDrop";cover.textContent=["◇ 普通","◆ 罕见","✦ 稀有"][d[1]];b.append(cover);
+   b.inert=true;
+   const reveal=cover.animate([{opacity:1},{opacity:1,offset:.58},{opacity:0}],{duration:durationFor(600),fill:"forwards"});
+   reveal.finished.then(()=>{cover.remove();b.inert=false});
+   b.animate([{opacity:0,transform:"translateY(-30px) scale(.72)"},{opacity:1,transform:"translateY(0)",offset:.32},{transform:"rotateY(85deg)",offset:.59},{opacity:1,transform:"translateY(-5px) scale(1.04)",offset:.74},{opacity:1,transform:"none"}],{duration:durationFor(800),easing:"ease-out"})
+  }
+ }
 }
 function repeatReward(n,room,next){if(!n)return next();offer("卡牌奖励",drops(room),()=>repeatReward(n-1,room,next))}
 function combatKeys(){
