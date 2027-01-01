@@ -23,7 +23,7 @@ function statusRow(raw,owner){
   chip.className="powerChip";
   chip.dataset.power=key;chip.dataset.bad=+n<0||/^(Vulnerable|Weak|Frail|Constrict|Tangled|NoDraw|Ringing|Poison|Shrink)Power$/.test(key);
   chip.textContent=shortPower(name,n,split(raw).length);chip.dataset.tip=owner+"　"+name+" "+n+"\n"+text;
-  chip.setAttribute("aria-label",chip.dataset.tip);row.append(chip)
+  const icon=artImage("power",key,"powerArt");if(icon)chip.prepend(icon);chip.setAttribute("aria-label",chip.dataset.tip);row.append(chip)
  }
  return row
 }

@@ -4,7 +4,7 @@ function relicIcon(k){
  const icon=document.createElement("span");icon.className="relicIcon";
  const symbol=({SongBow:"➶",CrackedCore:"ϟ",BoundPhylactery:"✥",DivineRight:"♛",FencingManual:"⚔",GalacticDust:"✦",LunarPastry:"☽",MiniRegent:"♟",Regalite:"◆",OrangeDough:"●",VitruvianMinion:"✣",BurningBlood:"♨",Anchor:"⚓",SilverCrucible:"♜",Vajra:"⚡",WingedBoots:"➴",Strawberry:"♥",Whetstone:"⚔",HappyFlower:"✿",OldCoin:"◎",BagOfMarbles:"⁙"})[k]||glyphs[(index+16)%16];
  icon.style.setProperty("--h",k==="BurningBlood"?12:((index+3)*137)%360);
- icon.textContent=symbol;
+ if(!picture(icon,"relic",k==="异鸟宝宝"?"Byrdpip":k,"relicArt"))icon.textContent=symbol;
  const tag=document.createElement("small");tag.textContent=name.slice(0,2);icon.append(tag);
  return icon
 }
@@ -14,11 +14,11 @@ function relicStrip(){
  const bar=el("trinkets"),offset=bar.scrollLeft;bar.replaceChildren();
  for(const key of [...run.owned,...run.relics]){
   const name=relicData[key]?.[0]||key;
-  const count=key==="SilverCrucible"?run.silver:run.counts[key];
+  const count=key==="异鸟宝宝"?(run.counts.Byrdpip||0):key==="SilverCrucible"?run.silver:run.counts[key];
   const action=()=>{
    if(busy)return;
    const text=relicData[key]?.[2]||({"天选芝士":"战斗胜利时，最大生命增加 1。","异鸟宝宝":"多尼斯异鸟蛋已孵化，获得异鸟扑击。"}[key]||"事件遗物");
-   inspectBox(name,text+(count==null?"":"\n"+(key==="Wuppy"?"剩余生命 ":"当前计数 ")+count),[back])
+   inspectBox(name,text+(count==null?"":"\n"+(key==="Wuppy"?"剩余生命 ":"当前计数 ")+count+(key==="Wuppy"&&run.wuppyMax?"/"+run.wuppyMax:"")),[back])
   };
   const b=button(bar,"",action);b.append(relicIcon(key));b.setAttribute("aria-label",name);
   if(count!=null)b.dataset.count=count;
@@ -86,7 +86,7 @@ function lootPanel(room,gold,potion,leave){
   rows.forEach((row,i)=>{
    const b=el("options").children[i],icon=document.createElement("span"),sub=document.createElement("small");
    icon.textContent=row.icon;sub.textContent=row.detail;
-   b.prepend(relicData[row.icon]?relicIcon(row.icon):icon);b.append(sub)
+   b.prepend(relicData[row.icon]?relicIcon(row.icon):row.icon==="⚗"?(artImage("potion",potion,"lootVial")||icon):icon);b.append(sub)
   })
  }
  show()

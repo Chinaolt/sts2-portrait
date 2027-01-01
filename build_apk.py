@@ -4,7 +4,7 @@ os.chdir('Mobile')
 jdk=next(Path.cwd().glob('jdk-17*'))/'bin'
 bt=Path('android-15')
 lib=Path('android-35/android.jar')
-out=Path('../versions/Portrait-v0.9.9-Android.apk')
+out=Path('../versions/Portrait-v1.0.0-Android.apk')
 def run(*args):subprocess.run(list(map(str,args)),check=True)
 Path("classes").mkdir(exist_ok=True)
 run(jdk/'javac.exe','-encoding','utf8','--release','8','-classpath',lib,'-d','classes','MainActivity.java')
@@ -13,6 +13,7 @@ run(bt/'aapt2.exe','compile','--dir','res','-o','res.zip')
 run(bt/'aapt2.exe','link','res.zip','-I',lib,'--manifest','AndroidManifest.xml','-o','unsigned.apk')
 with zipfile.ZipFile('unsigned.apk','a',compression=zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  z.write('classes/classes.dex','classes.dex')
+ for pic in Path('../Lite').glob('art-*.webp'):z.write(pic,'assets/'+pic.name,compress_type=zipfile.ZIP_STORED)
  for f in Path("assets").glob('*'):
   if f.name not in ('dotnet.boot.json','worker.js'):z.write(f,f.as_posix())
 run(bt/'zipalign.exe','-f','4','unsigned.apk','aligned.apk')

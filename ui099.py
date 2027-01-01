@@ -31,14 +31,14 @@ body="""
   tap('#route button');tap('#options button:last-child')
   e("run.potions=job().brews.slice();current=Object.keys(nodes).find(k=>nodes[k].type==='Monster');fight('NibbitsNormal',false,[...startDeck().slice(selectedRole==='Fool'?-1:-2),...startDeck().slice(0,selectedRole==='Fool'?-1:-2)])");wait()
   print(role,e("[el('profession').textContent,hand,playerState[4],lastFault?.slice?.(0,70)]"),flush=True)
-  assert e("hand.length===5&&!el('profession').hidden&&result==='play'"),e('lastFault')
+  assert e("hand.length===5&&(!el('profession').hidden||!el('friends').hidden)&&result==='play'"),e('lastFault')
   for width in [320,390]:
    page.set_viewport_size(dict(width=width,height=740))
    assert e("document.documentElement.scrollWidth<=innerWidth&&el('profession').getBoundingClientRect().right<=innerWidth+1")
   if role=='Necrobinder':
    e("drink(0)");tap("#options button");assert e("foes[0][4].includes('DoomPower:33')")
    e("drink(0)");wait();assert e("hand.filter(k=>k==='Soul').length===2")
-   e("drink(0)");wait();assert e("el('profession').textContent.includes('16')")
+   e("drink(0)");wait();assert e("el('friends').textContent.includes('16')")
   if role=='Defect':
    e("drink(0)");wait();assert e("playerState[4].includes('FocusPower:2')")
    e("drink(0)");wait();assert e("el('profession').textContent.includes('/5')")
@@ -50,7 +50,7 @@ body="""
   e("quickSL()");wait()
   assert e("run.potions.length===3&&selectedRole===run.role")
   e("act('0,0')");wait()
-  if role=='Necrobinder':assert e("el('profession').textContent.includes('6')&&stats[0].startsWith('D:6:12')")
+  if role=='Necrobinder':assert e("el('friends').textContent.includes('6')&&stats[0].startsWith('D:6:12')")
   if role=='Defect':assert e("document.querySelectorAll('.LightningOrb').length===2")
   if role=='Fool':assert e("foes[0][4].includes('ImpaledPower')&&el('profession').textContent.includes('0 / 1')")
   e("act('0,0')");wait()

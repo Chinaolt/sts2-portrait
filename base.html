@@ -89,7 +89,7 @@ header{letter-spacing:0;padding-bottom:5px;gap:6px}header span{font-size:12px;co
 <path d="M133 110Q127 68 171 72Q198 85 181 117H120Z" fill="#646a86"/><circle cx="78" cy="83" r="5" fill="#2b1e2b"/><circle cx="77" cy="82" r="2" fill="#f8d783"/><circle cx="45" cy="98" r="5" fill="#efb8ac"/><path d="M60 99L22 87M63 102L18 106M61 105L30 118" stroke="#e8d6ce" fill="none"/></svg>
 <h2>双尾鼠</h2><meter id="hp"></meter><span id="health"></span></button>
 <button id="status" disabled><span>敌 <i id="foeBuff">—</i></span><span>我 <i id="myBuff">—</i></span><strong>查看状态 ›</strong></button><div id="actionBar"><div id="message" role="status">正在加载本地程序集…</div><button id="exhaust">消耗堆 <b>0</b></button></div>
-<div id="profession" hidden></div><button class="row" id="self" disabled><span id="hero"></span><span id="shield"></span><span id="stars" hidden></span><span id="energy"></span></button>
+<div id="friends" hidden></div><div id="profession" hidden></div><button class="row" id="self" disabled><span id="hero"></span><span id="shield"></span><span id="stars" hidden></span><span id="energy"></span></button>
 <div id="cards"></div>
 <div id="cycle"></div>
 <footer><button class="pile" id="draw" disabled></button><button id="end" disabled>结束回合</button><button class="pile" id="discard" disabled></button></footer></main>
@@ -140,6 +140,7 @@ function frame(node,data,label){
  const level=tiers[tier]||kind;
  node.setAttribute("aria-label",[name,kind,tiers[tier],label,cost==="—"?"":cost+" 费"].filter(Boolean).join(" "));
  node.innerHTML='<span class="cap"><em>'+fee+'</em>'+kind+'</span><span class="art" aria-label="原画占位"></span><b>'+name+'</b><small>'+(label||level)+'</small>';
+ artCard(node,code);
  node.classList.toggle("starCard",star!=null);
  node.classList.toggle("mixedFee",star!=null&&Number(cost)!==0);
  if(star!=null)node.setAttribute("aria-label",node.getAttribute("aria-label")+" · 星星 "+star);

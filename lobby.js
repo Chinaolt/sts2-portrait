@@ -33,7 +33,7 @@ const jobs=[
 const roster=jobs.map(({name,icon,tint,hp,starter})=>[name,icon,tint,hp+" / "+hp+"　　◆　99 金币",relicData[starter][0],relicData[starter][2]]);
 function front(screen=0,index=0,level=0){
  const panel=el("lobby");panel.hidden=false;panel.className="page"+screen;
- panel.style.setProperty("--tone",roster[index][2]);
+ panel.style.setProperty("--tone",roster[index][2]);panel.style.setProperty("--scenery","url("+artURL("pose","mainmenubottom")+")");
  panel.innerHTML='<div class="vista"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><circle cx="272" cy="200" r="116" fill="#ffe5a0" opacity=".68"/><path fill="#446066" d="M0 315L71 239 87 260 111 242 170 355 330 285 400 250V800H0Z"/><path fill="#1c3741" d="M0 300L48 363 76 339 166 402 400 287V800H0Z"/><path fill="#122431" d="M129 595L211 319 202 308 233 290 240 236 221 212 255 202 269 120 260 116 278 104 283 28 293 102 312 105 302 125 317 193 339 184 324 214 340 269 380 254 357 293 400 479V800H0V435Z"/><path fill="#ffd182" d="M279 145h6v24h-6zm-15 97h7v16h-7zm37-10h6v15h-6zm-28 79h10v34h-10z"/><path fill="#0c1924" d="M0 459Q107 485 210 412T400 394V800H0Z"/></svg></div>';
  const box=document.createElement("section");panel.append(box);
  const add=(text,fn,style="")=>{const b=button(box,text,fn,style);b.disabled=!fn;return b};
@@ -43,7 +43,7 @@ function front(screen=0,index=0,level=0){
   add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.9";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v1.0.0";box.append(v);return
  }
  if(screen===3){
   box.innerHTML="<h2>开局设置</h2>";
@@ -57,9 +57,11 @@ function front(screen=0,index=0,level=0){
  }
  const [name,icon,color,hp,relic,desc]=roster[index];
  box.innerHTML='<h2>选择角色</h2><div class="seal"><span>'+icon+'</span></div><h1>'+name+'</h1><p>'+(hp?"♥　"+hp:"暂未开放")+'</p><div class="lore"><b>'+(relic||"未解锁")+'</b><br>'+(desc||"")+'</div><div id="portraits"></div><div id="ascent"></div>';
+ picture(box.querySelector(".seal"),"pose",jobs[index].id,"heroPose");
  roster.forEach(([label,mark,tint],i)=>{
   const b=button(el("portraits"),mark,()=>front(2,i,level));b.style.setProperty("--badge",tint);
   b.setAttribute("aria-pressed",String(i===index));b.setAttribute("aria-label",label);
+  picture(b,"select","charselect"+jobs[i].id,"faceArt");
   const caption=document.createElement("small");caption.textContent=label;b.append(caption)
  });
  const a=el("ascent");button(a,"‹",()=>front(2,index,level-1)).disabled=!level;
@@ -91,7 +93,7 @@ function belt(){
   const b=button(row,"",()=>{if(!busy&&k)inspectPotion(i)});
   b.disabled=!k;b.title=label;b.setAttribute("aria-label",label);
   b.innerHTML='<svg viewBox="0 0 42 42"><path d="M6 17Q21 9 36 17L33 38Q21 43 9 38Z" fill="#4b2f26" stroke="#b27b46"/>'+(k?'<path fill="#b67a48" d="M16 1h10v8H16z"/><path fill="#172a35" stroke="#f7dfb1" stroke-width="1.6" d="M14 7h14v4h-2v4a12 12 0 1 1-10 0v-4h-2Z"/><path fill="'+(colors[k]||'hsl('+(commonPotions.indexOf(k)*137%360)+' 74% 64%)')+'" d="M11 22Q16 19 21 22T31 22A10.4 10.4 0 1 1 11 22"/><path d="M14 22l3-4" stroke="white" stroke-width="2" stroke-linecap="round"/>':'')+'<path fill="#885131" stroke="#db9a51" d="M4 27q17 6 34 0l-1 8q-16 6-32 0Z"/><circle cx="21" cy="34" r="2" fill="#ffdf8b"/></svg>';
-  if(k){const badge=document.createElement("span");badge.textContent=label.slice(0,2);badge.className="bottleName";b.append(badge)}
+  if(k){picture(b,"potion",k,"potionArt");const badge=document.createElement("span");badge.textContent=label.slice(0,2);badge.className="bottleName";b.append(badge)}
  }
 }
 function inspectPotion(i){

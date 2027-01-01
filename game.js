@@ -73,7 +73,7 @@ function menu(title,body,opts){
  if(busy)return;
  set("title",title);
  if(nodes?.[current]&&!sandbox&&!run.finished&&el("lobby").hidden)button(el("title"),"查看路线",previewRoute,"routeLink");
- set("body",body);const box=el("options");box.replaceChildren();
+ eventArt(title);set("body",body);const box=el("options");box.replaceChildren();
  for(const [label,fn,style] of opts)button(box,label,()=>{if(busy)return;el("choice").close();fn()},style).disabled=!fn;
  if(title.startsWith("？")){
   const context=[body,...opts.map(o=>o[0])].join(" ");
@@ -163,6 +163,8 @@ function drawRoute(paper,layout,here,next,jump,preview){
    svg.append(line)
   }
   const b=button(paper,symbols[n.type]||"·",()=>enter(n,jump));
+  const marker=n.type==="Ancient"?"ancientnode"+(run.ancient||"Neow"):"map"+({Treasure:"chest",RestSite:"rest"}[n.type]||n.type);
+  if(n.type==="Boss")picture(b,"boss",(run.boss||"")+"icon","mapArt");else picture(b,"map",marker,"mapArt");
   b.dataset.type=n.type;b.style.left=x+"%";b.style.top=y+"px";b.title="第 "+(n.y+1)+" 层 · "+roomLabel(n)+" · 第 "+(n.x+1)+" 列";
   b.setAttribute("aria-label",b.title);b.disabled=!jump&&!next.includes(n.id);if(preview){b.onclick=null;b.inert=true;b.tabIndex=-1}
   b.className=jump?"next":n===here?"here":run.path.includes(n.id)?"visited":b.disabled?"":"next"
@@ -334,6 +336,7 @@ function professionBar(raw){
   const b=button(box,text,()=>{if(!busy)inspectBox(label,desc,[back])},style);
   b.setAttribute("aria-label",label+" · "+desc);return b
  };
+ if(kind==="Osty"&&el("friends").querySelector('[data-pet=Osty]')){box.hidden=true;return}
  if(kind==="Osty"){
   info("奥斯提","✥ 奥斯提　♥ "+n,"当前生命 "+n+"。奥斯提替你承受格挡后剩余的攻击伤害。召唤会增加它的生命。","petHp")
  }else if(kind==="Arrows"){
@@ -352,7 +355,7 @@ function professionBar(raw){
   for(let i=Number(n)-1;i>=0;i--){
    if(!balls[i]){const slot=document.createElement("span");slot.textContent="·";rack.append(slot);continue}
    const [key,p,v]=balls[i].split("~"),[title,symbol,desc]=types[key]||[key,"○",""];
-   const b=info(title,symbol+" "+(key==="DarkOrb"?v:p),desc+"。被动 "+p+"，激发 "+v+"。最右侧优先激发。",key);rack.append(b)
+   const b=info(title,symbol+" "+(key==="DarkOrb"?v:p),desc+"。被动 "+p+"，激发 "+v+"。最右侧优先激发。",key);const globe=artImage("orb",key,"orbArt");if(globe){b.firstChild.textContent=key==="DarkOrb"?v:p;b.prepend(globe)}rack.append(b)
   }
   rack.scrollLeft=rack.scrollWidth
  }
@@ -372,7 +375,10 @@ function render(raw){
  stats=split(previews);playerState=[+h,+m,+b,+e,p,Number(raw.split("|")[31]||0)];result=out;chosen=-1;allowed=split(permitted);hand=split(keys);frail=p.includes("FrailPower");
  el("world").hidden=true;el("fight").hidden=false;
  set("turn",(sandbox?"试验":(nodes[current].y+1)+" 层")+" · 回合 "+j);
- professionBar(raw.split("|")[33]);
+ drawAllies(raw.split("|")[35]);professionBar(raw.split("|")[33]);
+ const backdrop=artURL("bg",({forest:"overgrowth",underdocks:"underdocks",glory:"glory",hive:"hive"})[chapterKey(run)]||"");
+ el("foes").style.setProperty("--backdrop",backdrop?"url("+backdrop+")":"none");
+ el("stars").style.setProperty("--star","url("+artURL("ui","staricon")+")");
  const stars=Number(raw.split("|")[31]||0);
  el("stars").hidden=!(isRegent()||stars);set("stars","★ "+stars);
  heroBar(h,m,b);set("energy","能量 "+e+"/"+cap);
@@ -384,7 +390,7 @@ function render(raw){
  oldFoes.delete(uid);btn.dataset.uid=uid;btn.classList.remove("knockedOut");
  if(el("foes").children[i]!==btn)el("foes").insertBefore(btn,el("foes").children[i]||null);
  btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span class="intents">'+intentIcon(intent)+'</span>'+lifeBar(hp,max,block);
- btn.append(statusRow(powers.replaceAll(";",","),"敌方 · "+name));
+ creatureArt(btn,key,i);btn.append(statusRow(powers.replaceAll(";",","),"敌方 · "+name));
  renderSide("foeBuff","敌方 · "+name,"生命 "+hp+" / "+max+"　格挡 "+block+"　"+intentText(intent),powers.replaceAll(";",","))
  });
  oldFoes.forEach(btn=>btn.remove());

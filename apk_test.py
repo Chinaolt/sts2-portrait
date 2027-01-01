@@ -1,13 +1,13 @@
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
-with ZipFile('versions/Portrait-v0.9.9-Android.apk') as archive,sync_playwright() as pw:
+with ZipFile('versions/Portrait-v1.0.0-Android.apk') as archive,sync_playwright() as pw:
  browser=pw.chromium.launch(channel='msedge',headless=True)
  ctx=browser.new_context(viewport={'width':360,'height':740},has_touch=True)
  def serve(r):
   name=r.request.url.split('/')[-1]
   if 'assets/'+name not in archive.namelist():return r.abort()
-  r.fulfill(body=archive.read('assets/'+name),content_type={'.wasm':'application/wasm','.js':'text/javascript','.html':'text/html','.json':'application/json'}.get(Path(name).suffix,'application/octet-stream'))
+  r.fulfill(body=archive.read('assets/'+name),content_type={'.webp':'image/webp','.wasm':'application/wasm','.js':'text/javascript','.html':'text/html','.json':'application/json'}.get(Path(name).suffix,'application/octet-stream'))
  ctx.route("**/*",serve)
  page=ctx.new_page()
  page.set_default_timeout(45000)

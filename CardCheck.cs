@@ -388,6 +388,17 @@ class CardCheck {
   var hook=T("Hooks.Hook");
   var relics=new System.Collections.Generic.List<object>();
   var tracked=new System.Collections.Generic.Dictionary<object,FieldInfo>();
+  Func<string> allies=delegate{
+   var companions=Items(pcs,"Pets").ToList();
+   var entries=new List<string>();
+   foreach(var friend in companions){
+    string kind=Get(friend,"Monster").GetType().Name;
+    entries.Add(kind+"~"+Get(friend,"CurrentHp")+"~"+Get(friend,"MaxHp")+"~"+Get(friend,"Block")+"~"+PowerList(friend).Replace(",",";"));
+   }
+   var soldier=relics.FirstOrDefault(x=>x.GetType().Name=="PaelsLegion");
+   if(soldier!=null)entries.Add("Soldier~"+Get(soldier,"Cooldown"));
+   return string.Join(",",entries);
+  };
   var room=Activator.CreateInstance(T("Rooms.CombatRoom"),flags,null,new object[]{state},null);
   Do(run,"PushRoom",room);
   if(config.Length>4)foreach(string spec in config[4].Split(new[]{','},StringSplitOptions.RemoveEmptyEntries)){
@@ -396,8 +407,11 @@ class CardCheck {
    var relic=Do(model,"ToMutable");
    Do(player,"AddRelicInternal",relic,-1,true);
    relics.Add(relic);
-   if(kv[0]=="Wuppy"&&kv.Length==2){
-    int wh=int.Parse(kv[1]);Do(relic,"set_MaxHp",wh<=30?30:60);Do(relic,"set_CurrentHp",wh);
+   if(kv[0]=="Byrdpip"&&kv.Length==2){
+    Do(relic,"set_SwoopsPlayed",int.Parse(kv[1]));
+    tracked[relic]=relic.GetType().GetField("_swoopsPlayed",flags);
+   }else if(kv[0]=="Wuppy"&&kv.Length>=2){
+    int wh=int.Parse(kv[1]);Do(relic,"set_MaxHp",kv.Length>2?int.Parse(kv[2]):wh<=30?30:60);Do(relic,"set_CurrentHp",wh);
     tracked[relic]=relic.GetType().GetField("_currentHp",flags);
    }else if(kv.Length==2){
     var fieldX=relic.GetType().GetFields(flags).First(f=>new[]{"_turnsSeen","_attacksPlayed","_cardsExhausted","_skillsPlayed"}.Contains(f.Name));
@@ -557,7 +571,7 @@ class CardCheck {
     var foes=last=="DEVWIN"?new object[0]:Enemies(state);
     string result=Dead(hero)?"loss":trainingExpired?"timeout":foes.Length==0?"win":"play";
     capture();
-    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString())),mechanics(),string.Join(",",growingCards.Select(pair=>pair.Key+":"+Growth(pair.Value)))}));
+    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString())),mechanics(),string.Join(",",growingCards.Select(pair=>pair.Key+":"+Growth(pair.Value))),allies()}));
     trace.Clear();
     moves.Clear();
     Console.Out.Flush();

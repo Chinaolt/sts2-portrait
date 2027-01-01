@@ -6,7 +6,7 @@ def splice(a,b,t):
  global s
  s=s[:s.index(a)]+t+s[s.index(b,s.index(a)):]
 s=s.replace('<title>', '<link rel="icon" href="data:,"><title>')
-s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v0.9.9').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+'</style>')
+s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v1.0.0').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+read('art100.css')+'</style>')
 splice('<header>','<button id="status"',read('world.html'))
 s=s.replace('</footer></main>','</footer></section></main>\n<dialog id="choice"><h3 id="title"></h3><p id="body"></p><div id="options"></div></dialog>').replace('返回战斗','返回')
 s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
@@ -51,7 +51,7 @@ for key,name,desc,*_ in list(csv.reader(read('状态文案.csv').splitlines(keep
 if not set(powers)<=powerText.keys():raise ValueError('状态ID缺失')
 relics_into(relics)
 relics.update(newRelics)
-s=s.replace('const samples=', 'const [hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots]='+js([hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots])+';const samples=') 
+s=s.replace('const samples=', 'const artwork=new Set('+js(sorted(f.stem[4:] for f in Path("Lite").glob("art-*.webp")))+');\n'+read('art100.js')+'\nconst [hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots]='+js([hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots])+';const samples=') 
 config+='const underdocks='+read('underdocks.json')+';'
 config+='const glory='+read('glory.json')+';'
 config+='const hive='+js(hive)+';'
@@ -60,7 +60,7 @@ config+='const [potionPool,levels]='+read('rules095.json')+';'
 config+='const hoverTerms='+read('terms094.json')+';'
 config+='const detailText='+read('details054.json')+';'
 server=read('server.py')
-server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed','Toxic','FranticEscape'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\ncombat_relics='+repr([k for k,v in relics.items() if v[3]])+'\n'+server[server.index('def valid_relics'):]
+server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed','Toxic','FranticEscape'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\ncombat_relics='+repr([k for k,v in relics.items() if v[3]]+['Byrdpip'])+'\n'+server[server.index('def valid_relics'):]
 for f in ['server.py','Lite/server.py']:Path(f).write_text(server,encoding='utf8')
 s=s.replace('原版 v0.115.0 · 未升级。点牌查看效果和模型名。','v0.115.0　普通 · 灰　罕见 · 蓝　稀有 · 金')
 splice(' const names={FrailPower',' const effects=raw','')

@@ -45,7 +45,7 @@ function drink(i){
 }
 function gainMax(n){run.max+=n;run.hp=Math.min(run.max,run.hp+Math.max(n,0))}
 function heal(n){run.hp=Math.min(run.max,run.hp+n)}
-function hatch(){run.deck.splice(run.deck.indexOf("ByrdonisEgg"),1,"ByrdSwoop");run.relics.push("异鸟宝宝");campDone("egg")}
+function hatch(){run.deck.splice(run.deck.indexOf("ByrdonisEgg"),1,"ByrdSwoop");run.relics.push("异鸟宝宝");run.counts.Byrdpip=0;campDone("egg")}
 function prepareDeck(deck,intro=[]){
  if(run.badTea)intro.push([null,"Dazed"],[null,"Dazed"]);
  if(run.badTea)deck=shuffle([...deck,"Dazed","Dazed"]);
@@ -172,7 +172,7 @@ function startEvent(id){
  }
  case "WuppyInTrouble":{
   const loss=Math.ceil(r.hp*.05);
-  function rescue(h){r.counts.Wuppy=h;grant("Wuppy",done)}
+  function rescue(h){r.wuppyMax=h;r.counts.Wuppy=h;grant("Wuppy",done)}
   return show([["获得受伤 · 救下60生命的瓦皮",()=>{addCard("Injury");rescue(60)}],["失去"+loss+"生命 · 救下30生命的瓦皮",pay(loss,()=>rescue(30))],["获得随机药水",()=>potion()]])
  }
  case "BattlewornDummy":return show(["75生命 · 随机药水","150生命 · 随机升级两张牌","300生命 · 随机遗物"].map((label,i)=>[label,()=>fight("BattlewornDummyEventV"+(i+1)+"Encounter")]),"在 3 回合内击败训练假人才能获得奖励。");

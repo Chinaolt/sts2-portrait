@@ -35,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.9.9　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v1.0.0　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -174,7 +174,8 @@ function showOffer(title,{keys,note},next,info="",rerolled=false){
 }
 function repeatReward(n,room,next){if(!n)return next();offer("卡牌奖励",drops(room),()=>repeatReward(n-1,room,next))}
 function combatKeys(){
- return run.owned.filter(k=>(k!=="Wuppy"||run.counts.Wuppy>0)&&relicData[k][3]&&!(k==="LizardTail"&&run.tailUsed)).map(k=>k+(tracked.includes(k)?":"+(run.counts[k]||0):"")).join(",")
+ if(!run.wuppyMax&&run.counts.Wuppy>30)run.wuppyMax=60;
+ return run.owned.filter(k=>(k!=="Wuppy"||run.counts.Wuppy>0)&&relicData[k][3]&&!(k==="LizardTail"&&run.tailUsed)).map(k=>k+(tracked.includes(k)?":"+(run.counts[k]||0)+(k==="Wuppy"?":"+(run.wuppyMax||((run.counts[k]||0)>30?60:30)):""):"")).concat(run.relics.includes("异鸟宝宝")?["Byrdpip:"+(run.counts.Byrdpip||0)]:[]).join(",")
 }
 function recordRelics(fields){
  if(sandbox)return;
@@ -193,7 +194,7 @@ function shop(){
  }
  function render(){
   menu("商人　◉ "+run.gold,"点按查看与购买 · 长按卡牌查看升级",[["离开商店",finish,"secondary"]]);
-  const mat=document.createElement("section");mat.className="market";el("options").prepend(mat);
+  const mat=document.createElement("section");mat.className="market";mat.style.setProperty("--rug","url("+artURL("shop","shoprug")+")");el("options").prepend(mat);
   function slot(kind,col,width,row,name,base,desc,buy,reason="",saleTag=false){
    const price=shopPrice(base),blocked=reason||(price>run.gold?"金币不足":"");
    const b=button(mat,"",()=>{
@@ -234,7 +235,7 @@ function shop(){
    },run.potions.length>=slots()?"药水栏已满":"");
    if(k){
     const icon=document.createElement("span");icon.className="vial";icon.style.setProperty("--brew",(commonPotions.indexOf(k)*137)%360);
-    const label=document.createElement("small");label.textContent=p[0].slice(0,2);b.prepend(icon,label)
+    const label=document.createElement("small");label.textContent=p[0].slice(0,2);b.prepend(artImage("potion",k,"salePotion")||icon,label)
    }
   });
   const fee=shopPrice(run.removal);

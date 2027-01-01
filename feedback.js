@@ -2,7 +2,9 @@ const signs={Attack:"⚔",Buff:"⬆",Debuff:"⬇",DebuffStrong:"⬇",CardDebuff:
 function intentIcon(value){
  return split(value,";").map(part=>{
   const [key,n,times]=part.split(":"),amount=times>1?Number(n)/times+"×"+times:n||"";
-  return '<i class="intent '+key+'" aria-label="'+(intentNames[key]||key)+' '+amount+'" title="'+(intentNames[key]||key)+' '+amount+'">'+(signs[key]||"？")+amount+'</i>'
+  const id=key==="Attack"?"attack"+Math.min(5,1+Math.floor(Number(n||0)/6)):key==="DebuffStrong"?"debuff":key;
+  const src=artURL("intent","intent"+id);
+  return '<i class="intent '+key+'" aria-label="'+(intentNames[key]||key)+' '+amount+'" title="'+(intentNames[key]||key)+' '+amount+'">'+(src?'<img class="intentArt" alt="" src="'+src+'">':signs[key]||"？")+amount+'</i>'
  }).join("")
 }
 function powerInfo(k,n,owner){

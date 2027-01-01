@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     Uri u=req.getUrl();
     String name=u.getLastPathSegment();
     if("https".equals(u.getScheme())&&"portrait.invalid".equals(u.getHost())&&name!=null&&name.matches("[a-zA-Z0-9_.-]+")){
-     String mime=name.endsWith(".js")?"application/javascript":name.endsWith(".html")?"text/html":name.endsWith(".json")?"application/json":name.endsWith(".wasm")?"application/wasm":"application/octet-stream";
+     String mime=name.endsWith(".webp")?"image/webp":name.endsWith(".js")?"application/javascript":name.endsWith(".html")?"text/html":name.endsWith(".json")?"application/json":name.endsWith(".wasm")?"application/wasm":"application/octet-stream";
      try{return new WebResourceResponse(mime,mime.contains("application/wasm")||mime.contains("octet")?null:"UTF-8",getAssets().open(name));}catch(IOException e){android.util.Log.e("ForestView","missing "+name);}
     }
     return new WebResourceResponse("text/plain","UTF-8",404,"Missing",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
