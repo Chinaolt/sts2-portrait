@@ -27,3 +27,17 @@
 @keyframes openLid{from{transform:none}}
 @media(max-height:680px){#trinkets .relicIcon{height:32px;font-size:16px;width:35px}#trinkets{padding:1px}#foes .foe:only-child .sigil{font-size:23px}#foes .foe{padding-block:4px;gap:2px}#pending:not(:empty){top:0;max-width:40%;flex-wrap:nowrap}#pending .queued{width:47px;height:43px}}
 
+
+#self #hero{flex:1;max-width:65%;min-width:0}
+.lifeBar{position:relative;display:flex;align-items:center;justify-content:center;width:92%;height:23px;border-radius:7px;background:#302733;isolation:isolate;margin:2px auto}
+.lifeBar.guarded{outline:2px solid #66dcff;box-shadow:0 0 6px #2196d699}
+.lifeBar meter,.foe .lifeBar meter{position:absolute;inset:0;width:100%;height:100%;border:0;appearance:none;background:none;z-index:-1}
+.lifeBar meter::-webkit-meter-bar{height:100%;border:0;background:#342835;border-radius:6px}
+.lifeBar meter::-webkit-meter-optimum-value{background:#b85240}
+.lifeBar small,.foe .lifeBar small{color:white;font:bold 12px system-ui;text-shadow:0 1px 3px #000;white-space:nowrap}
+.lifeBar.guarded small{margin-left:19px}
+.ward{display:none}
+.guarded .ward{display:grid;place-items:center;position:absolute;left:-7px;top:-4px;width:27px;height:30px;background:linear-gradient(120deg,#cdfcff,#44bcea);clip-path:polygon(50% 0,100% 16%,91% 73%,50% 100%,9% 73%,0 16%);font:900 12px system-ui;color:#082744;padding-bottom:3px}
+#foes:has(:nth-child(3)) .lifeBar small{font-size:10px}
+#foes:has(:nth-child(4)) .guarded small{font-size:9px;letter-spacing:-.4px}
+#cards .sparkSkill:after{content:"";position:absolute;inset:0;background:#aa43ed47;box-shadow:inset 0 0 14px #b754f4aa;pointer-events:none;z-index:5;border-radius:inherit}

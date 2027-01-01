@@ -1,7 +1,9 @@
 const powerLabels={...translated,RingingPower:["昏眩","本回合最多打出一张牌。"],PyrePower:["薪火之源","每回合额外获得能量。"],DemonFormPower:["恶魔形态","回合开始时按层数获得力量。"],BarricadePower:["壁垒","回合开始时保留格挡。"],NoDrawPower:["无法抽牌","本回合不能再抽牌。"],ShrinkPower:["缩小","攻击效果降低。"],ArtifactPower:["人工制品","抵消负面状态。"],IllusionPower:["幻象","影响受到的伤害。"],InfestedPower:["寄生","与感染牌和扭动虫相关。"],MinionPower:["爪牙","依附于首领的随从。"],PlowPower:["冲撞","由仪式兽的行动触发。"],SlipperyPower:["滑溜","限制单次受到的伤害。"],SlowPower:["缓慢","出牌会影响其受伤倍率。"],TerritorialPower:["领地意识","多尼斯异鸟的特殊状态。"],ConstrictPower:["紧缠","我方回合结束时受到等同层数的伤害，可用格挡抵消。"],TangledPower:["缠绕","影响出牌。"]};
-const monsterNames={...hive.Monsters,...tideNames,FuzzyWurmCrawler:"毛绒伏地虫",Nibbit:"小啃兽",ShrinkerBeetle:"缩小甲虫",LeafSlimeM:"树叶史莱姆（中）",LeafSlimeS:"树叶史莱姆（小）",TwigSlimeS:"树枝史莱姆（小）",TwigSlimeM:"树枝史莱姆（中）",CubexConstruct:"方柱构装体",Flyconid:"飞蝇菌子",Fogmog:"雾菇",Inklet:"墨宝",Mawler:"蛮兽",SnappingJaxfruit:"闪光贾克斯果",AxeRubyRaider:"劫掠者斧手",AssassinRubyRaider:"劫掠者刺客",BruteRubyRaider:"劫掠者暴徒",CrossbowRubyRaider:"劫掠者弩手",TrackerRubyRaider:"劫掠者追踪手",SlitheringStrangler:"蛇行扼杀者",VineShambler:"藤蔓蹒跚者",BygoneEffigy:"旧日雕像",Byrdonis:"多尼斯异鸟",PhrogParasite:"异蛙寄生虫",Wriggler:"扭动虫",EyeWithTeeth:"利齿之眼",KinPriest:"同族神官",KinFollower:"同族信徒",Vantom:"墨影幻灵",CeremonialBeast:"仪式兽"};
+const monsterNames={BattleFriendV1:"训练假人",BattleFriendV2:"训练假人",BattleFriendV3:"训练假人",...glory.Monsters,...hive.Monsters,...tideNames,FuzzyWurmCrawler:"毛绒伏地虫",Nibbit:"小啃兽",ShrinkerBeetle:"缩小甲虫",LeafSlimeM:"树叶史莱姆（中）",LeafSlimeS:"树叶史莱姆（小）",TwigSlimeS:"树枝史莱姆（小）",TwigSlimeM:"树枝史莱姆（中）",CubexConstruct:"方柱构装体",Flyconid:"飞蝇菌子",Fogmog:"雾菇",Inklet:"墨宝",Mawler:"蛮兽",SnappingJaxfruit:"闪光贾克斯果",AxeRubyRaider:"劫掠者斧手",AssassinRubyRaider:"劫掠者刺客",BruteRubyRaider:"劫掠者暴徒",CrossbowRubyRaider:"劫掠者弩手",TrackerRubyRaider:"劫掠者追踪手",SlitheringStrangler:"蛇行扼杀者",VineShambler:"藤蔓蹒跚者",BygoneEffigy:"旧日雕像",Byrdonis:"多尼斯异鸟",PhrogParasite:"异蛙寄生虫",Wriggler:"扭动虫",EyeWithTeeth:"利齿之眼",KinPriest:"同族神官",KinFollower:"同族信徒",Vantom:"墨影幻灵",CeremonialBeast:"仪式兽"};
 const names="毛绒伏地虫 小啃兽 缩小甲虫 史莱姆群 方柱构装体 飞蝇菌子 雾菇 墨宝群 蛮兽 小啃兽双组 甲虫与伏地虫 劫掠者团伙 史莱姆群 蛇行扼杀者 闪光贾克斯果 藤蔓蹒跚者 旧日雕像 多尼斯异鸟 异蛙寄生虫 仪式兽 同族小队 墨影幻灵".split(" ");
 const extras=[
+ ["状态",null,"灼伤","—","回合结束时在手牌中，受到2点伤害。","Burn"],
+ ["状态",null,"凋萎","—","回合结束时在手牌中，受到3点伤害。","Wither"],
  ["状态",null,"狂乱逃离",1,"远离。沙坑计数加1，此牌耗能加1。","FranticEscape"],
  ["状态",null,"毒素","—","不能打出。回合结束时若仍在手牌中，受到5点伤害。","Toxic"],
  ["攻击",0,"打击",1,"造成 6 点伤害。","StrikeIronclad"],
@@ -61,7 +63,7 @@ async function post(data){
  const resp=await fetch(location.href,{method:"POST",body:data,signal:AbortSignal.timeout(18000)});
  if(!resp.ok)throw Error();return resp.text()
 }
-function save(){if(run.act===2&&!run.finished)storeStart(JSON.stringify({mapOnly:true,run,nodes}));try{sessionStorage.setItem("forest5",JSON.stringify({run,nodes}))}catch{}}
+function save(){if(run.act>=2&&!run.finished)storeStart(JSON.stringify({mapOnly:true,run,nodes}));try{sessionStorage.setItem("forest5",JSON.stringify({run,nodes}))}catch{}}
 async function fresh(){
  if(busy)return;storeStart(null);busy=true;set("floor","生成密林地图…");
  try{
@@ -108,7 +110,7 @@ function world(jump=false){
  if(jump){
   set("floor","点选任意节点");button(route,"取消跳转",()=>world())
  }else{
- if(run.finished)button(route,run.hp?(run.act===2?"两幕通关 · 新开一局":"密林通关 · 新开一局"):"本局结束 · 重新出发",fresh);
+ if(run.finished)button(route,run.hp?(isGlory()?"三幕通关 · 新开一局":run.act===2?"两幕通关 · 新开一局":"密林通关 · 新开一局"):"本局结束 · 重新出发",fresh);
  next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(port&&n.type==="Ancient"?"抵达港口 · 领取补给":roomLabel(n)),()=>enter(n)));
  }
  el("trail").scrollTop=xy(here||{x:0,y:0})[1]-el("trail").clientHeight*.75;
@@ -116,7 +118,7 @@ function world(jump=false){
 function finish(){storeStart(null);run.path.push(current);save();world()}
 function enter(n,jump=false){
  if(busy)return;
- if(!["forest","port","hive"].includes(chapterKey(run))||!Object.hasOwn(roomText,n.type))return unavailableChapter();
+ if(!["forest","port","hive","glory"].includes(chapterKey(run))||!Object.hasOwn(roomText,n.type))return unavailableChapter();
  current=n.id;
  if(jump)run.finished=false;
  const kind=n.type,here=nodes[run.path.at(-1)];
@@ -125,7 +127,7 @@ function enter(n,jump=false){
  if(kind==="Unknown"&&has("Planisphere"))heal(5);
  if(kind==="Unknown"&&run.deck.includes("Dowsing")&&(run.questRooms=(run.questRooms||0)+1)>=4)run.deck[run.deck.indexOf("Dowsing")]="Abundance";
  if(kind==="Boss"&&has("Pantograph"))heal(25);
- if(kind==="Ancient")return isHive()?hiveEntrance():isPort()?dock():neow();
+ if(kind==="Ancient")return (isHive()||isGlory())?hiveEntrance():isPort()?dock():neow();
  if(kind==="Monster"&&!run.normal.length)run.normal=shuffle(normalGroup());
  if(kind==="Monster")return fight(run.weak[0]||run.normal[0]);
  if(kind==="Elite")return fight(run.elites[0]);
@@ -138,11 +140,12 @@ function enter(n,jump=false){
  if(kind==="Shop")return shop();
  if(kind==="Treasure")return treasure();
  if(isPort())return dockEvent();
- if(isHive())return hiveEvent();
+ if(isHive()||isGlory())return hiveEvent();
  startEvent()
 }
 function reward(){
  const room=nodes[current].type;
+ if(room==="Elite"&&has("WarHammer"))randomUpgrade(()=>true,4);
  if(room==="Monster")(run.weak.length?run.weak:run.normal).shift();
  if(room==="Elite"){const prev=run.elites.shift();if(!run.elites.length){run.elites=shuffle(eliteGroup());if(run.elites[0]===prev)run.elites.push(run.elites.shift())}}
  const gold=room==="Boss"?100:room==="Elite"?35+Math.floor(gameRandom()*11):10+Math.floor(gameRandom()*11);
@@ -154,21 +157,32 @@ function reward(){
  battleStart.perfect=has("LavaLamp")&&!battleStart.hurt;
  function leave(){
   if(room!=="Boss")return finish();
+  if(isHive())return menu("巢穴通关 · A0","进入第三幕的先古房间时回复全部生命。",[["前往荣耀",beginGlory,"primary"]]);
+  if(isGlory()){
+   run.finished=true;storeStart(null);
+   return menu("三幕通关 · A0","击败"+tideName(run.boss)+" · 共 "+(run.previousPath.length+run.path.length+1)+" 层",[["查看路线",finish,"primary"]])
+  }
   if(run.act!==2)return nextChapter();
   run.finished=true;
   menu("两幕通关 · A0","你击败了"+tideName(run.boss)+"。\n密林与"+(isHive()?"巢穴":"潮汐铸城")+" · 共 "+(run.previousPath.length+run.path.length+1)+" 层\n牌组 "+run.deck.length+" 张　遗物 "+run.owned.length+" 件",[["查看路线",finish,"primary"]])
  }
+ if(currentMob.startsWith("BattlewornDummyEvent"))return menu("训练结束","领取训练奖励",[["领取",()=>{if(currentMob.includes("V3"))return relicLoot(1,finish);if(currentMob.includes("V2"))randomUpgrade(()=>true,2);else gainPotions(1);finish()}]]);
  if(currentMob==="MysteriousKnightEventEncounter")return menu("战斗胜利","灯火钥匙 · 下一幕的任务牌",[["拿取",()=>{addCard("LanternKey");finish()},"primary"],["跳过",finish]]);
  lootPanel(room,money,potion,leave)
 }
 el("new").onclick=()=>menu("重新开始？","这会替换当前冒险进度。",[["返回主菜单",()=>{storeStart(null);sessionStorage.removeItem("forest5");front()}],back]);
 el("lab").onclick=developer;
-const trials=()=>menu("独立试验 · A0","试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第二幕 · 巢穴",hiveTrials],...((run.original||isPort())?[["第二幕 · 潮汐铸城",dockTrials]]:[]),back]);
+const trials=()=>menu("独立试验 · A0","试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第二幕 · 巢穴",hiveTrials],["第三幕 · 荣耀",gloryTrials],...((run.original||isPort())?[["第二幕 · 潮汐铸城",dockTrials]]:[]),back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
 function intentText(value){return split(value,";").map(s=>{const [k,n,r]=s.split(":");return (intentNames[k]||k)+(r>1?" "+n/r+"×"+r:n?" "+n:"")}).join(" · ")||"待机"}
 function fight(mob,trial=false,deck=shuffle(run.deck)){
  if(busy)return;
  sandbox=trial;currentMob=mob;
+ if(!trial){
+  if(has("DelicateFrond"))gainPotions(slots());
+  if(has("BathTowel"))heal(8);
+  if(has("BathRobes")&&nodes[current]?.type==="Boss")heal(run.max)
+ }
  if(!trial&&has("PetrifiedToad")&&run.potions.length<slots())run.potions.push("PotionShapedRock");
  const intro=[];if(!trial)deck=prepareDeck(deck,intro);
  battleStart={deck,intro,hp:trial?run.max:run.hp,max:run.max};
@@ -182,9 +196,27 @@ function launch(){
  return restartRoom(start)
 }
 let discardKeys=[];
+function lifeBar(h,m,b){
+ return '<span class="lifeBar'+(+b?' guarded':'')+'"><meter value="'+h+'" max="'+m+'"></meter><small>'+h+' / '+m+'</small><b class="ward">'+(+b||'')+'</b></span>'
+}
+function heroBar(h,m,b){
+ el("hero").innerHTML=lifeBar(h,m,b);set("shield",+b?"格挡 "+b:"生命");el("shield").hidden=true
+}
 function play(action){
  const [i]=action.split(",").map(Number),key=hand[i],id=plain(key);
- if(discardKeys.length&&["NeowsFury","Headbutt"].includes(id)){
+ if(discardKeys.length&&id==="Headbutt"){
+  const copies=1+Number(/OneTwoPunchPower:|DuplicationPower:|DuplicationPotionPower:/.test(playerState[4]))+Number(has("ThrowingAxe")&&!battleStart.axeUsed&&!sandbox);
+  function take(left,chosenSlots){
+   const count=Math.min(discardKeys.length,copies);
+   return deckView(left,"头槌 · 第 "+(chosenSlots.length+1)+" / "+count+" 次",{hint:"选择放回抽牌堆顶的牌，后放的牌先抽到",pick:([slot])=>{
+    const rest=left.filter((_,n)=>n!==slot),ids=[...chosenSlots,slot];
+    if(ids.length<count)return take(rest,ids);
+    act(action+","+ids.join(","))
+   }})
+  }
+  return take(discardKeys,[])
+ }
+ if(discardKeys.length&&id==="NeowsFury"){
   const limit=id==="Headbutt"?1:key.endsWith("+")?3:2;
   return deckView(discardKeys,"弃牌堆 · "+cn(key),{max:limit,hint:id==="Headbutt"?"选择放回抽牌堆顶的牌":"选择至多 "+limit+" 张牌取回",pick:ids=>act(action+","+ids.join(","))})
  }
@@ -220,7 +252,7 @@ function render(raw){
  stats=split(previews);playerState=[+h,+m,+b,+e,p];result=out;chosen=-1;allowed=split(permitted);hand=split(keys);frail=p.includes("FrailPower");
  el("world").hidden=true;el("fight").hidden=false;
  set("turn",(sandbox?"试验":(nodes[current].y+1)+" 层")+" · 回合 "+j);
- set("hero","生命 "+h+"/"+m);set("shield","格挡 "+b);set("energy","能量 "+e+"/"+cap);
+ heroBar(h,m,b);set("energy","能量 "+e+"/"+cap);
  const details=el("details");details.replaceChildren();const legend=document.createElement("div");legend.className="key";legend.textContent="⚔ 攻击　⬟ 格挡　▥ 塞牌　⬆ 增益　⬇ 减益　✚ 召唤";details.append(legend);const oldFoes=new Map([...el("foes").children].map(b=>[b.dataset.uid,b]));
  foes=split(enemy).map(s=>s.split("~"));
  foes.forEach(([key,hp,max,block,powers,intent],i)=>{
@@ -228,7 +260,7 @@ function render(raw){
  const uid=foeIds[i],btn=oldFoes.get(uid)||button(el("foes"),"",()=>play(chosen+","+btn.dataset.index),"foe");
  oldFoes.delete(uid);btn.dataset.uid=uid;btn.classList.remove("knockedOut");
  if(el("foes").children[i]!==btn)el("foes").insertBefore(btn,el("foes").children[i]||null);
- btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span class="intents">'+intentIcon(intent)+'</span><meter value="'+hp+'" max="'+max+'"></meter><small>'+hp+" / "+max+(+block?"　格挡 "+block:"")+"</small>";
+ btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span class="intents">'+intentIcon(intent)+'</span>'+lifeBar(hp,max,block);
  btn.append(statusRow(powers.replaceAll(";",","),"敌方 · "+name));
  renderSide("foeBuff","敌方 · "+name,"生命 "+hp+" / "+max+"　格挡 "+block+"　"+intentText(intent),powers.replaceAll(";",","))
  });
@@ -276,6 +308,7 @@ async function act(action){
  recordAction(action);
  let frame=await post(action);
  const initial=frame;
+ if(accepting)battleStart.axeUsed=true;
  if(action.includes("|")&&!sandbox){
   await changeTail;
 

@@ -1,4 +1,4 @@
-const events={...hive.Events,
+const events={...glory.Events,...hive.Events,
  AromaOfChaos:"混沌芳香",ByrdonisNest:"多尼斯异鸟巢",DenseVegetation:"茂密的植被",JungleMazeAdventure:"丛林迷宫奇遇",LuminousChoir:"冷光合唱团",MorphicGrove:"变形灵林谷",SapphireSeed:"蓝宝石种子",SunkenStatue:"沉没雕像",TabletOfTruth:"真理石板",UnrestSite:"无休之处",Wellspring:"泉水",WhisperingHollow:"低语空谷",WoodCarvings:"木雕",
  BrainLeech:"脑蛭",RoomFullOfCheese:"满屋芝士",SelfHelpBook:"自助指南",SlipperyBridge:"滑脚木桥",TeaMaster:"茶艺大师",TheFutureOfPotions:"药水的未来？",TheLegendsWereTrue:"传说是真的",ThisOrThat:"这个还是那个？"
 };
@@ -49,7 +49,7 @@ function eligible(id){
 function isBasic(k){return basic.includes(plain(k))}
 function changeable(k){return !["任务","诅咒","状态"].includes(card(k)[0])}
 function startEvent(id){
- const r=run,d=r.deck,available=Object.keys(events).filter(k=>!dockEvents[k]&&!hive.Events[k]&&eligible(k));
+ const r=run,d=r.deck,available=Object.keys(events).filter(k=>!dockEvents[k]&&!hive.Events[k]&&!glory.Events[k]&&eligible(k));
  id??=pick(available.filter(x=>!r.seen.includes(x)))||pick(available);
  r.seen.push(id);
  const title="？ "+events[id],info=()=>"生命 "+r.hp+" / "+r.max+"　金币 "+r.gold+"　药水 "+r.potions.length+"/"+slots();
@@ -109,6 +109,14 @@ function startEvent(id){
   }})
  }
  switch(id){
+ case "BattlewornDummy":return show(["75生命 · 随机药水","150生命 · 随机升级两张牌","300生命 · 随机遗物"].map((label,i)=>[label,()=>fight("BattlewornDummyEventV"+(i+1)+"Encounter")]));
+ case "GraveOfTheForgotten":return show([[relicLabel("ForgottenSoul"),()=>grant("ForgottenSoul",done)]]);
+ case "HungryForMushrooms":return show(["BigMushroom","FragrantMushroom"].map(k=>[relicLabel(k),()=>grant(k,done)]));
+ case "Reflections":return show([["复制整个牌组，获得霉运",()=>{d.push(...d.slice());add("BadLuck")}],["随机降级2张牌，再随机升级4张牌",()=>{shuffle(d.flatMap((c,i)=>c.endsWith("+")?[i]:[])).slice(0,2).forEach(i=>d[i]=d[i].slice(0,-1));randomUpgrade(()=>true,4);done()}]]);
+ case "RoundTeaParty":return show([["回满生命，获得王室猛毒",()=>{heal(r.max);grant("RoyalPoison",done)}],["失去11点生命，获得随机遗物",pay(11,relic)]]);
+ case "ShrineOfTheWarlord":return show([["获得强悍护盾",()=>add("MightyShield")],["获得强悍武器",()=>add("MightyWeapon")],["获得笨拙和强悍翅膀",()=>{addCard("Clumsy");grant("MightyWings",done)}]]);
+ case "ThermaeNonupeipe":return show([["支付88金币，获得浴巾",r.gold>=88?()=>{r.gold-=88;grant("BathTowel",done)}:null],["失去全部金币，获得浴袍",()=>{r.gold=0;grant("BathRobes",done)}]]);
+ case "Trial":return show([["判决有罪 · 获得悔恨和2件遗物",()=>{addCard("Regret");relicLoot(2,done)}],["判决无罪 · 获得羞耻并升级2张牌",()=>{addCard("Shame");randomUpgrade(()=>true,2);done()}]]);
  case "Amalgamator":return show([["StrikeIronclad","UltimateStrike"],["DefendIronclad","UltimateDefend"]].map(([k,target])=>{
   const indices=d.flatMap((c,i)=>plain(c)===k?[i]:[]).sort((a,b)=>Number(d[a].endsWith("+"))-Number(d[b].endsWith("+"))).slice(0,2);
   return ["融合两张"+cn(k)+" → "+cn(target)+" · "+card(target)[4],indices.length===2?()=>{indices.sort((a,b)=>b-a).forEach(i=>d.splice(i,1));add(target)}:null]

@@ -23,12 +23,12 @@ function front(screen=0,index=0,level=0){
  const box=document.createElement("section");panel.append(box);
  const add=(text,fn,style="")=>{const b=button(box,text,fn,style);b.disabled=!fn;return b};
  if(screen===0){
-  box.innerHTML='<small>'+(originalEnabled?"密林　／　巢穴　＋　原创":"密林　／　巢穴")+'</small><h1>杀戮尖塔 <em>Ⅱ</em></h1>';
-  if(checkpoint)add(JSON.parse(checkpoint).mapOnly?"继续第二幕":"继续战斗",quickSL,"primary");
+  box.innerHTML='<small>'+(originalEnabled?"密林　／　巢穴　／　荣耀　＋　原创":"密林　／　巢穴　／　荣耀")+'</small><h1>杀戮尖塔 <em>Ⅱ</em></h1>';
+  if(checkpoint)add(JSON.parse(checkpoint).mapOnly?(JSON.parse(checkpoint).run.act===3?"继续第三幕":"继续第二幕"):"继续战斗",quickSL,"primary");
   add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.0";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.1";box.append(v);return
  }
  if(screen===3){
   box.innerHTML="<h2>开局设置</h2>";

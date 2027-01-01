@@ -126,7 +126,7 @@ async function performAction({kind,items},units,log){
 
  if(kind==="turn"){
   log.title=phaseTitle("玩家回合",item[3]);log.enemy=false;s.energy=+key;units[0][2]=+id;
-  set("energy","能量 "+key+"/"+playback.active.result[18]);set("shield","格挡 "+id);
+  set("energy","能量 "+key+"/"+playback.active.result[18]);heroBar(playerState[0],playerState[1],id);
   set("turn",el("turn").textContent.replace(/回合 \d+/,"回合 "+item[3]));return
  }
  if(kind==="energy"){s.energy=Math.max(0,s.energy-Number(key));set("energy","能量 "+s.energy+"/"+el("energy").textContent.split("/").at(-1));return}
@@ -135,8 +135,8 @@ async function performAction({kind,items},units,log){
   const i=key===log.hero?0:foeIds.indexOf(key)+1;
   if(!i&&key!==log.hero)return;
   const old=units[i];old[2]+=Number(id);
-  if(!i)set("shield","格挡 "+old[2]);
-  else unitNode(key,log).querySelector("small").textContent=old[0]+" / "+old[1]+"　格挡 "+old[2];
+  if(!i)heroBar(...old);
+  else unitNode(key,log).querySelector(".lifeBar").outerHTML=lifeBar(...old);
   await wait(100);return
  }
  if(kind==="shuffle")return shuffleMotion();

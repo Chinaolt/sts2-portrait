@@ -25,7 +25,7 @@ function storeStart(data){
 }
 function restartRoom(start){
  const s=JSON.parse(start);
- if(!s.mapOnly&&!["forest","port","hive"].includes(chapterKey(s.run)))return unavailableChapter();
+ if(!s.mapOnly&&!["forest","port","hive","glory"].includes(chapterKey(s.run)))return unavailableChapter();
  run=s.run;run.deck=watchDeck(run.deck);nodes=s.nodes;current=s.current;currentMob=s.currentMob;
  if(s.mapOnly){el("lobby").hidden=true;return world()}
  battleStart=s.battleStart;sandbox=s.sandbox;el("lobby").hidden=true;
@@ -45,7 +45,7 @@ function recordAction(cmd){
  try{localStorage.setItem("pending075",reportText("结算中断，未收到完成信号"))}catch{}
 }
 function reportText(reason){
- return JSON.stringify({version:"0.9.0",act:run?.act||1,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
+ return JSON.stringify({version:"0.9.1",act:run?.act||1,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
 }
 function logFault(err){
  lastFault=reportText(String(err)+"\n"+(err?.stack||""));

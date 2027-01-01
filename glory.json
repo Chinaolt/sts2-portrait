@@ -1,0 +1,73 @@
+{
+ "WeakEncounters": {
+  "DevotedSculptorWeak": "虔诚雕刻师",
+  "ScrollsOfBitingWeak": "咬人卷轴",
+  "TurretOperatorWeak": "高塔炮手"
+ },
+ "RegularEncounters": {
+  "AxebotsNormal": "巨斧机器人",
+  "ConstructMenagerieNormal": "一些构装体",
+  "FabricatorNormal": "组装师",
+  "FrogKnightNormal": "青蛙骑士",
+  "GlobeHeadNormal": "一个孤单的电球头",
+  "OwlMagistrateNormal": "猫头鹰法官",
+  "ScrollsOfBitingNormal": "许多咬人卷轴",
+  "SlimedBerserkerNormal": "史莱姆狂战士",
+  "TheLostAndForgottenNormal": "失落与遗忘之物"
+ },
+ "EliteEncounters": {
+  "KnightsElite": "骑士团伙",
+  "MechaKnightElite": "机甲骑士",
+  "SoulNexusElite": "灵魂枢纽"
+ },
+ "BossEncounters": {
+  "AeonglassBoss": "永世沙漏",
+  "QueenBoss": "女王",
+  "TestSubjectBoss": "实验体"
+ },
+ "Monsters": {
+  "Axebot": "巨斧机器人",
+  "PunchConstruct": "拳击构装体",
+  "CubexConstruct": "方柱构装体",
+  "DevotedSculptor": "虔诚雕刻师",
+  "Aeonglass": "永世沙漏",
+  "Fabricator": "组装师",
+  "Guardbot": "守护机器人",
+  "Noisebot": "噪音机器人",
+  "Zapbot": "电击机器人",
+  "Stabbot": "戳刺机器人",
+  "FrogKnight": "青蛙骑士",
+  "GlobeHead": "电球头",
+  "FlailKnight": "连枷骑士",
+  "SpectralKnight": "幽灵骑士",
+  "MagiKnight": "魔法骑士",
+  "MechaKnight": "机甲骑士",
+  "OwlMagistrate": "猫头鹰法官",
+  "Queen": "女王",
+  "TorchHeadAmalgam": "火炬头聚合体",
+  "ScrollOfBiting": "咬人卷轴",
+  "SlimedBerserker": "史莱姆狂战士",
+  "SoulNexus": "灵魂枢纽",
+  "TestSubject": "实验体 #C{Count}",
+  "TheLost": "失落之物",
+  "TheForgotten": "遗忘之物",
+  "LivingShield": "活体盾",
+  "TurretOperator": "高塔炮手"
+ },
+ "Ancients": {
+  "Nonupeipe": "诺奴佩普",
+  "Tanx": "坦克斯",
+  "Vakuu": "瓦库"
+ },
+ "Events": {
+  "BattlewornDummy": "战痕累累的训练假人",
+  "GraveOfTheForgotten": "遗忘之墓",
+  "HungryForMushrooms": "蘑菇饥渴",
+  "Reflections": "镜中倒影  影倒中镜",
+  "RoundTeaParty": "圆桌茶会",
+  "ShrineOfTheWarlord": "战将神龛",
+  "ThermaeNonupeipe": "诺奴佩普的浴场",
+  "TinkerTime": "打造时间",
+  "Trial": "审判"
+ }
+}

@@ -32,7 +32,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.9.0　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.9.1　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -46,6 +46,11 @@ function grant(k,next){
  }
  function enchant(tag,ok,n=1){select(c=>changeable(c)&&!c.includes("@")&&ok(card(c)[6]||card(c)[0]),i=>d[i]=attach(d[i],tag),n,n>1)}
  switch(k){
+ case "PaelsHorn":addCard("Relax");addCard("Relax");break;
+ case "LoomingFruit":gainMax(31);break;
+ case "Glitter":run.glam=true;break;
+ case "BigMushroom":gainMax(20);break;
+ case "FragrantMushroom":run.hp-=15;randomUpgrade(()=>true,2);break;
  case "GlassEye":return glassEye(0,next);
  case "AlchemicalCoffer":for(let i=0;i<4;i++)run.potions.push(pick(commonPotions));break;
  case "SandCastle":randomUpgrade(()=>true,6);break;

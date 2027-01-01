@@ -61,7 +61,7 @@ async function replay(sequence,previous,log){
   const [actor,intent,steps]=item.split("!"),source=enemies[+actor];if(actor==="-1"){
    const [hp,block]=steps.slice(2).split("~").map(Number),old=state[0];
    set("message",(intent==="Constrict"?"紧缠":"回合结束")+" · 格挡抵消 "+Math.max(0,old[2]-block)+" · 损失 "+Math.max(0,old[0]-hp)+" 生命");
-   set("hero","生命 "+hp+"/"+old[1]);set("shield","格挡 "+block);
+   heroBar(hp,old[1],block);
    impact(el("self"),hp<old[0]||block<old[2],old[4],steps.split("~")[2]);old[0]=hp;old[2]=block;old[4]=steps.split("~")[2];await wait(820);el("self").classList.remove("hitNow");continue
   }
   if(!source)continue;
@@ -76,8 +76,8 @@ async function replay(sequence,previous,log){
    const [hp,block,power]=raw.split("~"),old=state[id];
    const damaged=+hp<old[0]||+block<old[2]&&intent.includes("Attack");
    hit=hit||id==="0"&&damaged;
-   if(id==="0"){set("hero","生命 "+hp+"/"+old[1]);set("shield","格挡 "+block)}
-   else{t.querySelector("meter").value=hp;t.querySelector("small").textContent=hp+" / "+old[1]+(+block?"　格挡 "+block:"")}
+   if(id==="0"){heroBar(hp,old[1],block)}
+   else{t.querySelector(".lifeBar").outerHTML=lifeBar(hp,old[1],block)}
    if(power!==old[4]||+block>old[2])t.classList.add("spellNow");
    impact(t,damaged,old[4],power);
    Object.assign(old,[+hp,old[1],+block,0,power])
@@ -136,8 +136,9 @@ function developer(reopen=false){
  listOptions("subject",[[0,"我方 · 铁甲战士"],...(fighting?foes.map((f,i)=>[i+1,String.fromCharCode(65+i)+" · "+monsterNames[f[0]]]):[])],reopen===true?val("subject"):0);
  el("killAll").hidden=!fighting;
  el("jumpRoom").hidden=fighting||run.hp<=0;
- el("jumpHive").hidden=fighting||run.act===2||run.hp<=0;
- el("jumpPort").hidden=fighting||!run.original||run.act===2||run.hp<=0;
+ el("jumpGlory").hidden=fighting||run.act>=3||run.hp<=0;
+ el("jumpHive").hidden=fighting||run.act>=2||run.hp<=0;
+ el("jumpPort").hidden=fighting||!run.original||run.act>=2||run.hp<=0;
  el("practice").hidden=fighting;showDevTab(reopen===true&&!el("devStats").hidden);
  if(!el("dev").open)el("dev").showModal()
 }
@@ -146,9 +147,10 @@ el("subject").onchange=propList;el("prop").onchange=readProp;
 el("zone").onchange=editList;
 el("killAll").onclick=()=>{if(busy||!inFight()||result!=="play")return;el("dev").close();act("dev,win,all")};
 el("jumpRoom").onclick=()=>{el("dev").close();world(true)};
+el("jumpGlory").onclick=()=>{el("dev").close();menu("前往荣耀？","进入先古房间时回复全部生命。",[["确认进入",beginGlory,"primary"],back])};
 el("jumpHive").onclick=()=>{
  el("dev").close();
- menu("前往巢穴？","结束当前地图并回复全部生命，保留牌组、遗物、金币和药水。",[["确认进入",beginHive,"primary"],back])
+ menu("前往巢穴？","结束当前地图，进入先古房间时回满生命，保留牌组、遗物、金币和药水。",[["确认进入",beginHive,"primary"],back])
 };
 el("jumpPort").onclick=()=>{
  el("dev").close();

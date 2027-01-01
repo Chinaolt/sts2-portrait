@@ -453,7 +453,7 @@ class CardCheck {
      capture();
      cards=Items(hand,"Cards");
      foreach(var c in cards){
-      if(c.GetType().Name=="Infection")Do(c,"OnTurnEndInHandWrapper",choice);
+      if(new[]{"Infection","Burn","Wither","BadLuck","Shame","Regret","Doubt","Decay","Toxic"}.Contains(c.GetType().Name))Do(c,"OnTurnEndInHandWrapper",choice);
       if(Dead(hero))break;
       if(c.GetType().Name=="PoorSleep"||Key(c).Contains("@RoyallyApproved"))continue;
       if(relics.Any(o=>o.GetType().Name=="GhostSeed")&&new[]{"StrikeIronclad","DefendIronclad"}.Contains(c.GetType().Name)){trace.Add("burn:"+token(c));Do(Get(pcs,"ExhaustPile"),"AddInternal",Remove(hand,c),-1,true);continue;}
@@ -488,7 +488,9 @@ class CardCheck {
     if(fields.Length>2||new[]{"Abundance","NeowsFury","Armaments","Brand","Headbutt","BurningPact","TrueGrit"}.Contains(key)){
      selection.Dispose();selector=Activator.CreateInstance(T("TestSupport.TestCardSelector"));
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",selector);
-     choose.Invoke(selector,new object[]{fields.Length>2?fields.Skip(2).Select(int.Parse).ToArray():new int[]{0}});
+     if(key=="Headbutt"&&fields.Length>2){
+      foreach(var slot in fields.Skip(2))choose.Invoke(selector,new object[]{new int[]{int.Parse(slot)}});
+     }else choose.Invoke(selector,new object[]{fields.Length>2?fields.Skip(2).Select(int.Parse).ToArray():new int[]{0}});
     }
     Do(card,"OnPlayWrapper",choice,attack?foe:null,false,info,true);
     if(discardBefore>0 && Count(discard)<discardBefore && Count(draw)+Count(hand)>drawBefore+cards.Length-1){
@@ -532,9 +534,9 @@ class CardCheck {
   var coord=node.GetType().GetField("coord",flags).GetValue(node);
   return coord.GetType().GetField("col",flags).GetValue(coord)+"_"+coord.GetType().GetField("row",flags).GetValue(coord);
  }
- static bool hiveMap;
+ static bool hiveMap,gloryMap;
  static void Map(){
-  var act=Do(Method(T("Models.ModelDb"),"Act",0).MakeGenericMethod(T(hiveMap?"Models.Acts.Hive":"Models.Acts.Overgrowth")).Invoke(null,null),"ToMutable");
+  var act=Do(Method(T("Models.ModelDb"),"Act",0).MakeGenericMethod(T(gloryMap?"Models.Acts.Glory":hiveMap?"Models.Acts.Hive":"Models.Acts.Overgrowth")).Invoke(null,null),"ToMutable");
   ulong seed=(ulong)DateTime.UtcNow.Ticks;
   var rng=Activator.CreateInstance(T("Random.Rng"),new object[]{seed});
   var map=Activator.CreateInstance(T("Map.StandardActMap"),flags,null,new object[]{rng,act,false,false,false,null,true},null);
@@ -574,7 +576,7 @@ class CardCheck {
   if(db)db=Step("ModelIdSerializationCache.Init",delegate{Call("Multiplayer.Serialization.ModelIdSerializationCache","Init");});
   if(db)db=Step("ModelDb.InitIds",delegate{Call("Models.ModelDb","InitIds");});
   string mode=db?" + upgrade":" base only";
-  if(args.Length>1)return Step("Map",delegate{hiveMap=args[1]=="hive";Map();})?0:22;
+  if(args.Length>1)return Step("Map",delegate{hiveMap=args[1]=="hive";gloryMap=args[1]=="glory";Map();})?0:22;
   bool ok=Step("Battle",delegate{var m=Method(T("Runs.RunState"),"CreateForTest",7);Battle(NewBattle(m,Console.ReadLine()));});
   return ok?0:19;
  }

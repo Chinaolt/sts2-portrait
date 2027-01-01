@@ -37,6 +37,7 @@ for key,name,desc,*_ in list(csv.reader(read('状态文案.csv').splitlines(keep
  powerText[key]=[name,desc]
 if not set(powers)<=powerText.keys():raise ValueError('状态ID缺失')
 relics_into(relics)
+config+='const glory='+read('glory.json')+';'
 config+='const hive='+js(hive)+';'
 config+='const [relicData,powerText]='+js([relics,powerText]).replace("</","<\\/")+';'
 config+='const detailText='+read('details054.json')+';'

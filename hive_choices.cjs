@@ -11,14 +11,15 @@ let choices,finished;
 function menu(t,b,c){choices=c}
 function gameRandom(){return .2}
 function finish(){finished++}
-function fight(k){assert.equal(k,"MysteriousKnightEventEncounter");finish()}
+function fight(k){assert.ok(k==="MysteriousKnightEventEncounter"||k.startsWith("BattlewornDummyEvent"));finish()}
 function deckView(d,t,o){o.pick(Array.from({length:o.max},(_,i)=>i))}
+function relicLoot(n,fn){fn()}
 function offer(t,list,fn){assert.equal(list.length,3);fn()}
 function reset(){
  run={chapter:"hive",act:2,deck:[...basic],seen:[],owned:[],gold:500,hp:70,max:80,potions:[],relics:[],path:[]};
  finished=0;choices=[]
 }
-for(const k of Object.keys(hive.Events)){
+for(const k of [...Object.keys(hive.Events),...gloryEvents]){
  reset();startEvent(k);
  const length=choices.length;
  for(let i=0;i<length;i++){

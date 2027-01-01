@@ -9,6 +9,7 @@ function isPort(state=run){return chapterKey(state)==="port"}
 function chapterHeading(state){
  const key=chapterKey(state);
  if(key==="forest")return ["密林","第一幕 · 密林"];
+ if(key==="glory")return ["荣耀","第三幕 · 荣耀"];
  if(key==="hive")return ["巢穴","第二幕 · 巢穴"];
  if(key==="port")return ["铸城","第二幕 · 潮汐铸城"];
  const name=state.chapterTitle||"第二幕";
@@ -24,6 +25,7 @@ function mapLayout(graph){
  return {height,rows,xy,columns:right-left+1}
 }
 function roomLabel(node){
+ if(node.type==="Ancient"&&isGlory())return glory.Ancients[run.ancient];
  if(node.type==="Ancient"&&isHive())return hive.Ancients[run.ancient]||"古神";
  if(node.type==="Ancient"&&isPort())return "港口补给";
  if(node.type==="Boss"&&tideName(run.boss))return tideName(run.boss);

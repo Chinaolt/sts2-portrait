@@ -67,7 +67,13 @@ function lootPanel(room,gold,potion,leave){
  });
  function cards(type,label){
   const group=prepareOffer(drops(type));battleStart.perfect=false;
-  item("▤",label,"选择一张",done=>showOffer("卡牌奖励",group,done))
+  item("▤",label,"选择一张",done=>{
+   showOffer("卡牌奖励",group,done);
+   if(has("PaelsWing"))button(el("options"),"献祭给佩尔 · "+(run.sacrifices||0)+"/2",()=>{
+    el("choice").close();run.sacrifices=((run.sacrifices||0)+1)%2;
+    if(run.sacrifices)done();else relicLoot(1,done)
+   })
+  })
  }
  cards(room,"卡牌奖励");
  if(room==="Elite"&&has("WhiteStar"))cards("Boss","白星 · 稀有卡牌");

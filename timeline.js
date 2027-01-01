@@ -89,7 +89,7 @@ function drawHand(ids,keys,final=false,costs=[],gold=[]){
   const txt={Pyre:"能量 +"+(plus?2:1),MasterOfStrategy:"抽 "+(plus?4:3),BattleTrance:"抽 "+(plus?4:3),Inflame:"力量 "+(plus?3:2),DemonForm:"力量 "+(plus?4:3),Barricade:"留格挡"};
   if(d[3]!=="—"&&costs[i])d[3]=costs[i];
   frame(btn,d,txt[id]||(d[3]==="—"?"不可打出":d[7]||tiers[d[1]]||d[0]));
-  btn.classList.toggle("plus",plus);btn.classList.remove("spent");
+  btn.classList.toggle("sparkSkill",(playerState[4]?.includes("VitalSparkPower")||foes.some(f=>f[4]?.includes("VitalSparkPower")))&&(d[6]||d[0])==="技能");btn.classList.toggle("plus",plus);btn.classList.remove("spent");
   btn.classList.toggle("condition",gold[i]==="1");
   if(gold[i]==="1")btn.setAttribute("aria-label",btn.getAttribute("aria-label")+" · 条件已满足");
   if(d[2].length>3)btn.querySelector("b").style.fontSize="clamp(10px,20cqw,14px)";

@@ -46,8 +46,8 @@ function hitMotion([,id,shield,loss],prev,log,round){
  log.hit.add(i);
  old[0]=Math.max(0,old[0]-Number(loss));old[2]=Math.max(0,old[2]-Number(shield));
  if(i){
-  node.querySelector("meter").value=old[0];node.querySelector("small").textContent=old[0]+" / "+old[1]+(old[2]?"　格挡 "+old[2]:"")
- }else{set("hero","生命 "+old[0]+"/"+old[1]);set("shield","格挡 "+old[2])}
+  node.querySelector(".lifeBar").outerHTML=lifeBar(...old)
+ }else{heroBar(...old)}
  if(i&&old[0]===0&&!split(playback.active.result[22]).includes(id))defeat(node);
  if(quietFX())return;
  const [x,y]=center(node),tilt=round%2?32:-32;
