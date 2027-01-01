@@ -1,7 +1,7 @@
 from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
-with ZipFile('versions/Portrait-v0.7.3-Android.apk') as archive,sync_playwright() as pw:
+with ZipFile('versions/Portrait-v0.7.4-Android.apk') as archive,sync_playwright() as pw:
  browser=pw.chromium.launch(channel='msedge',headless=True)
  ctx=browser.new_context(viewport={'width':360,'height':740},has_touch=True)
  def serve(r):
@@ -13,7 +13,7 @@ with ZipFile('versions/Portrait-v0.7.3-Android.apk') as archive,sync_playwright(
  page.set_default_timeout(45000)
  src=Path('ui073.py').read_text(encoding='utf8')
  import textwrap
- exec(textwrap.dedent(src[src.index("  errors=[]"):src.index("  browser.close()")]).replace("page.goto(url)","page.goto('https://portrait.invalid/index.html')").replace("../exchange073","apkExchange073").replace("../defeat073","apkDefeat073"))
+ exec(textwrap.dedent(src[src.index("  errors=[]"):src.index("  browser.close()")]).replace("page.goto(url)","page.goto('https://portrait.invalid/index.html')").replace("../exchange074","apkExchange073").replace("../defeat074","apkDefeat073"))
  page.evaluate("el('choice').close();world();current=Object.keys(nodes).find(k=>nodes[k].type==='Monster');fight('NibbitsNormal',false,basic)")
  page.wait_for_function("!busy")
  assert page.evaluate("hand.length===5&&result==='play'&&!el('choice').open")

@@ -58,6 +58,7 @@ async function tween(node,frames,ms){
 async function startCard(item,log){
  const [,key,id,auto,target]=item,prev=log.stack.at(-1);
  const slot=el("cards").querySelector('[data-uid="'+id+'"]');
+ if(slot)(log.positions??=new Map()).set(id,slot.getBoundingClientRect());
  const src=slot||el("draw"),[x,y]=center(src);
  const cast={key,id,target,round:0,auto:auto==="1"};
  log.stack.push(cast);
@@ -167,7 +168,7 @@ async function performAction({kind,items},units,log){
  if(kind==="burn"||kind==="drop"){
   set("message",(kind==="burn"?"消耗":"弃牌")+" × "+items.length+"　"+items.map(e=>cn(e[1])).join("、"));
   if(!quietFX()){
-   if(kind==="burn")await burnGroup(items);
+   if(kind==="burn")void burnGroup(items,log).catch(console.error);
    else{for(const e of items){cardMotion(e,log);await wait(54)}await wait(300)}
   }
   for(const e of items)playback.move(e)

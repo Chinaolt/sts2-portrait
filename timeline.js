@@ -8,6 +8,7 @@ const playback={
   const state={units:[playerState.slice(),...foes.map(x=>[+x[1],+x[2],+x[3],0,x[4]])],
    cards:new Map(handIds.map((id,i)=>[id,hand[i]])),energy:playerState[3],
    counts:Object.fromEntries(["draw","discard","exhaust"].map(id=>[id,+el(id).querySelector("b").textContent]))};
+  log.positions=new Map([...el('cards').children].map(b=>[b.dataset.uid,b.getBoundingClientRect()]));
   log.stack=[];log.generated=new Set();log.fromDraw=new Set([...combatInventory.keys()].slice(hand.length,hand.length+state.counts.draw));log.piles=pileIndex(f);log.action=action;
   const session=this.active={result:f,state,queue:[],animations:new Set(),trails:[]};
   const enqueue=(name,execute)=>session.queue.push({name,execute});

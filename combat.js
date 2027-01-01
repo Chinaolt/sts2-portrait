@@ -48,22 +48,16 @@ for(const name of ["pointerup","pointercancel"])document.addEventListener(name,e
  if(scanId!==e.pointerId)return;scanId=null;hideTimer=setTimeout(()=>tip.hidden=true,1550)
 },true);
 document.addEventListener("click",e=>{if(e.target.closest(".powerChip")){e.preventDefault();e.stopImmediatePropagation()}},true);
-async function burnGroup(group){
- const speed=playback.speed/(2*.7);
- {
-  const batch=group,cols=Math.min(batch.length,Math.max(3,Math.ceil(Math.sqrt(batch.length)))),rows=Math.ceil(batch.length/cols);
-  await Promise.all(batch.map(async([,key,id],i)=>{
-   const src=el("cards").querySelector('[data-uid="'+id+'"]');
-   const [x,y]=center(src||el("cards")),w=Math.min(116,(innerWidth-28)/cols-6,innerHeight*.43/rows);
-   const row=Math.floor(i/cols),size=Math.min(cols,batch.length-row*cols);
-   const target=innerWidth*(playback.active?.current==="exchange"&&cols===1?.31:.5)+(i%cols-(size-1)/2)*(w+6),top=innerHeight*.52+(row-(rows-1)/2)*(w/.64+18);
+async function burnGroup(group,log){
+ const speed=playback.speed/1.4;
+ await Promise.all(group.map(async([,key,id])=>{
+   const r=log.positions?.get(id)||handButton(id)?.getBoundingClientRect()||el("exhaust").getBoundingClientRect();
    const layer=document.createElement("div");layer.className="burnLayer";
-   layer.style.cssText="width:"+w+"px;left:"+target+"px;top:"+top+"px";
+   layer.style.cssText="width:"+r.width+"px;height:"+r.height+"px;left:"+r.left+"px;top:"+r.top+"px";
    const face=document.createElement("div");frame(face,card(key));layer.append(face);document.body.append(layer);
-   const runFX=(node,frames,ms,delay=0)=>playback.track(node.animate(frames,{duration:ms/speed,delay:delay/speed,fill:"both",easing:"ease-in-out"})).finished;
+   const runFX=(node,frames,ms,delay=0)=>node.animate(frames,{duration:ms/speed,delay:delay/speed,fill:"both",easing:"ease-in-out"}).finished;
    try{
-    src?.classList.add("spent");
-    await runFX(layer,[{transform:"translate(-50%,-50%) translate("+(x-target)+"px,"+(y-top)+"px) scale(.56)"},{transform:"translate(-50%,-50%)"}],325);
+    runFX(layer,[{opacity:.94},{opacity:.45,offset:.35},{opacity:0}],1410);
     const edge=document.createElement("div");edge.className="fireEdge";layer.append(edge);
     for(let t=0;t<18;t++){
      const flame=document.createElement("i");edge.append(flame);
@@ -75,6 +69,5 @@ async function burnGroup(group){
      runFX(face,[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 100% 0)",filter:"sepia(1) brightness(.55)"}],1410)])
    }finally{layer.remove()}
   }))
- }
  await el("exhaust").animate([{filter:"brightness(2.7)",transform:"scale(1.12)"},{filter:"brightness(1)",transform:"none"}],270/speed).finished
 }
