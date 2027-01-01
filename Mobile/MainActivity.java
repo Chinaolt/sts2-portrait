@@ -1,5 +1,6 @@
 package local.portrait.forest;
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.*;
@@ -18,6 +19,7 @@ public class MainActivity extends Activity {
   settings.setDomStorageEnabled(true);
   settings.setAllowFileAccess(false);
   settings.setAllowContentAccess(false);
+  web.addJavascriptInterface(new LogExport(),"ForestLog");
   web.setWebChromeClient(new WebChromeClient(){
    @Override public boolean onConsoleMessage(ConsoleMessage m){
     if(m.messageLevel()==ConsoleMessage.MessageLevel.ERROR)android.util.Log.e("ForestView",m.message());
@@ -47,7 +49,33 @@ public class MainActivity extends Activity {
   if(focus) getWindow().getDecorView().setSystemUiVisibility(5894);
  }
  @Override public void onBackPressed(){
-  web.evaluateJavascript("(()=>{let d=[...document.querySelectorAll('dialog[open]')].at(-1);if(d){if(d.id==='inspect')d.close();else d.querySelector('.bar button,#closePile,#focus button')?.click();return}if(!el('lobby').hidden){if(el('lobby').className==='page0')location.href='portrait:exit';else front(el('lobby').className==='page2'?1:0)}else if(chosen>=0)select(-1);else if(!busy)inspectBox('退出游戏','退出后本局进度将丢失。',[[ '退出',()=>location.href='portrait:exit'],back])})()",null);
+  web.evaluateJavascript("(()=>{let d=[...document.querySelectorAll('dialog[open]')].at(-1);if(d){if(d.id==='inspect')d.close();else d.querySelector('.bar button,#closePile,#focus button')?.click();return}if(!el('lobby').hidden){if(el('lobby').className==='page0')location.href='portrait:exit';else front(el('lobby').className==='page2'?1:0)}else if(chosen>=0)select(-1);else if(!busy)inspectBox('退出游戏','正式战斗可从本场开局继续。',[[ '退出',()=>location.href='portrait:exit'],back])})()",null);
+ }
+ private String pendingReport;
+ public final class LogExport {
+  @JavascriptInterface public void share(String text){
+   if(text==null||text.length()>250000)return;
+   runOnUiThread(()->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"分享战斗报告")));
+  }
+  @JavascriptInterface public void save(String text){
+   if(text==null||text.length()>250000)return;
+   runOnUiThread(()->{
+    pendingReport=text;
+    Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+    intent.addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain").putExtra(Intent.EXTRA_TITLE,"Forest-"+System.currentTimeMillis()+".txt");
+    startActivityForResult(intent,75);
+   });
+  }
+ }
+ @Override protected void onActivityResult(int code,int result,Intent intent){
+  super.onActivityResult(code,result,intent);
+  if(code!=75)return;
+  String report=pendingReport;pendingReport=null;
+  if(result!=RESULT_OK||intent==null||intent.getData()==null||report==null)return;
+  try(OutputStream out=getContentResolver().openOutputStream(intent.getData(),"wt")){
+   out.write(report.getBytes("UTF-8"));
+   android.widget.Toast.makeText(this,"已保存战斗报告",0).show();
+  }catch(Exception error){android.widget.Toast.makeText(this,"保存失败，请重新选择位置",1).show();}
  }
  @Override public void onDestroy(){web.destroy();super.onDestroy();}
 }

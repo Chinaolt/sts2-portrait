@@ -22,7 +22,7 @@ s=s[:s.index(" static int Main")]+''' static string command;
    if(data=="map"){mapText.Clear();Map();return mapText.ToString();}
    if(data.Contains("|")){
     var m=Method(T("Runs.RunState"),"CreateForTest",7);
-    battle=Battle(m.Invoke(null,Defaults(m))).GetEnumerator();
+    battle=Battle(NewBattle(m,data)).GetEnumerator();
    }
    if(battle.MoveNext())return battle.Current;
    throw new Exception("End of battle");

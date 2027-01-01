@@ -159,7 +159,7 @@ function renderSide(id,name,stats,raw){
   return {title,n,desc,key}
  });
  const chip=el(id);chip.classList.toggle("quiet",!effects.length);
- chip.textContent=effects.length?effects[0].title.slice(0,4)+" "+effects[0].n+(effects.length>1?" +"+(effects.length-1):""):"无状态";
+ chip.textContent=effects.length?effects.map(x=>shortPower(x.title,x.n,effects.length)).join("　"):"无状态";
  const box=document.createElement("section");
  const add=(tag,txt,parent=box)=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n};
  add("h3",name);add("p",stats);

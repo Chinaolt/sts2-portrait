@@ -1,4 +1,4 @@
-﻿状态ID,名称,描述,备注
+状态ID,名称,描述,备注
 BlackHolePower,黑洞,当前战斗中的状态。,待补充
 ChildOfTheStarsPower,群星之子,当前战斗中的状态。,待补充
 CompostPower,堆肥,当前战斗中的状态。,待补充
@@ -297,7 +297,7 @@ TrashToTreasurePower,化废为宝,每当你生成状态牌的时候，随机生�
 TunePower,调音,每当你获得“叽”旋律时，获得#点瞄准。,
 TyrannyPower,暴政,在你的回合开始时，抽#张牌然后消耗#张你的手牌。,
 UnderworldPower,幽冥之界,每当其他玩家在本回合造成攻击伤害时，给予等量的灾厄。,
-UnmovablePower,不动,每个回合你前#次从卡牌中获得格挡时，将数值翻倍。,
+UnmovablePower,坚定不移,每个回合你前#次从卡牌中获得格挡时，将数值翻倍。,
 VeilpiercerPower,刺破帷幕,你打出的下#张虚无牌耗能为0。,
 ViciousPower,凶恶,"每当你给予易伤, 抽#张牌。",
 VigorPower,活力,你的下一张攻击牌伤害增加。,

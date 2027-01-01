@@ -4,7 +4,7 @@ os.chdir('Mobile')
 jdk=next(Path.cwd().glob('jdk-17*'))/'bin'
 bt=Path('android-15')
 lib=Path('android-35/android.jar')
-out=Path('../versions/Portrait-v0.7.4-Android.apk')
+out=Path('../versions/Portrait-v0.7.5-Android.apk')
 def run(*args):subprocess.run(list(map(str,args)),check=True)
 Path("classes").mkdir(exist_ok=True)
 run(jdk/'javac.exe','-encoding','utf8','--release','8','-classpath',lib,'-d','classes','MainActivity.java')

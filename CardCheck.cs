@@ -125,21 +125,22 @@ class CardCheck {
  static string Preview(object card,object hero,object[] foes,object state,object run){
   var vars=Get(card,"DynamicVars");
   var hook=T("Hooks.Hook");
+  var pieces=new System.Collections.Generic.List<string>();
   foreach(var v in (IEnumerable)vars){
    var key=Get(v,"Key").ToString();
    if(key!="Damage"&&key!="Block"&&key!="CalculatedDamage")continue;
    var dyn=Get(v,"Value");var amount=Get(dyn,"BaseValue");var props=Get(dyn,"Props");
    if(key=="Block"){
     var value=Method(hook,"ModifyBlock",7).Invoke(null,new object[]{state,hero,amount,props,card,null,null});
-    return "B:"+amount+":"+Math.Max(0,(int)(decimal)value);
+    pieces.Add("B:"+amount+":"+Math.Max(0,(int)(decimal)value));continue;
    }
    var mod=Method(hook,"ModifyDamage",11);
    var all=Enum.Parse(T("Hooks.ModifyDamageHookType"),"All");
    var normal=Enum.Parse(T("Entities.Cards.CardPreviewMode"),"Normal");
    var vals=foes.Concat(new object[]{null}).Select(f=>Math.Max(0,(int)(decimal)mod.Invoke(null,new object[]{run,state,f,hero,key=="CalculatedDamage"?Do(dyn,"Calculate",f):amount,props,card,null,all,normal,null})));
-   return "D:"+amount+":"+string.Join(":",vals);
+   pieces.Insert(0,"D:"+amount+":"+string.Join(":",vals));
   }
-  return "-";
+  return pieces.Count==0?"-":string.Join(";",pieces);
  }
  static void Edit(string command,object state,object player,object pcs,object choice,object hero,object[] foes,object hand){
   var f=command.Split(',');var op=f[1];
@@ -180,6 +181,13 @@ class CardCheck {
  static string Snapshot(object creature){
   return Get(creature,"CurrentHp")+"~"+Get(creature,"Block")+"~"+Effects(creature);
  }
+ static string[] opening;
+ static object NewBattle(MethodInfo method,string line){
+  opening=line.Split('|');
+  var args=Defaults(method);
+  if(opening.Length>5)args[6]=opening[5];
+  return method.Invoke(null,args);
+ }
  static void Battle(object run){
   var sm=T("Saves.SaveManager");
   var mock=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(sm);
@@ -188,7 +196,7 @@ class CardCheck {
   field.FieldType.GetField("<Prefs>k__BackingField",flags).SetValue(prefs,Activator.CreateInstance(T("Saves.PrefsSave")));
   field.SetValue(mock,prefs);
   Do(sm,"MockInstanceForTesting",mock);
-  string[] config=Console.ReadLine().Split('|');
+  string[] config=opening;
   var player=Items(run,"Players").First();
   player.GetType().GetField("<Character>k__BackingField",flags).SetValue(player,Method(T("Models.ModelDb"),"Character",0).MakeGenericMethod(T("Models.Characters.Ironclad")).Invoke(null,null));
   player.GetType().GetField("<UnlockState>k__BackingField",flags).SetValue(player,T("Unlocks.UnlockState").GetField("all",flags).GetValue(null));
@@ -501,7 +509,7 @@ class CardCheck {
   if(db)db=Step("ModelDb.InitIds",delegate{Call("Models.ModelDb","InitIds");});
   string mode=db?" + upgrade":" base only";
   if(args.Length>1)return Step("Map",Map)?0:22;
-  bool ok=Step("Battle",delegate{var m=Method(T("Runs.RunState"),"CreateForTest",7);Battle(m.Invoke(null,Defaults(m)));});
+  bool ok=Step("Battle",delegate{var m=Method(T("Runs.RunState"),"CreateForTest",7);Battle(NewBattle(m,Console.ReadLine()));});
   return ok?0:19;
  }
 }

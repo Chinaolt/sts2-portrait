@@ -44,7 +44,9 @@ def start():
     if line.startswith("FRAME "):q.put(line[6:].strip())
    q.put(None)
  threading.Thread(target=collect,args=(proc,events),daemon=True).start()
+slot=Path('battle075.json')
 class Page(BaseHTTPRequestHandler):
+ memory=b""
  def log_message(self,*args):pass
  def send(self,b,mime):
   self.send_response(200)
@@ -55,9 +57,19 @@ class Page(BaseHTTPRequestHandler):
   self.send_header("Content-Length",str(len(b)))
   self.end_headers();self.wfile.write(b)
  def do_GET(self):
+  if self.path==token+"/resume" and self.headers.get("Host")==host:
+   return self.send(Page.memory if "--test" in sys.argv else slot.read_bytes() if slot.exists() else b"","application/json")
   if self.path!=token or self.headers.get("Host")!=host:return self.send_error(404)
   self.send(Path("portrait.html").read_bytes(),"text/html")
  def do_POST(self):
+  if self.path==token+"/resume" and self.headers.get("Origin")=="http://"+host and self.headers.get("Host")==host:
+   size=int(self.headers.get("Content-Length","0"))
+   if not 0<=size<=262144:return self.send_error(400)
+   Page.memory=self.rfile.read(size)
+   if "--test" not in sys.argv:
+    tmp=slot.with_suffix(".tmp")
+    tmp.write_bytes(Page.memory);tmp.replace(slot)
+   return self.send(b"","text/plain")
   if self.path!=token or self.headers.get("Origin")!="http://"+host or self.headers.get("Host")!=host:return self.send_error(403)
   n=int(self.headers.get("Content-Length","0"))
   if not 1<=n<=2500:return self.send_error(400)
@@ -68,7 +80,7 @@ class Page(BaseHTTPRequestHandler):
    return self.send(b"\n".join(x[5:] for x in data.stdout.splitlines() if x.startswith(b"NODE ")),"text/plain")
   if "|" in action:
    fields=action.split("|")
-   if len(fields) not in (4,5) or (len(fields)==5 and not valid_relics(fields[4])) or fields[0] not in encounters or not all(legal(v) for v in fields[1].split(",")) or not all(v.isdigit() and len(v)<=4 for v in fields[2:4]) or not 0<int(fields[2])<=int(fields[3])<=1000:return self.send_error(400)
+   if len(fields) not in (4,5,6) or (len(fields)==6 and not re.fullmatch("[A-Z0-9]{8,24}",fields[5])) or (len(fields)>=5 and not valid_relics(fields[4])) or fields[0] not in encounters or not all(legal(v) for v in fields[1].split(",")) or not all(v.isdigit() and len(v)<=4 for v in fields[2:4]) or not 0<int(fields[2])<=int(fields[3])<=1000:return self.send_error(400)
    start()
    proc.stdin.write(action+"\n");proc.stdin.flush()
   elif (dev(action) or re.fullmatch(r"end|pact,[0-9]{1,8},[0-9]{1,8}|replace,[0-9]{1,10}|potion,(?:(?:StrengthPower|block|energy|DexterityPower|ArtifactPower|Ambergris),[0-9]{1,4}|PotionShapedRock,[0-9]),[01],[01]|[0-9],[0-9](?:,[0-9]{1,2}){0,3}",action)) and proc and proc.poll() is None:

@@ -37,7 +37,7 @@ function afterFight(){
  if(run.relics.includes("天选芝士"))gainMax(1);
  if(run.ember)run.ember--;run.badTea=run.bone=false;
  if(run.deck.includes("Guilty")&&--run.guilt===0)run.deck.splice(run.deck.indexOf("Guilty"),1);
- return has("WhiteBeastStatue")||Math.random()<.4?pick(commonPotions):null
+ return has("WhiteBeastStatue")||gameRandom()<.4?pick(commonPotions):null
 }
 function eligible(id){
  const r=run,d=r.deck;
@@ -90,7 +90,7 @@ function startEvent(id){
    const i=pick(valid);d[i]+="+";tablet(n+1,"已升级 "+cn(d[i]))
   }:null],n?["停止解读",done]:["砸碎 · 回复 20 生命",()=>{heal(20);done()}]],msg)
  }
- const tribute=149-Math.floor(Math.random()*50),loot=id==="DenseVegetation"?61+Math.floor(Math.random()*39):41+Math.floor(Math.random()*28),rest=Math.floor(r.max*.3);
+ const tribute=149-Math.floor(gameRandom()*50),loot=id==="DenseVegetation"?61+Math.floor(gameRandom()*39):41+Math.floor(gameRandom()*28),rest=Math.floor(r.max*.3);
  switch(id){
  case "AromaOfChaos":return show([["变化一张牌",d.some(changeable)?()=>transform():null],["升级一张牌",d.some(canUpgrade)?upgrade:null]]);
  case "ByrdonisNest":return show([["吃掉 · 最大生命 +7",()=>{gainMax(7);done()}],["带走 · 多尼斯异鸟蛋，可在休息处孵化",()=>add("ByrdonisEgg")]]);

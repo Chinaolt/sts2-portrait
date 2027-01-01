@@ -23,7 +23,7 @@ function randomUpgrade(filter=()=>true,count=1){
 function findRelic(rank,except=[],shop=false){
  const all=Object.keys(relicData).filter(k=>!has(k)&&!except.includes(k)&&(!shop||relicData[k][4]));
  if(rank)return pick(all.filter(k=>relicData[k][1]===rank));
- const roll=Math.random(),normal=all.filter(k=>["Common","Uncommon","Rare"].includes(relicData[k][1]));
+ const roll=gameRandom(),normal=all.filter(k=>["Common","Uncommon","Rare"].includes(relicData[k][1]));
  return pick(normal.filter(k=>relicData[k][1]===(roll<.5?"Common":roll<.83?"Uncommon":"Rare")))||pick(normal)
 }
 function relicBook(){
@@ -32,7 +32,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.7.4　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.7.5　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -108,7 +108,7 @@ function neow(){
 }
 function attach(k,tag){return plain(k)+"@"+tag+(k.endsWith("+")?"+":"")}
 function prepareOffer(list){
- const i=has("WingCharm")?Math.floor(Math.random()*list.length):-1;
+ const i=has("WingCharm")?Math.floor(gameRandom()*list.length):-1;
  const silver=has("SilverCrucible")&&run.silver>0;
  const keys=list.map((d,j)=>{
   let k=learned(d[5]);if((silver||battleStart?.perfect)&&canUpgrade(k))k+="+";

@@ -25,8 +25,8 @@ const playback={
   }else events(log.before);
   events(log.after);
   const freshCards=[...inventory(f)].filter(([id])=>!combatInventory.has(id));
-  if(freshCards.length)enqueue("create",()=>flyCreated(freshCards.filter(([id])=>!log.generatedIds?.has(id)).map(([id,k])=>["born",k,id]),log));
-  const edits=combatChanges(f,action);if(edits.length)enqueue("cardChange",()=>showChanges(edits.filter(([before])=>before)));
+  if(freshCards.length&&!action.startsWith("dev,down,"))enqueue("create",()=>flyCreated(freshCards.filter(([id])=>!log.generatedIds?.has(id)).map(([id,k])=>["born",k,id]),log));
+  const edits=combatChanges(f,action);if(edits.length)enqueue("cardChange",()=>showChanges(edits.filter(([before,after])=>before&&(!after||plain(before)!==plain(after)))));
   enqueue("sync",()=>syncEffects(f,action,state.units,log));
   try{
    for(const step of session.queue){

@@ -2,7 +2,7 @@ import sys
 import ast
 mobs=ast.literal_eval(next(x for x in open("server.py",encoding="utf8") if x.startswith("encounters=")).split("=",1)[1])
 base=open("apk_test.py",encoding="utf8").read().split(" src=Path")[0]
-if 'final' not in sys.argv:base=base.replace('0.7.4','0.7.3')
+if 'final' not in sys.argv:base=base.replace('0.7.5','0.7.3')
 if 'diag' in sys.argv:base=base.replace("body=archive.read('assets/'+name)","body=Path('Mobile/diag.dll').read_bytes() if name=='GodotSharp.dll' else archive.read('assets/'+name)")
 if 'local' in sys.argv:base=base.replace("archive.read('assets/'+name)","Path('Mobile/assets',name).read_bytes()")
 exec(base+"""

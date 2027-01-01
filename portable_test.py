@@ -1,6 +1,6 @@
 import os,subprocess,zipfile,hashlib,tempfile,urllib.request,urllib.parse
 from pathlib import Path
-p=Path("versions/Portrait-v0.7.4-Windows-x64.zip")
+p=Path("versions/Portrait-v0.7.5-Windows-x64.zip")
 assert hashlib.sha256(p.read_bytes()).hexdigest()==p.with_suffix(".sha256").read_text().split()[0]
 with tempfile.TemporaryDirectory(prefix="中文 空格 ",dir=".") as tmp:
  where=Path(tmp).resolve()
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix="中文 空格 ",dir=".") as tmp:
   def request(body=None):
    req=urllib.request.Request(url,None if body is None else body.encode(),headers={'Origin':origin})
    with client.open(req,timeout=20) as resp:return resp.read()
-  with zipfile.ZipFile('versions/portrait-v0.7.4.zip') as src:assert request()==src.read('Lite/portrait.html')
+  with zipfile.ZipFile('versions/portrait-v0.7.5.zip') as src:assert request()==src.read('Lite/portrait.html')
   assert b'Ancient' in request('map')
   start=request('NibbitsWeak|TwinStrike,Anger,Bash,DefendIronclad,StrikeIronclad,Anger|80|80|').decode().split('|')
   assert start[1]=='play'

@@ -21,23 +21,30 @@ function smith(){
  menu("锻造","本次可永久强化一张。",options.concat([["返回休息处",camp]]))
 }
 let stats=[],playerState=[];
+function shortPower(name,n,count){
+ return (count>2?name[0]+"…":name)+(n!=null&&n!==""?" "+n:"")
+}
 function numbers(target){
- const selected=hand[chosen];
- document.querySelectorAll(".card").forEach((b,i)=>{
+ [...el("cards").children].forEach((b,i)=>{
   const row=stats[i];if(!row||row==="-")return;
-  const [kind,base,...vals]=row.split(":"),v=kind==="B"||target<0?vals.at(-1):vals[target];
-  if(v===undefined)return;
-  const label=kind==="B"?"格挡":"伤害";
-  const text=card(hand[i])[4],printed=text.match(new RegExp("(\\d+)\\s*点"+label));
-  const baseline=printed?Number(printed[1]):Number(base);
-  const style=+v>baseline?"gain":+v<baseline?"cut":"";
-  const value='<span class="'+style+'">'+Number(v)+'</span>';
-  b.querySelector("small").innerHTML=label+" "+value+(plain(hand[i])==="EvilEye"&&b.classList.contains("condition")?"×2":"");
+  const key=hand[i],text=card(key)[4],all=text.includes("所有敌人")||text.includes("全体敌人");
+  const focus=target>=0?target:all&&foes.length===1?0:-1;
+  let desc=text;
+  const labels=row.split(";").map(part=>{
+   const [kind,base,...vals]=part.split(":"),label=kind==="B"?"格挡":"伤害";
+   const match=new RegExp("(\\d+)\\s*点"+label),printed=text.match(match);
+   const baseline=printed?Number(printed[1]):Number(base);
+   const paint=v=>'<span class="'+(+v>baseline?"gain":+v<baseline?"cut":"")+'">'+Number(v)+'</span>';
+   const value=kind==="B"?paint(vals[0]):focus>=0?paint(vals[focus]??vals.at(-1)):all&&new Set(vals.slice(0,-1)).size>1?vals.slice(0,-1).map((v,j)=>String.fromCharCode(65+j)+paint(v)).join("/"):paint(all?vals[0]:vals.at(-1));
+   desc=desc.replace(match,value+" 点"+label);
+   return label+" "+value+(kind==="D"&&plain(key)==="EvilEye"&&b.classList.contains("condition")?"×2":"")
+  });
+  const small=b.querySelector("small");
+  small.innerHTML=labels.join(" ");
+  small.style.fontSize=labels.length>1?"clamp(9px,13cqw,12px)":"";
   if(chosen===i){
-   const targetName=target>=0&&kind==="D"?String.fromCharCode(65+target)+" · ":"";
-   const hint=allowed[i]==="1"?targetName+cn(selected):"不可打出 · "+cn(selected);
-   const desc=card(selected)[4].replace(/\d+(?= 点(伤害|格挡))/,value);
-   el("message").innerHTML=hint+"　"+desc;
+   const mark=focus>=0&&row.startsWith("D")?String.fromCharCode(65+focus)+" · ":"";
+   el("message").innerHTML=(allowed[i]==="1"?mark:"不可打出 · ")+cn(key)+"　"+desc
   }
  })
 }

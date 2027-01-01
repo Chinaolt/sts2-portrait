@@ -25,7 +25,7 @@ const rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[
 function drops(room,count=3){
  const list=[],elite=room==="Elite";
  for(let i=0;i<count;i++){
-  const roll=Math.random()*100,rare=(elite?10:3)+(run.rare??-5);
+  const roll=gameRandom()*100,rare=(elite?10:3)+(run.rare??-5);
   const rank=room==="Boss"||roll<rare?2:roll<rare+(elite?40:37)?1:0;
   const available=has("DingyRug")?rewards.concat(samples.filter(d=>d[0]==="无色")):rewards;
   list.push(pick(available.filter(d=>d[1]===rank&&!list.includes(d))));
@@ -33,8 +33,8 @@ function drops(room,count=3){
  }
  return list
 }
-const split=(s,sep=",")=>s?s.split(sep):[],pick=a=>a[Math.floor(Math.random()*a.length)];
-function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const split=(s,sep=",")=>s?s.split(sep):[],pick=a=>a[Math.floor(gameRandom()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(gameRandom()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const basic=[...Array(5).fill("StrikeIronclad"),...Array(4).fill("DefendIronclad"),"Bash"];
 const roomText={Ancient:"涅奥",Monster:"普通战斗",Unknown:"问号事件",Treasure:"宝箱",RestSite:"休息处",Shop:"商人",Elite:"精英",Boss:"首领"};
 const symbols={Ancient:"✦",Monster:"⚔",Unknown:"？",Treasure:"▣",RestSite:"♨",Shop:"＄",Elite:"★",Boss:"♛"};
@@ -61,7 +61,7 @@ async function post(data){
 }
 function save(){try{sessionStorage.setItem("forest5",JSON.stringify({run,nodes}))}catch{}}
 async function fresh(){
- if(busy)return;busy=true;set("floor","生成密林地图…");
+ if(busy)return;storeStart(null);busy=true;set("floor","生成密林地图…");
  try{
  const raw=await post("map");nodes={};
  for(const line of raw.trim().split("\n")){
@@ -74,7 +74,7 @@ async function fresh(){
 }
 function world(){
  if(busy)return;
- sandbox=false;chosen=-1;current="";el("world").hidden=false;el("fight").hidden=true;
+ randomState=0;sandbox=false;chosen=-1;current="";el("world").hidden=false;el("fight").hidden=true;
  relicStrip();
  const here=nodes[run.path.at(-1)],next=run.finished?[]:here?[...here.links]:Object.keys(nodes).filter(k=>nodes[k].type==="Ancient");
  set("turn","密林 · A0");set("floor",here?"第 "+(here.y+1)+" / 17 层":"第一幕 · 密林");
@@ -102,7 +102,7 @@ function world(){
  next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(n.type==="Boss"?names[pool.indexOf(run.boss)]:roomText[n.type]),()=>enter(n)));
  el("trail").scrollTop=1080-(here?.y||0)*65-el("trail").clientHeight*.75;
 }
-function finish(){run.path.push(current);save();world()}
+function finish(){storeStart(null);run.path.push(current);save();world()}
 function enter(n){
  if(busy)return;current=n.id;
  const kind=n.type,here=nodes[run.path.at(-1)];
@@ -128,7 +128,7 @@ function reward(){
  const room=nodes[current].type;
  if(room==="Monster")(run.weak.length?run.weak:run.normal).shift();
  if(room==="Elite"){const prev=run.elites.shift();if(!run.elites.length){run.elites=shuffle(pool.slice(16,19));if(run.elites[0]===prev)run.elites.push(run.elites.shift())}}
- const gold=room==="Boss"?100:room==="Elite"?35+Math.floor(Math.random()*11):10+Math.floor(Math.random()*11);
+ const gold=room==="Boss"?100:room==="Elite"?35+Math.floor(gameRandom()*11):10+Math.floor(gameRandom()*11);
  const money=gold+(has("AmethystAubergine")?15:0);
  if(has("MeatOnTheBone")&&run.hp<=run.max/2)heal(12);
  if(has("BurningBlood"))heal(6);
@@ -142,7 +142,7 @@ function reward(){
  }
  lootPanel(room,money,potion,leave)
 }
-el("new").onclick=()=>menu("重新开始？","这会替换当前密林进度。",[["返回主菜单",()=>{sessionStorage.removeItem("forest5");front()}],back]);
+el("new").onclick=()=>menu("重新开始？","这会替换当前密林进度。",[["返回主菜单",()=>{storeStart(null);sessionStorage.removeItem("forest5");front()}],back]);
 el("lab").onclick=developer;
 const trials=()=>menu("独立试验 · A0","试验不改变当前密林进度。可指定一张起手牌，或挑战任一原版遭遇。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
@@ -156,7 +156,12 @@ function fight(mob,trial=false,deck=shuffle(run.deck)){
  if(!trial&&has("Toolbox"))return menu("工具箱","选择一张无色牌加入起手。",samples.filter(a=>a[0]==="无色").map(d=>[d[2]+" · "+d[4],()=>{battleStart.free=d[5];launch()}]));
  launch()
 }
-function launch(){act([currentMob,battleStart.deck.join(","),battleStart.hp,battleStart.max,sandbox?"":combatKeys()].join("|"))}
+function launch(){
+ battleStart.seed=Array.from(crypto.getRandomValues(new Uint32Array(2)),x=>x.toString(16).padStart(8,"0")).join("").toUpperCase();
+ const start=JSON.stringify({run,nodes,current,currentMob,battleStart,sandbox});
+ if(sandbox)trialStart=start;else storeStart(start);
+ return restartRoom(start)
+}
 let discardKeys=[];
 function play(action){
  const [i]=action.split(",").map(Number),key=hand[i],id=plain(key);
@@ -219,7 +224,7 @@ function render(raw){
  }
  el("cycle").replaceChildren();
  el("exhaust").querySelector("b").textContent=split(exhaust).length;el("exhaust").onclick=()=>deckView(split(exhaust),"消耗堆");
- button(el("cycle"),"开发者",developer,"devopen");
+ button(el("cycle"),"开发者",developer,"devopen");button(el("cycle"),"快速 SL",quickSL,"devopen");
 
  if(sandbox)button(el("cycle"),"退出试验",world);
  const [used,damage]=last.split(":");
@@ -235,10 +240,10 @@ function render(raw){
  drawHand(handIds,hand,true,costs,split(raw.split("|")[27]));
  select(-1);
  if(out!=="play"){
-  if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改密林进度。",[["返回地图",world],["重试",launch]]);
+  if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改密林进度。",[["返回地图",world],["重试",quickSL]]);
   run.hp=+h;run.max=+m;
   if(out==="win")return reward();
-  run.finished=true;run.hp=0;menu("本局结束","你倒在了"+names[pool.indexOf(currentMob)]+"的遭遇战中。",[["返回地图",finish],["重新出发",fresh]])
+  storeStart(null);run.finished=true;run.hp=0;menu("本局结束","你倒在了"+names[pool.indexOf(currentMob)]+"的遭遇战中。",[["返回地图",finish],["重新出发",fresh]])
  }
 }
 async function act(action){
@@ -249,32 +254,36 @@ async function act(action){
  set("message","正在结算…");el("fight").inert=!accepting;
  if(action.includes("|")){el("cards").replaceChildren();el("foes").replaceChildren();set("floor","进入战斗…")}
  try{
+ recordAction(action);
  let frame=await post(action);
  const initial=frame;
  if(action.includes("|")&&!sandbox){
   await changeTail;
-  await showChanges((battleStart.intro||[]).filter(([before])=>before));
+
   for(const cmd of startBuffs(frame))frame=await post(cmd)
  }
  if(!action.includes("|")){
   if(+frame.split("|")[2]<playerState[0])battleStart.hurt=true;
-  try{await feedback(frame,action)}catch(e){console.error("播放中断，恢复结算结果",e)}
+  try{await feedback(frame,action)}catch(e){logFault(e);console.error("播放中断，恢复结算结果",e)}
  }
+ const prior=combatInventory;
  combatInventory=inventory(frame.split("|"));busy=false;render(frame);
+ if(!action.includes("|"))handFlash(prior,action);
  if(action.includes("|")&&result==="play"&&!quietFX()){
   busy=true;
-  try{await dealOpening(frame,initial)}catch(e){console.error(e)}
+  try{await dealOpening(frame,initial);handFlash(new Map(),"intro")}catch(e){console.error(e)}
   finally{busy=false}
  }
  if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
- }catch(err){accepting=false;resetPending();busy=false;console.error(err);menu("战斗未能继续","上个房间的进度已保留。可以重试本场战斗。",[["重试",launch],["返回地图",world]])}
+ }catch(err){accepting=false;resetPending();busy=false;logFault(err);failureMenu()}
  finally{el("fight").inert=false;busy=false;el("end").disabled=false;el("route").style.pointerEvents="";
+  try{localStorage.removeItem('pending075')}catch{}
   const resume=accepting;accepting=false;castingId=null;
   if(resume)drainPending()
  }
 }
 try{
- const saved=JSON.parse(sessionStorage.getItem("forest5"));
+ const saved=checkpoint?null:JSON.parse(sessionStorage.getItem("forest5"));
  if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};nodes=saved.nodes;run.deck=watchDeck(run.deck);
  if(!saved.run.owned)run.relics=run.relics.filter(name=>{
   const id=Object.keys(relicData).find(k=>relicName(k)===name);

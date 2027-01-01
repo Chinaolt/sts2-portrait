@@ -80,7 +80,7 @@ function bindQuickCard(btn){
   const targeted=attack(btn.dataset.key);
   document.querySelectorAll(".onTarget").forEach(n=>n.classList.remove("onTarget"));
   if(targeted)foe?.classList.add("onTarget");
-  if(!busy)numbers(targeted&&foe?+foe.dataset.index:-1);
+  if(!busy)numbers(foe?+foe.dataset.index:-1);
   el("arrow").removeAttribute("hidden");
   el("curve").setAttribute("d","M"+start.c+" "+start.t+" Q"+start.c+" "+(e.clientY+start.t)*.5+" "+e.clientX+" "+e.clientY);
   return foe
