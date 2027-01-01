@@ -305,6 +305,10 @@ class CardCheck {
   var prefs=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(field.FieldType);
   field.FieldType.GetField("<Prefs>k__BackingField",flags).SetValue(prefs,Activator.CreateInstance(T("Saves.PrefsSave")));
   field.SetValue(mock,prefs);
+  var progressField=sm.GetField("_progressSaveManager",flags);
+  var progressManager=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(progressField.FieldType);
+  Do(progressManager,"set_Progress",Activator.CreateInstance(T("Saves.ProgressState")));
+  progressField.SetValue(mock,progressManager);
   Do(sm,"MockInstanceForTesting",mock);
   string[] config=opening;
   var role=config.Length>8?config[8]:"Ironclad";
@@ -363,13 +367,22 @@ class CardCheck {
   int sealGold=config.Length>9?int.Parse(config[9]):-1;
   int fairyCount=config.Length>7?int.Parse(config[7]):0;
   Func<string,object> bottle=k=>Do(Method(T("Models.ModelDb"),"Potion",0).MakeGenericMethod(T("Models.Potions."+k)).Invoke(null,null),"ToMutable");
+  var knownFairies=new HashSet<object>();
+  Do(player,"SetMaxPotionCountInternal",10);
   if(fairyCount>0){
-   Do(player,"SetMaxPotionCountInternal",Math.Max(3,fairyCount));
-   for(int q=0;q<fairyCount;q++)Do(player,"AddPotionInternal",bottle("FairyInABottle"),q,true);
+
+   for(int q=0;q<fairyCount;q++){var fairy=bottle("FairyInABottle");knownFairies.Add(fairy);Do(player,"AddPotionInternal",fairy,q,true);}
   }
   Do(hero,"SetMaxHpInternal",decimal.Parse(config[3]));
   Do(hero,"SetCurrentHpInternal",decimal.Parse(config[2]));
   foreach(var f in Enemies(state))Do(f,"AfterAddedToRoom");
+  // The original SoulNexus death handler only plays Spine on a Godot scene node.
+    foreach(var enemy in Enemies(state)){
+     var model=Get(enemy,"Monster");
+     if(model.GetType().Name!="SoulNexus")continue;
+     var died=enemy.GetType().GetEvent("Died",flags);
+     died.RemoveEventHandler(enemy,Method(model.GetType(),"AfterDeath",1).CreateDelegate(died.EventHandlerType,model));
+    }
   if(recipe!=null){
    tideHero=hero;tideRun=run;
    foreach(var f in Enemies(state)){
@@ -571,7 +584,12 @@ class CardCheck {
     var foes=last=="DEVWIN"?new object[0]:Enemies(state);
     string result=Dead(hero)?"loss":trainingExpired?"timeout":foes.Length==0?"win":"play";
     capture();
-    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString())),mechanics(),string.Join(",",growingCards.Select(pair=>pair.Key+":"+Growth(pair.Value))),allies()}));
+    var brewed=Items(player,"Potions").Where(x=>x!=null&&!knownFairies.Contains(x)).ToArray();
+    foreach(var item in brewed){
+     if(item.GetType().Name=="FairyInABottle")knownFairies.Add(item);
+     else Do(player,"DiscardPotionInternal",item,true);
+    }
+    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString())),mechanics(),string.Join(",",growingCards.Select(pair=>pair.Key+":"+Growth(pair.Value))),allies(),string.Join(",",brewed.Select(x=>x.GetType().Name))}));
     trace.Clear();
     moves.Clear();
     Console.Out.Flush();
@@ -701,7 +719,7 @@ class CardCheck {
       foreach(var slot in fields.Skip(2))choose.Invoke(selector,new object[]{new int[]{int.Parse(slot)}});
      }else choose.Invoke(selector,new object[]{fields.Length>2?fields.Skip(2).Select(int.Parse).ToArray():new int[]{0}});
     }
-    if(interactiveRole&&fields.Length==2){
+    if((interactiveRole||key=="Splash")&&fields.Length==2){
      var interactive=new PortraitChoice();
      selection.Dispose();
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",interactive);

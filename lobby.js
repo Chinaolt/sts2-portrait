@@ -43,7 +43,7 @@ function front(screen=0,index=0,level=0){
   add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v1.0.0";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v1.0.1";box.append(v);return
  }
  if(screen===3){
   box.innerHTML="<h2>开局设置</h2>";

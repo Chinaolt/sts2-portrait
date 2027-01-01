@@ -33,7 +33,9 @@ function artCard(node,id){
  }
 }
 function creatureArt(btn,key,i){
- const tag=btn.querySelector(".sigil"),pic=artImage("pose",key,"foePic");
+ const part=key==="Crusher"||key==="Rocket";
+ const tag=btn.querySelector(".sigil"),pic=artImage("pose",part?"KaiserCrab":key,"foePic");
+ if(part&&pic){pic.classList.add("crabPart",key);pic.alt="帝皇蟹"}
  if(pic){tag.textContent=String.fromCharCode(65+i);tag.append(pic);tag.classList.add("posed")}
 }
 function eventArt(title){
@@ -53,7 +55,7 @@ function drawAllies(raw){
   const name=({Osty:"奥斯提",Wuppy:"瓦皮",Byrdpip:"异鸟宝宝",ByrdineMonster:"小异鸟",PaelsLegion:"佩尔的士兵"})[k]||monsterNames[k]||k;
   const alive=+h>0,hasLife=+max<9999&&k!=="PaelsLegion"&&k!=="Byrdpip";
   const value=k==="PaelsLegion"?(cool?"休眠 "+cool+" 回合":"就绪"):k==="Byrdpip"?"扑击 "+(run.counts.Byrdpip||0)+"/6":hasLife?(alive?"♥ "+h+(k==="Osty"?"":" / "+max):"倒下")+(+guard?"　⬟ "+guard:""):"同行";
-  const note=k==="Osty"?"替你承受攻击伤害，召唤可增加生命。":k==="Byrdpip"?"每打出一次异鸟扑击，进度增加 1。":relicData[k]?.[2]||"";
+  const note=k==="Osty"?"替你承受攻击伤害，召唤可增加生命。":k==="Byrdpip"?"每打出一次异鸟扑击，进度增加 1。满 6 次后可在休息处进化。":relicData[k]?.[2]||"";
   const tip=[value,note,...statuses].filter(Boolean).join("\n");
   const show=()=>{if(!busy)inspectBox(name,tip,[back])};
   const b=button(box,"",()=>{if(!b.held)show()},"ally");b.dataset.pet=k;b.dataset.hp=h;b.setAttribute("aria-label",name+" "+value);b.title=tip;

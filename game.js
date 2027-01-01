@@ -36,9 +36,10 @@ const job=()=>jobs.find(j=>j.id===selectedRole),roleName=()=>job().name,startDec
 const isSilent=()=>selectedRole==="Silent",isRegent=()=>selectedRole==="Regent";
 const starterCards=()=>["Strike"+selectedRole,"Defend"+selectedRole];
 const roleOf=k=>moreKeys[k]||(hunterKeys.includes(k)?"Silent":regentKeys.includes(k)?"Regent":"Ironclad");
+const rolePool=role=>samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]&&roleOf(d[5])===role);
 function setRole(role){
  selectedRole=jobs.some(j=>j.id===role)?role:"Ironclad";
- rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]&&roleOf(d[5])===selectedRole);
+ rewards=rolePool(selectedRole);
  commonPotions=Object.keys(potionPool).filter(k=>!jobs[0].brews.includes(k)).concat(job().brews);
 }
 setRole("Ironclad");
@@ -367,8 +368,13 @@ function render(raw){
  if(!sandbox&&out!=="loss"){
   const gold=Number(raw.split("|")[30]);
   if(gold>=0)run.gold=gold;
-  const left=Number(raw.split("|")[29]);
+  const made=split(raw.split("|")[36]||"");
+  const left=Number(raw.split("|")[29])-made.filter(k=>k==="FairyInABottle").length;
   while(run.potions.filter(k=>k==="FairyInABottle").length>left)run.potions.splice(run.potions.indexOf("FairyInABottle"),1);
+  for(const key of made){
+   if(run.potions.length<slots())run.potions.push(potions[key]?key:rollPotion(["FairyInABottle"]));
+   else if(key==="FairyInABottle"&&out==="play")battleStart.excessFairies=(battleStart.excessFairies||0)+1
+  }
   belt()
  }
  const costs=split(raw.split("|")[20]);discardKeys=split(discard);
@@ -445,7 +451,7 @@ async function act(action){
   }
   const [,source,amount,keys,limit]=frame.split("|"),n=Number(amount),max=Number(limit??amount);
   const answer=await new Promise(resolve=>{
-   const hints={Hologram:"从弃牌堆取回",Tyranny:"消耗",ForegoneConclusion:"放入手牌",CosmicIndifference:"弃牌放回牌顶",Glimmer:"放回牌顶",PhotonCut:"放回牌顶",Begone:"变化",Charge:"变化",Guards:"变化",HeirloomHammer:"复制",DecisionsDecisions:"打出",Quasar:"加入手牌"};
+   const hints={Splash:"本回合免费，选择",Hologram:"从弃牌堆取回",Tyranny:"消耗",ForegoneConclusion:"放入手牌",CosmicIndifference:"弃牌放回牌顶",Glimmer:"放回牌顶",PhotonCut:"放回牌顶",Begone:"变化",Charge:"变化",Guards:"变化",HeirloomHammer:"复制",DecisionsDecisions:"打出",Quasar:"加入手牌"};
    const title=cn(source)+(limit?" · "+(hints[source]||"选择")+(n===max?n:n+"～"+max)+" 张":source==="Nightmare"?" · 选择复制目标":" · 选择丢弃 "+n+" 张");
    deckView(split(keys),title,{forced:true,min:n,max,pick:ids=>resolve(["pick",...ids].join(","))});
    el("closePile").hidden=true;el("closePile").disabled=true;el("pile").oncancel=e=>e.preventDefault()
@@ -465,6 +471,7 @@ async function act(action){
  }
  const prior=combatInventory;
  combatInventory=inventory(frame.split("|"));busy=false;render(frame);
+ while(battleStart.excessFairies>0){busy=true;battleStart.excessFairies--;await post("potion,DiscardFairy,0,0,0");busy=false}
  if(!action.includes("|"))handFlash(prior,action);
  if(action.includes("|")&&result==="play"&&!quietFX()){
   busy=true;

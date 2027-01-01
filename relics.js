@@ -35,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v1.0.0　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v1.0.1　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -150,7 +150,7 @@ function showOffer(title,{keys,note},next,info="",rerolled=false){
  if(has("Driftwood")&&!rerolled)button(el("options"),"重掷一次",()=>{
   el("choice").close();
   const last=[],fresh=keys.map(k=>{
-   const d=card(k),pool=d[0]==="无色"?samples.filter(a=>a[0]==="无色"):rewards;
+   const d=card(k),pool=d[0]==="无色"?samples.filter(a=>a[0]==="无色"):rolePool(roleOf(d[5]));
    const chosen=pick(pool.filter(a=>a[1]===d[1]&&!last.includes(a[5])&&a[5]!==plain(k)))||d;
    last.push(chosen[5]);
    return chosen[5]+(enchantKey(k)?"@"+enchantKey(k):"")+(k.endsWith("+")&&canUpgrade(chosen[5])?"+":"")
@@ -175,7 +175,7 @@ function showOffer(title,{keys,note},next,info="",rerolled=false){
 function repeatReward(n,room,next){if(!n)return next();offer("卡牌奖励",drops(room),()=>repeatReward(n-1,room,next))}
 function combatKeys(){
  if(!run.wuppyMax&&run.counts.Wuppy>30)run.wuppyMax=60;
- return run.owned.filter(k=>(k!=="Wuppy"||run.counts.Wuppy>0)&&relicData[k][3]&&!(k==="LizardTail"&&run.tailUsed)).map(k=>k+(tracked.includes(k)?":"+(run.counts[k]||0)+(k==="Wuppy"?":"+(run.wuppyMax||((run.counts[k]||0)>30?60:30)):""):"")).concat(run.relics.includes("异鸟宝宝")?["Byrdpip:"+(run.counts.Byrdpip||0)]:[]).join(",")
+ return run.owned.filter(k=>(k!=="Wuppy"||run.counts.Wuppy>0)&&relicData[k][3]&&!(k==="LizardTail"&&run.tailUsed)).map(k=>k+(tracked.includes(k)?":"+(run.counts[k]||0)+(k==="Wuppy"?":"+(run.wuppyMax||((run.counts[k]||0)>30?60:30)):""):"")).concat(run.relics.includes("异鸟宝宝")?["Byrdpip:"+(run.counts.Byrdpip||0)]:run.relics.includes("小异鸟")?["Byrdine"]:[]).join(",")
 }
 function recordRelics(fields){
  if(sandbox)return;
@@ -280,6 +280,11 @@ function camp(){
  const opts=[];
  function option(key,label,fn){if(!campUsed.includes(key))opts.push([label,fn])}
  if(run.deck.includes("ByrdonisEgg"))option("egg","孵化多尼斯异鸟蛋",hatch);
+ if(run.relics.includes("异鸟宝宝")&&run.counts.Byrdpip>=6)option("evolve","进化异鸟宝宝 · 异鸟扑击变为异鸟猛击",()=>{
+  run.relics[run.relics.indexOf("异鸟宝宝")]="小异鸟";
+  run.deck=run.deck.map(k=>plain(k)==="ByrdSwoop"?k.replace("ByrdSwoop","GodByrd"):k);
+  delete run.counts.Byrdpip;relicStrip();campDone("evolve")
+ });
  option("smith","强化卡牌",run.deck.some(canUpgrade)?smith:null);
  if(has("Girya")&&run.lifts<3)option("lift","举重 · 永久增加 1 力量",()=>{run.lifts++;campDone("lift")});
  if(has("Shovel"))option("dig","挖掘遗物",()=>relicLoot(1,()=>campDone("dig")));

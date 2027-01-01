@@ -42,3 +42,11 @@ img{user-select:none;-webkit-user-drag:none;pointer-events:none}
 #friends:has(.ally:nth-child(3)) .ally{padding:2px 3px 4px;gap:2px}
 #friends:has(.ally:nth-child(3)) img{width:23px}
 @media(max-width:440px){#friends:not([hidden]):has(.ally:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}}
+#foes:has(.crabPart){padding-top:1px;gap:2px}
+#foes .foe:has(.crabPart){padding:2px;gap:1px}
+#foes .posed:has(.crabPart){overflow:hidden;justify-content:flex-start;height:clamp(27px,5.6dvh,68px)}
+#foes .posed img.crabPart{position:absolute;width:auto;max-width:none;height:100%;filter:brightness(1.9)}
+#foes .posed img.Crusher{right:0;transform:translateX(50%)}
+#foes .posed img.Rocket{left:0;transform:translateX(-50%)}
+#foes .posed:has(.Rocket){justify-content:flex-end}
+#foes .foe:has(.crabPart) .powerChip{font-size:10px;padding:1px 2px}

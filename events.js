@@ -189,8 +189,8 @@ function startEvent(id){
  }));
  case "Bugslayer":return show(["Exterminate","Squash"].map(k=>[cn(k)+" · "+card(k)[4],()=>add(k)]));
  case "ColorfulPhilosophers":{
-  const choose=rank=>rank===3?done():offer("色彩哲学家 · "+tiers[rank]+"（"+(rank+1)+"/3）",shuffle(rewards.filter(c=>c[1]===rank)).slice(0,3),()=>choose(rank+1));
-  return show([[job().color+" · "+roleName(),()=>choose(0)]],"依次选择普通、罕见、稀有奖励。每组可选一张或跳过。")
+  const choose=(role,rank)=>rank===3?done():offer("色彩哲学家 · "+role.name+" · "+tiers[rank]+"（"+(rank+1)+"/3）",shuffle(rolePool(role.id).filter(c=>c[1]===rank)).slice(0,3),()=>choose(role,rank+1));
+  return show(shuffle(jobs.filter(j=>j.id!==selectedRole)).slice(0,3).map(j=>[j.color+" · "+j.name,()=>choose(j,0)]),"依次选择普通、罕见、稀有奖励。每组可选一张或跳过。")
  }
  case "ColossalFlower":return flower(0);
  case "FieldOfManSizedHoles":return show([enchant("PerfectFit","洗牌时放到抽牌堆顶",()=>true),["移除2张牌，获得凡庸",removeCards(2,0,"Normality")]]);
