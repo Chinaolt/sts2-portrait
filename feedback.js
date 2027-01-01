@@ -8,6 +8,7 @@ function intentIcon(value){
  }).join("")
 }
 function powerInfo(k,n,owner){
+ if(k==="OrbitPower")return ["环绕轨道","本张已累计花费 "+n+"/4 点能量，再花费 "+(4-Number(n))+" 点返还 1 点能量。各张独立计数。"];
  const entry=powerText[k];if(!entry)return;
  return [entry[0],entry[1].replaceAll("{易伤率}",owner.startsWith("敌方")&&!sandbox&&has("PaperPhrog")?75:50)
  .replaceAll("{增减}",n<0?"减少":"增加").replaceAll("{绝对值}",Math.abs(n))

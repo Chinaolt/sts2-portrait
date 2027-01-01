@@ -62,7 +62,7 @@ body="""
  next(t for t in page.locator('#list .tile').all() if not t.inner_text().startswith('X')).tap()
  tap('#pickCards')
  print(e("[hand,el('cards').lastElementChild.innerText,lastFault?.slice(0,150)]"),flush=True)
- assert e("hand.at(-1).endsWith('+')&&roleOf(plain(hand.at(-1)))!==selectedRole&&el('cards').lastElementChild.innerText.startsWith('0')")
+ assert e("hand.at(-1).endsWith('+')&&roleOf(plain(hand.at(-1)))!==selectedRole&&el('cards').lastElementChild.innerText.replace('★','').startsWith('0')")
  e("world();campUsed=[];camp()")
  tap('#options button:has-text("进化异鸟宝宝")')
  assert e("run.deck[0]==='GodByrd+'&&run.relics.includes('小异鸟')")

@@ -147,7 +147,7 @@ async function performAction({kind,items},units,log){
  if(kind==="finish")return finishCard(item,log);
  if(kind==="hit"){
   const round=cast?++cast.round:1;
-  if(cast)set("message",cn(cast.key)+" · 第 "+round+" 击");
+  if(cast)set("message",cn(cast.key)+(plain(cast.key)==="Shiv"&&items.length>1?" · 刀扇命中 "+items.length+" 名敌人":" · 第 "+round+" 击"));
   const spin=cast&&plain(cast.key)==="Whirlwind";
   if(spin&&!quietFX()){
    const [x,y]=center(el("foes"));
@@ -171,7 +171,10 @@ async function performAction({kind,items},units,log){
  if(kind==="burn"||kind==="drop"){
   set("message",(kind==="burn"?"消耗":"弃牌")+" × "+items.length+"　"+items.map(e=>cn(e[1])).join("、"));
   if(!quietFX()){
-   if(kind==="burn")void burnGroup(items,log).catch(console.error);
+   if(kind==="burn"){
+    void burnGroup(items,log).catch(console.error);
+    if(log.action==="end"&&log.after.includes(item))await wait(320)
+   }
    else{for(const e of items){cardMotion(e,log);await wait(54)}await wait(300)}
   }
   for(const e of items)playback.move(e)

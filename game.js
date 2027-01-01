@@ -329,8 +329,12 @@ function select(i){
 el("end").onclick=()=>chosen>=0?select(-1):act("end");
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))select(-1)});
 function professionBar(raw){
- const box=el("profession");box.replaceChildren();box.hidden=!raw;
- if(!raw)return;
+ const box=el("profession");box.replaceChildren();
+ const bars=split(raw||"","/").filter(x=>!x.startsWith("Osty:")||!el("friends").querySelector('[data-pet=Osty]'));
+ box.hidden=!bars.length;
+ for(const line of bars)appendMechanic(box,line)
+}
+function appendMechanic(box,raw){
  const [kind,n,content,melody]=raw.split(":");
  box.dataset.kind=kind;
  const info=(label,text,desc,style)=>{
@@ -391,7 +395,7 @@ function render(raw){
  const details=el("details");details.replaceChildren();const legend=document.createElement("div");legend.className="key";legend.textContent="⚔ 攻击　⬟ 格挡　▥ 塞牌　⬆ 增益　⬇ 减益　✚ 召唤";details.append(legend);const oldFoes=new Map([...el("foes").children].map(b=>[b.dataset.uid,b]));
  foes=split(enemy).map(s=>s.split("~"));
  foes.forEach(([key,hp,max,block,powers,intent],i)=>{
- const name=(monsterNames[key]||key)+(foes.filter(x=>x[0]===key).length>1?" "+(i+1):"");
+ const name=(key==="TestSubject"?"实验体 · "+["第一阶段","第二阶段","第三阶段"][Number(raw.split("|")[37]||0)]+(+hp===0?" · 待复活":""):monsterNames[key]||key)+(foes.filter(x=>x[0]===key).length>1?" "+(i+1):"");
  const uid=foeIds[i],btn=oldFoes.get(uid)||button(el("foes"),"",()=>play(chosen+","+btn.dataset.index),"foe");
  oldFoes.delete(uid);btn.dataset.uid=uid;btn.classList.remove("knockedOut");
  if(el("foes").children[i]!==btn)el("foes").insertBefore(btn,el("foes").children[i]||null);
@@ -420,6 +424,11 @@ function render(raw){
   notice=(auto?"惊逃打出 "+cn(auto.split(":")[1]):"惊逃未打出攻击牌")+" · "+notice
  }
 
+ if(used==="KnifeTrap"&&p.includes("FanOfKnivesPower")){
+  const trace=split(raw.split("|")[24],"/");
+  const hits=new Set(trace.filter(x=>x.startsWith("hit:")).map(x=>x.split(":")[1]).filter(id=>id!==raw.split("|")[25]));
+  notice="刀刃陷阱 · 刀扇命中 "+hits.size+" 名敌人"
+ }
  if(p.includes("RingingPower"))notice+=" · 昏眩：本回合限一张牌";
  if(p.includes("ConstrictPower"))notice+=" · 紧缠 "+p.match(/ConstrictPower:(\d+)/)[1]+" 点回合末伤害";
  if(!allowed.includes("1"))notice+=" · 可结束回合";

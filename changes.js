@@ -32,7 +32,7 @@ function inventory(f){
 function combatChanges(f,action){
  if(!f[28])return [];
  const next=inventory(f),changes=[],added=[];
- const played=new Set(split(f[24],"/").filter(x=>x.startsWith("play:")).map(x=>x.split(":")[2]));
+ const played=new Set(split(f[24],"/").filter(x=>x.startsWith("play:")||x.startsWith("burn:")).map(x=>x.split(":")[2]));
  for(const [id,key] of next){
   const before=combatInventory.get(id);
   if(!before)added.push(key);

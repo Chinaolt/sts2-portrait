@@ -171,7 +171,10 @@ function renderSide(id,name,stats,raw){
  add("h3",name);add("p",stats);
  if(!effects.length)add("article","暂无增益或减益");
  for(const fx of effects){
-  const row=add("article","");add("strong",fx.title+" · "+(["FrailPower","WeakPower","VulnerablePower"].includes(fx.key)?"剩余 "+fx.n+" 回合":"数值 "+fx.n),row);add("p",fx.desc,row)
+  const row=add("article","");row.dataset.power=fx.key;
+  const art=artImage("power",fx.key,"powerArt");if(art)row.append(art);
+  longPress(row,()=>inspectBox(fx.title+" · "+fx.n,stats+"\n"+fx.desc,[back]));
+  add("strong",fx.title+" · "+(["FrailPower","WeakPower","VulnerablePower"].includes(fx.key)?"剩余 "+fx.n+" 回合":"数值 "+fx.n),row);add("p",fx.desc,row)
  }
  el("details").append(box)
 }

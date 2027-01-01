@@ -50,3 +50,21 @@ img{user-select:none;-webkit-user-drag:none;pointer-events:none}
 #foes .posed img.Rocket{left:0;transform:translateX(-50%)}
 #foes .posed:has(.Rocket){justify-content:flex-end}
 #foes .foe:has(.crabPart) .powerChip{font-size:10px;padding:1px 2px}
+#fight #status,#status{display:none!important}
+#foes .foe .powerChip,#heroPowers .powerChip{display:inline-flex;align-items:center;gap:2px;padding:1px 3px;border:0;background:#101b29a6;min-height:23px;color:#fff;font:bold 12px/1 system-ui;font-variant-numeric:tabular-nums}
+#foes .powerChip img,#heroPowers img,#details .powerArt{width:20px;height:20px;object-fit:contain;margin:0}
+#heroPowers:not(:empty){align-self:flex-start;margin:0 0 1px 3px}
+#details article[data-power]{cursor:help;user-select:none;touch-action:pan-y}
+#details .powerArt{margin-right:6px;vertical-align:middle}
+#profession:not([hidden]){flex-wrap:wrap;gap:3px}
+#profession small{display:none}
+#foes:has(.statusRow:not(:empty)){padding-top:2px}
+#foes .foe:has(.statusRow:not(:empty)){gap:1px;padding:3px}
+#foes .foe:has(.statusRow:not(:empty)) .posed img:not(.crabPart){height:clamp(26px,5.6dvh,75px)}
+#foes .foe .powerChip[data-bad=true],#heroPowers .powerChip[data-bad=true]{background:#411e35bd}
+.lifeBar,.powerChip{user-select:none;-webkit-touch-callout:none}
+#foes:has(.foe){padding-top:2px;align-items:safe center}
+#foes .foe{gap:1px;padding:3px}
+#foes .foe .posed img:not(.crabPart){height:clamp(26px,5.6dvh,75px)}
+#foes .foe .statusRow:empty{display:flex;min-height:23px}
+#foes .foe:only-child .posed img:not(.crabPart){height:clamp(30px,6.6dvh,88px)}

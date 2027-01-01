@@ -80,8 +80,10 @@ class CardCheck {
   return result;
  }
  static int Count(object pile){return ((IEnumerable)Get(pile,"Cards")).Cast<object>().Count();}
+ static readonly HashSet<string> ArrowKeys=new HashSet<string>{"ArrowStab","FoolishShot","QuickShot","RainShot","TwinShot","BlossomShot","EpicRetrieval","HeavyShot","HobblingShot","RhythmStrike","TrickShot","WahBlast","Coda","DivineShot","MelodicShot","RepeatShot","SkyShot","ChoFirm","ChoReady","Nock","Recall","Brace","ChoLimbs","HarmonicShield","KiRest","SteadyCadence","Uproot","WhistlingArrows","Wrest","ShowOff","Quiver","SongPath","Tune","ViolentChord","Archery","Honing","LostLute","Lullaby","Motif","Yah","TheShot"};
+ static readonly HashSet<string> OrbKeys=new HashSet<string>{"BallLightning","Barrage","ColdSnap","CompileDriver","Null","Refract","TeslaCoil","IceLance","MeteorStrike","Shatter","Coolheaded","Dualcast","LightningRod","Zap","Chaos","Chill","Darkness","Fusion","Glacier","Glasswork","ShadowShield","Synchronize","Tempest","Modded","MultiCast","Quadcast","Rainbow","Voltaic","BulkUp","Capacitor","Hailstorm","Loop","Storm","Thunder","ConsumingShadow","Coolant","Spinner","TrashToTreasure","TheMagician"};
  static string PowerList(object creature){
-  return string.Join(",",((IEnumerable)Get(creature,"Powers")).Cast<object>().Select(p=>p.GetType().Name+":"+Get(p,"Amount")));
+  return string.Join(",",((IEnumerable)Get(creature,"Powers")).Cast<object>().Select(p=>p.GetType().Name+":"+(p.GetType().Name=="OrbitPower"?(4-Convert.ToInt32(Get(p,"DisplayAmount")))%4:Get(p,"Amount"))));
  }
  static string PileNames(object pile){
   return string.Join(",",((IEnumerable)Get(pile,"Cards")).Cast<object>().Select(Key).OrderBy(n=>n));
@@ -173,7 +175,8 @@ class CardCheck {
  static string Foe(object f,object state){
   return string.Join("~",new object[]{aliases.ContainsKey(f)?aliases[f]:Get(f,"Monster").GetType().Name,Get(f,"CurrentHp"),Get(f,"MaxHp"),Get(f,"Block"),Effects(f),Intent(f,state)});
  }
- static object[] Enemies(object s){return Items(s,"Enemies").Where(f=>!Dead(f)).ToArray();}
+ static object[] Enemies(object s){return Items(s,"Enemies").Where(f=>!Dead(f)||WaitingSubject(f)).ToArray();}
+ static bool WaitingSubject(object f){return Get(f,"Monster").GetType().Name=="TestSubject"&&Items(f,"Powers").Any(p=>p.GetType().Name=="AdaptablePower");}
  static string Key(object c){var enc=Get(c,"Enchantment");var name=enc==null?"":enc.GetType().Name;
   if(name=="Sharp"&&Convert.ToInt32(Get(enc,"Amount"))==3)name="Sharp3";
   if(name=="Swift"&&Convert.ToInt32(Get(enc,"Amount"))==1)name="Swift1";
@@ -354,15 +357,19 @@ class CardCheck {
   var choice=Activator.CreateInstance(T("GameActions.Multiplayer.ThrowingPlayerChoiceContext"));
   var draw=Get(pcs,"DrawPile");var hand=Get(pcs,"Hand");var discard=Get(pcs,"DiscardPile");
   var orbs=Get(pcs,"OrbQueue");
+  if((int)Get(orbs,"Capacity")==0)Do(orbs,"set_Capacity",1);
+  if(Items(pcs,"Arrows").Length==0)Do(pcs,"GainArrow");
   var hero=Get(player,"Creature");
+  bool showOrb=false,showArrow=false;
   Func<string> mechanics=delegate{
+   var parts=new List<string>();
    if(role=="Necrobinder"){
     var pet=Get(player,"Osty");
-    return "Osty:"+(pet==null?"0":Get(pet,"CurrentHp").ToString());
+    parts.Add("Osty:"+(pet==null?"0":Get(pet,"CurrentHp").ToString()));
    }
-   if(role=="Defect")return "Orbs:"+Get(orbs,"Capacity")+":"+string.Join(",",Items(orbs,"Orbs").Select(o=>o.GetType().Name+"~"+Get(o,"PassiveVal")+"~"+Get(o,"EvokeVal")));
-   if(role=="Fool")return "Arrows:"+Get(pcs,"AvailableArrowCount")+":"+Items(pcs,"Arrows").Length+":"+string.Join(",",new[]{"Wah","Cho","Ki"}.Where(k=>(bool)Do(T("Commands.MelodyCmd"),"Has"+k+"Melody",player)));
-   return "";
+   if(role=="Defect"||Items(orbs,"Orbs").Length>0||(int)Get(orbs,"Capacity")>1||showOrb)parts.Add("Orbs:"+Get(orbs,"Capacity")+":"+string.Join(",",Items(orbs,"Orbs").Select(o=>o.GetType().Name+"~"+Get(o,"PassiveVal")+"~"+Get(o,"EvokeVal"))));
+   if(role=="Fool"||showArrow||Items(pcs,"Arrows").Length>1||(int)Get(pcs,"AvailableArrowCount")==0)parts.Add("Arrows:"+Get(pcs,"AvailableArrowCount")+":"+Items(pcs,"Arrows").Length+":"+string.Join(",",new[]{"Wah","Cho","Ki"}.Where(k=>(bool)Do(T("Commands.MelodyCmd"),"Has"+k+"Melody",player))));
+   return string.Join("/",parts);
   };
   int sealGold=config.Length>9?int.Parse(config[9]):-1;
   int fairyCount=config.Length>7?int.Parse(config[7]):0;
@@ -482,7 +489,7 @@ class CardCheck {
   for(int j=1;j<201;j++){
    tideRound=j;int temporary=0;
    if(Dead(hero)){capture();Console.WriteLine("FRAME "+j+"|loss|0|"+Get(hero,"MaxHp")+"|0|0||||||0|0|0||REPLY:0|||3|"+string.Join("/",moves)+"|||||"+string.Join("/",trace)+"|"+Get(hero,"CombatId"));return;}
-   if(j>1)foreach(var c in new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(p=>Items(p,"Cards")))Do(Get(c,"EnergyCost"),"EndOfTurnCleanup");
+   if(j>1)foreach(var c in new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(p=>Items(p,"Cards")))Do(c,"EndOfTurnCleanup");
    held.Clear();checkedPlays=Items(history,"Entries").Length;
    Do(state,"set_RoundNumber",j);
    if(j>1)Do(pcs,"IncrementTurnNumber");
@@ -537,7 +544,7 @@ class CardCheck {
     Do(cardsCmd,"Draw",choice,1m,player,true);
    }
    var toolsPower=Items(hero,"Powers").FirstOrDefault(p=>p.GetType().Name=="ToolsOfTheTradePower");
-   if(interactiveRole){
+   if(interactiveRole||Items(hero,"Powers").Any(p=>p.GetType().Name=="TyrannyPower")){
      var interactive=new PortraitChoice();
      selection.Dispose();
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",interactive);
@@ -569,6 +576,11 @@ class CardCheck {
    publishFrame:
    while(true){
     var cards=Items(hand,"Cards");
+    foreach(var c in cards){
+     var mechanicKey=c.GetType().Name;
+     showArrow|=ArrowKeys.Contains(mechanicKey);
+     showOrb|=OrbKeys.Contains(mechanicKey);
+    }
     var records=Items(history,"Entries");
     var copies=stomps();
     for(;checkedPlays<records.Length;checkedPlays++){
@@ -589,7 +601,7 @@ class CardCheck {
      if(item.GetType().Name=="FairyInABottle")knownFairies.Add(item);
      else Do(player,"DiscardPotionInternal",item,true);
     }
-    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString())),mechanics(),string.Join(",",growingCards.Select(pair=>pair.Key+":"+Growth(pair.Value))),allies(),string.Join(",",brewed.Select(x=>x.GetType().Name))}));
+    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString())),mechanics(),string.Join(",",growingCards.Select(pair=>pair.Key+":"+Growth(pair.Value))),allies(),string.Join(",",brewed.Select(x=>x.GetType().Name)),foes.Length>0&&Get(foes[0],"Monster").GetType().Name=="TestSubject"?Get(Get(foes[0],"Monster"),"Respawns"):0}));
     trace.Clear();
     moves.Clear();
     Console.Out.Flush();
@@ -607,7 +619,7 @@ class CardCheck {
      if(argsP[1]=="Draft"){
       foreach(var name in argsP[2].Split('.'))if(Count(hand)<10){
        var created=Make(state,player,name);
-       Do(Get(created,"EnergyCost"),"SetThisTurn",0,false);
+       Do(created,"SetToFreeThisTurn");
        Do(hand,"AddInternal",created,-1,true);
       }
      }else if(argsP[1]=="DropletOfPrecognition"||argsP[1]=="LiquidMemories"){
@@ -617,7 +629,7 @@ class CardCheck {
       var selected=(memory?list:list.OrderBy(Key).ToArray())[int.Parse(argsP[2])];
       if(Count(hand)<10){
        Do(hand,"AddInternal",Remove(source,selected),-1,true);
-       if(memory)Do(Get(selected,"EnergyCost"),"SetThisTurn",0,false);
+       if(memory)Do(selected,"SetToFreeThisTurn");
       }
      }else if(argsP[1]=="EntropicBrew"){
       // The persistent belt is owned by the portrait client.
@@ -660,6 +672,8 @@ class CardCheck {
      foreach(var power in Items(hero,"Powers").Where(x=>x.GetType().Name=="StampedePower"||x.GetType().Name=="SimpletonPower")){
       Do(power,"AfterAutoPostPlayPhaseEntered",choice,player);
      }
+     foreach(var top in Items(draw,"Cards").Where(c=>c.GetType().Name=="IAmInvincible").ToArray())
+      Do(top,"AfterAutoPostPlayPhaseEntered",choice,player);
      foreach(var howl in Items(Get(pcs,"ExhaustPile"),"Cards").Where(c=>c.GetType().Name=="HowlFromBeyond")){
       if(Dead(hero)||Enemies(state).Length==0)break;
       Do(howl,"AfterAutoPostPlayPhaseEntered",choice,player);
@@ -675,7 +689,10 @@ class CardCheck {
      capture();
      cards=Items(hand,"Cards");
      foreach(var c in cards){
-      if(new[]{"Infection","Beckon","Burn","Wither","BadLuck","Shame","Regret","Doubt","Decay","Toxic"}.Contains(c.GetType().Name))Do(c,"OnTurnEndInHandWrapper",choice);
+      if(Dead(hero))break;
+      if((bool)Get(c,"HasTurnEndInHandEffect")){Do(c,"OnTurnEndInHandWrapper",choice);capture();}
+     }
+     foreach(var c in Items(hand,"Cards")){
       if(Dead(hero))break;
       if(Items(c,"Keywords").Any(keyword=>keyword.ToString()=="Ethereal")){
        Do(T("Commands.CardCmd"),"Exhaust",choice,c,true,true);capture();continue;
@@ -704,7 +721,7 @@ class CardCheck {
     bool attack=Get(card,"TargetType").ToString()=="AnyEnemy";
     if(!(bool)Do(card,"CanPlay")||key=="Clash"&&cards.Any(c=>Get(c,"Type").ToString()!="Attack"))continue;
     int energy=(int)Get(pcs,"Energy");
-    var foe=foes[target];int hp=(int)Get(foe,"CurrentHp");
+    var foe=foes[target];if(attack&&Dead(foe))continue;int hp=(int)Get(foe,"CurrentHp");
     var res=Do(card,"SpendResources");
     var info=Activator.CreateInstance(T("Entities.Cards.ResourceInfo"));
     int spent=(int)res.GetType().GetField("Item1").GetValue(res);
@@ -719,7 +736,7 @@ class CardCheck {
       foreach(var slot in fields.Skip(2))choose.Invoke(selector,new object[]{new int[]{int.Parse(slot)}});
      }else choose.Invoke(selector,new object[]{fields.Length>2?fields.Skip(2).Select(int.Parse).ToArray():new int[]{0}});
     }
-    if((interactiveRole||key=="Splash")&&fields.Length==2){
+    if((interactiveRole||key=="Splash"||key=="Discovery"||key=="Abundance")&&fields.Length==2){
      var interactive=new PortraitChoice();
      selection.Dispose();
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",interactive);
@@ -778,7 +795,7 @@ class CardCheck {
     Do(segment,"TakeTurn");
     if(Dead(segment))Do(segment,"PrepareForNextTurn",Get(state,"PlayerCreatures"),true);
    }
-   foreach(var f in order)if(!Dead(f)&&!Dead(hero)&&Enemies(state).Contains(f)){
+   foreach(var f in order)if((!Dead(f)||WaitingSubject(f))&&!Dead(hero)&&Enemies(state).Contains(f)){
     var subjects=new object[]{hero}.Concat(order).ToArray();
     var prior=subjects.Select(Snapshot).ToArray();
     var intent=Intent(f,state);

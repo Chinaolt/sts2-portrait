@@ -22,13 +22,15 @@ function statusRow(raw,owner){
   const chip=document.createElement("span");
   chip.className="powerChip";
   chip.dataset.power=key;chip.dataset.bad=+n<0||/^(Vulnerable|Weak|Frail|Constrict|Tangled|NoDraw|Ringing|Poison|Shrink)Power$/.test(key);
-  chip.textContent=shortPower(name,n,split(raw).length);chip.dataset.tip=owner+"　"+name+" "+n+"\n"+text;
-  const icon=artImage("power",key,"powerArt");if(icon)chip.prepend(icon);chip.setAttribute("aria-label",chip.dataset.tip);row.append(chip)
+  chip.textContent=key==="OrbitPower"?n+"/4":n;chip.dataset.tip=owner+"　"+name+" "+n+"\n"+text;
+  const icon=artImage("power",key,"powerArt");if(icon)chip.prepend(icon);else chip.prepend(name.slice(0,2)+" ");chip.setAttribute("aria-label",chip.dataset.tip);row.append(chip)
  }
  return row
 }
 const tip=document.createElement("div");tip.id="powerTip";tip.hidden=true;document.body.append(tip);
-let scanId=null,hideTimer;
+let scanId=null,hideTimer,statusHold;
+for(const type of ["pointerup","pointercancel","scroll"])document.addEventListener(type,()=>clearTimeout(statusHold),true);
+document.addEventListener("click",e=>{if(e.target.closest(".powerChip"))e.stopPropagation()},true);
 function inspectEffect(e){
  const chip=document.elementFromPoint(e.clientX,e.clientY)?.closest(".powerChip");
  if(!chip){if(scanId==null)tip.hidden=true;return false}
@@ -38,7 +40,21 @@ function inspectEffect(e){
  tip.style.top=(r.top>tip.offsetHeight+15?r.top-tip.offsetHeight-10:r.bottom+10)+"px";return true
 }
 document.addEventListener("pointerdown",e=>{
- if(e.target.closest(".powerChip")&&inspectEffect(e)){scanId=e.pointerId;e.stopPropagation()}
+ if(e.target.closest(".powerChip,.lifeBar")){
+  const node=e.target.closest(".powerChip,.lifeBar");
+  if(!busy&&e.isPrimary){
+   clearTimeout(statusHold);statusHold=setTimeout(()=>{
+    if(busy||!node.isConnected)return;
+    tip.hidden=true;
+    const panel=el("effects");
+    if(!panel.open)panel.showModal();
+    const owner=node.closest(".foe");
+    const section=el("details").querySelectorAll("section")[owner?Number(owner.dataset.index):foes.length];
+    section?.scrollIntoView({block:"nearest"})
+   },460)
+  }
+  if(node.matches(".powerChip")){scanId=e.pointerId;inspectEffect(e);e.stopPropagation()}
+ }
  else tip.hidden=true
 },true);
 document.addEventListener("pointermove",e=>{
