@@ -1,0 +1,231 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>双尾鼠 · 竖屏战斗试验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090f18;color:#f5e8cf;font:15px system-ui;display:grid;place-items:center}
+main{width:min(100%,460px);height:100dvh;min-height:565px;max-height:960px;padding:16px 18px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 22%,#354151,#151e2c 48%,#10151e)}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center}header{letter-spacing:2px;color:#d9bd86;font-size:13px;border-bottom:1px solid #ffffff24;padding-bottom:12px}
+.arena{flex:1;display:grid;place-items:center;align-content:center;gap:6px}
+svg{height:clamp(80px,18dvh,180px);width:100%}h2{margin:0;font: bold 21px serif;letter-spacing:4px}
+#intent{color:#ffcc94;background:#211f26;border:1px solid #825841;border-radius:24px;padding:5px 16px}
+meter{width:65%;height:13px;accent-color:#e87762}meter::-webkit-meter-optimum-value{background:#db715c}meter::-webkit-meter-bar{background:#332833;border:none}
+#message{text-align:center;color:#c4cbda;font-size:14px;margin:8px auto}
+.row{border-top:1px solid #ffffff20;padding:12px 0;font-weight:bold}#shield{color:#8cd5e9}#energy{color:#ffd584}
+
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;touch-action:manipulation;padding:0}
+button:disabled{cursor:default}button:focus-visible{outline:2px solid white}
+main{padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+header{padding-bottom:9px}
+.arena{border-radius:16px;width:100%;min-height:0;gap:4px}
+.arena svg{height:clamp(70px,16dvh,164px)}
+.aim{outline:2px solid #ffd474;outline-offset:-2px;background:#ffd47410;box-shadow:inset 0 0 20px #ffd47425}
+.aim #intent{color:#ffe7a0;border-color:#ffe7a0}
+.row{padding:10px 5px;border-radius:8px;font-size:clamp(12px,3.6vw,15px)}
+#powers{font-size:12px}
+#message{height:46px;display:grid;align-content:center;margin:2px 0;font-size:13px;color:#e6d6b3}
+#message b{font-size:15px;color:#ffda86}
+#cards{height:clamp(122px,19dvh,175px);display:flex;justify-content:center;align-items:end;gap:1.2%;padding-top:14px}
+
+.frame{--rim:4px;--trim:3px;position:relative;background:linear-gradient(140deg,#373443,#191d29 65%);color:#fff4db;border:var(--rim) solid var(--outer);border-radius:10px;box-shadow:inset 0 0 0 var(--trim) var(--inner),0 0 0 1px #89919b75,0 4px 7px #0005;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:var(--trim);container-type:inline-size}
+.card{width:19%;height:100%;min-width:0}
+.cap{display:flex;align-items:center;justify-content:space-evenly;width:100%;font-size:clamp(10px,21cqw,13px);color:#f4e8ce}
+.frame em{display:grid;place-items:center;border-radius:50%;width:clamp(14px,34cqw,22px);aspect-ratio:1;background:#f0d298;color:#322b24;font-weight:bold;font-style:normal}
+.art{width:87%;aspect-ratio:1;flex:none;border:1px solid #93866e;background:#141a24;display:grid;place-items:center;position:relative}
+.art:before,.art:after{content:"";position:absolute;width:16%;aspect-ratio:1;border:solid #c5b58f}
+.art:before{top:2px;left:2px;border-width:1px 0 0 1px}.art:after{bottom:2px;right:2px;border-width:0 1px 1px 0}
+.frame b{font-size:clamp(12px,27cqw,18px);line-height:1.2}
+.frame small{font-size:clamp(10px,22cqw,13px);color:#e0d5c6;line-height:1.3}
+@media(hover:hover){.card:not(:disabled):hover,.pile:hover{filter:brightness(1.2)}}
+.card:disabled{opacity:.58}
+.card[aria-pressed=true]{transform:translateY(-12px);box-shadow:inset 0 0 0 var(--trim) var(--inner),0 0 0 2px #ffdb70,0 0 14px #efa13299;filter:brightness(1.18)}
+.card[aria-pressed=true]:after{content:"✓";position:absolute;right:-5px;top:-9px;background:#533113;border-radius:50%;width:19px;color:#ffe387;font-weight:900}
+#cycle{text-align:center;color:#9accc8;font-size:12px;padding:7px 0}
+footer{gap:8px}footer button{min-height:48px;border-radius:10px}
+.pile{flex:1;background:#202d40;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:6px;border:1px solid #40526b;font-size:13px}
+.pile b{font-size:18px;color:#ffdc94}.pile.empty{background:#151e2c;border-style:dashed}
+#end{background:#ecc887;color:#1d202b;font-weight:bold;width:35%;font-size:15px}
+#end.cancel{background:#3b3641;color:#ffe4bb;border:1px solid #eac88f}
+dialog{width:min(90%,380px);border-radius:16px;background:#192538;border:1px solid #a59065;color:#fff1d7;padding:20px}
+dialog::backdrop{background:#050a13ca}dialog button{width:100%;padding:12px;background:#374662;border-radius:8px}dialog p{font-size:13px;color:#bdcce0}
+#list div{display:flex;justify-content:space-between;border-top:1px solid #ffffff22;padding:13px 3px}#list{margin-bottom:12px}
+@media(max-height:650px){.arena svg{height:74px}.arena{gap:1px}#intent{padding:3px 12px}.row{padding:7px 4px}#message{height:39px;font-size:12px}#message b{font-size:13px}h2{font-size:17px}header{padding-bottom:5px}}
+
+header button,#status{font-weight:600;font-size:14px;letter-spacing:0;color:#ffe3a6;border:1px solid #816f54;background:#302e30;padding:0 12px;border-radius:9px;min-height:40px}
+header{letter-spacing:0;padding-bottom:5px;gap:6px}header span{font-size:12px;color:#bbc6d7}
+#status{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 9px;background:#151d2b;border-color:#44536a}
+#status span{display:flex;gap:5px;align-items:center;font-size:13px;color:#c4d0dd}
+#status i{font-style:normal;color:#ebc584;background:#37313a;padding:4px 6px;border-radius:6px}
+#status i.quiet{color:#adbbce;background:#243043}
+#status strong{color:#f5da9e}
+#book,#effects{padding:0;width:min(96%,450px);max-height:94dvh;overflow:auto}
+.bar{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#192538;z-index:2;padding:8px 14px;border-bottom:1px solid #435064}
+.bar button{width:auto;padding:9px 14px;font-size:14px}.bar b{font-size:18px}
+#samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding:4px 13px 16px}
+#book p{margin:12px 14px}#samples h4{margin:4px 0 0;grid-column:1/-1;color:#f2cf94;font-weight:500;font-size:14px}
+#samples .frame{height:auto;aspect-ratio:.61;--rim:5px;--trim:4px;cursor:pointer}
+#samples .art{width:82%}#samples .frame b{font-size:clamp(13px,20cqw,18px)}
+#samples small{font-size:13px}
+#focus{width:min(86%,340px);text-align:center;padding:16px}
+#focus .frame{margin:auto;width:152px;height:245px;--rim:6px;--trim:5px}
+#focus p{font-size:15px;line-height:1.6}
+#details section{margin:14px;padding:14px;border-radius:12px;background:#111a28}
+#details h3{margin:0;color:#fcce94}#details section+section h3{color:#91dbe7}
+#details p{font-size:15px;line-height:1.6;color:#e1e6ee;margin:9px 0}
+#details article{padding-top:10px;border-top:1px solid #374459}
+#details strong{color:#ffe19e}
+@media(max-height:680px){main{padding-top:4px;padding-bottom:6px}.arena{gap:1px}.arena svg{height:clamp(50px,10dvh,69px)}header button{min-height:34px}#message{height:37px}#cycle{padding:4px 0}#cards{height:126px}}
+@media(max-height:730px) and (min-width:390px){.card .art{width:min(85%,48px)}}
+@media(min-height:731px){.card .art{width:min(87%,6.9dvh)}}
+.vacant{grid-column:1/-1;color:#bdc9d7;font-size:13px;border-left:4px solid #666a76;padding:6px 9px;background:#111b28}
+#samples .frame b{font-size:clamp(12px,19cqw,17px);white-space:nowrap}
+#caption{overflow-wrap:anywhere;color:#9accc8}
+#description{font-weight:500}
+</style>
+<main><header><strong id="turn">训练战</strong><span>v0.4.3</span><button id="openBook">卡牌图鉴</button></header>
+<button class="arena" id="enemy" disabled><div id="intent">准备中</div>
+<svg viewBox="0 0 260 140" aria-label="双尾鼠示意图"><ellipse cx="128" cy="125" rx="104" ry="10" fill="#101722"/>
+<g fill="none" stroke="#bc8d89" stroke-width="6" stroke-linecap="round"><path d="M160 110Q251 117 230 61T211 23"/><path d="M152 110Q240 135 249 89T244 51"/></g>
+<path d="M45 98L79 66Q109 26 164 49Q209 64 195 115L178 121H73L99 104Z" fill="#8e91a8"/>
+<path d="M46 98L79 66L123 55L115 95L79 108Z" fill="#b0acc0"/><circle cx="110" cy="56" r="23" fill="#7b7e99"/><circle cx="110" cy="56" r="14" fill="#d39e99"/>
+<path d="M133 110Q127 68 171 72Q198 85 181 117H120Z" fill="#646a86"/><circle cx="78" cy="83" r="5" fill="#2b1e2b"/><circle cx="77" cy="82" r="2" fill="#f8d783"/><circle cx="45" cy="98" r="5" fill="#efb8ac"/><path d="M60 99L22 87M63 102L18 106M61 105L30 118" stroke="#e8d6ce" fill="none"/></svg>
+<h2>双尾鼠</h2><meter id="hp"></meter><span id="health"></span></button>
+<button id="status" disabled><span>敌 <i id="foeBuff">—</i></span><span>我 <i id="myBuff">—</i></span><strong>查看状态 ›</strong></button><div id="message" role="status">正在加载本地程序集…</div>
+<button class="row" id="self" disabled><span id="hero"></span><span id="shield"></span><span id="energy"></span></button>
+<div id="cards"></div>
+<div id="cycle"></div>
+<footer><button class="pile" id="draw" disabled></button><button id="end" disabled>结束回合</button><button class="pile" id="discard" disabled></button></footer></main>
+<dialog id="pile"><h3></h3><p></p><div id="list"></div><button onclick="this.parentNode.close()">返回战斗</button></dialog>
+<dialog id="effects"><div class="bar"><b>敌我状态</b><button onclick="el('effects').close()">返回战斗</button></div><div id="details"></div></dialog>
+<dialog id="book"><div class="bar"><b>卡牌图鉴 · 16</b><button onclick="el('book').close()">返回战斗</button></div><p>原版 v0.115.0 · 未升级。点牌查看效果和模型名。</p><div id="samples"></div></dialog>
+<dialog id="focus"><div id="large"></div><p id="caption"></p><p id="description"></p><button onclick="el('focus').close()">返回图鉴</button></dialog>
+<script>
+const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
+
+const palette={战士红:"#bc3836",黑灰:"#494c55",青蓝:"#1eb7dc",金:"#edbb43",绿:"#48b579",深黑:"#060709",红:"#ea3f43",土黄:"#ad861e",浅灰:"#c6c9d0",紫:"#a359dc"};
+const tiers=["普通","稀有","罕见"];
+const borders={事件:["黑灰","绿"],任务:["深黑","红"],状态:["黑灰","土黄"],衍生:["浅灰","黑灰"],诅咒:["深黑","紫"]};
+const samples=[
+ ["攻击",0,"愤怒",0,"造成 6 点伤害，并向弃牌堆加入一张愤怒的复制牌。","Anger"],
+ ["攻击",1,"狂宴",1,"造成 10 点伤害。斩杀时，最大生命值永久增加 3 点。消耗。","Feed"],
+ ["攻击",2,"重锤",3,"造成 32 点伤害。","Bludgeon"],
+ ["技能",0,"耸肩无视",1,"获得 8 点格挡，抽 1 张牌。","ShrugItOff"],
+ ["技能",1,"岿然不动",2,"获得 30 点格挡。消耗。","Impervious"],
+ ["技能",2,"战斗专注",0,"抽 3 张牌。此后本回合无法再抽牌。","BattleTrance"],
+ ["能力",1,"恶魔形态",3,"你的每个回合开始时，获得 3 点力量。","DemonForm"],
+ ["能力",1,"壁垒",3,"你的回合开始时保留格挡。","Barricade"],
+ ["能力",2,"燃烧",1,"获得 2 点力量。","Inflame"],
+ ["事件",null,"交锋",0,"手牌全部为攻击牌时才能打出。造成 14 点伤害。","Clash","攻击"],
+ ["任务",null,"藏宝图","—","不能打出。下一阶段的地图会标出一个额外提供 600 金币的地点。","SpoilsMap"],
+ ["无色",1,"战略大师",0,"抽 3 张牌。消耗。","MasterOfStrategy","技能"],
+ ["无色",2,"亮剑",0,"造成 5 点伤害，抽 1 张牌。","FlashOfSteel","攻击"],
+ ["状态",null,"伤口","—","不能打出。","Wound"],
+ ["衍生",null,"小刀",0,"造成 4 点伤害。消耗。","Shiv","攻击"],
+ ["诅咒",null,"受伤","—","不能打出。","Injury"]
+];
+const live={StrikeIronclad:["攻击",0,"打击",1],DefendIronclad:["技能",0,"防御",1],Anger:samples[0]};
+const types={StrikeIronclad:["打击",1,"伤害 6"],DefendIronclad:["防御",1,"格挡 5"],Anger:["愤怒",0,"伤害 6"]};
+function frame(node,data,label){
+ const [kind,tier,name,cost]=data;
+ const [outer,inner]=borders[kind]||[kind==="无色"?"黑灰":"战士红",["黑灰","青蓝","金"][tier]];
+ node.style.setProperty("--outer",palette[outer]);node.style.setProperty("--inner",palette[inner]);
+ node.classList.add("frame");
+ const level=tiers[tier]||kind;
+ node.setAttribute("aria-label",[name,kind,tiers[tier],label,cost==="—"?"":cost+" 费"].filter(Boolean).join(" "));
+ node.innerHTML='<span class="cap"><em>'+cost+'</em>'+kind+'</span><span class="art" aria-label="原画占位"></span><b>'+name+'</b><small>'+(label||level)+'</small>';
+ return [kind,tiers[tier],data[6],data[5]].filter(Boolean).join(" · ");
+}
+for(const [i,data] of samples.entries()){
+ if([0,3,6,9,11,13].includes(i)){
+  const h=document.createElement("h4");h.textContent=({9:"事件与任务",13:"状态、衍生与诅咒"})[i]||data[0];el("samples").append(h)}
+ if(i===6){
+  const gap=document.createElement("div");gap.className="vacant";gap.textContent="普通能力牌 · 此版本暂无正式卡牌";el("samples").append(gap)
+ }
+ const b=document.createElement("button");frame(b,data);
+ b.onclick=()=>{
+  const card=document.createElement("div");set("caption",frame(card,data));el("large").replaceChildren(card);
+  set("description",data[4]);el("focus").showModal()
+ };el("samples").append(b)
+}
+el("openBook").onclick=()=>el("book").showModal();
+el("status").onclick=()=>el("effects").showModal();
+function renderSide(id,name,stats,raw){
+ const names={FrailPower:["脆弱","从卡牌获得的格挡减少 25%。"],WeakPower:["虚弱","攻击造成的伤害降低。"],VulnerablePower:["易伤","受到的攻击伤害提高。"],StrengthPower:["力量","影响攻击造成的伤害。"],DexterityPower:["敏捷","影响卡牌提供的格挡。"]};
+ const effects=raw.split(",").filter(Boolean).map(v=>{
+  const [key,n]=v.split(":"),[title,desc]=names[key]||[key.replace(/Power$/,""),"当前战斗中的状态。"];
+  return {title,n,desc,key}
+ });
+ const chip=el(id);chip.classList.toggle("quiet",!effects.length);
+ chip.textContent=effects.length?effects[0].title.slice(0,4)+" "+effects[0].n+(effects.length>1?" +"+(effects.length-1):""):"无状态";
+ const box=document.createElement("section");
+ const add=(tag,txt,parent=box)=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n};
+ add("h3",name);add("p",stats);
+ if(!effects.length)add("article","暂无增益或减益");
+ for(const fx of effects){
+  const row=add("article","");add("strong",fx.title+" · "+(["FrailPower","WeakPower","VulnerablePower"].includes(fx.key)?"剩余 "+fx.n+" 回合":"数值 "+fx.n),row);add("p",fx.desc,row)
+ }
+ el("details").append(box)
+}
+let busy=false,chosen=-1,won=false,hand=[],notice="",frail=false;
+function showPile(id,title,raw,n){
+ const b=el(id),items=raw.split(",").filter(Boolean);
+ b.disabled=false;b.classList.toggle("empty",!+n);
+ b.innerHTML=title+"<b>"+Number(n)+"</b>";
+ b.onclick=()=>{
+ const d=el("pile");d.querySelector("h3").textContent=title+" · "+n+" 张";
+ d.querySelector("p").textContent=id==="draw"?"按种类汇总，抽取顺序隐藏":"抽牌不足时，这些牌会洗回抽牌堆";
+ el("list").replaceChildren();
+ for(const key of new Set(items)){
+ const line=document.createElement("div");line.innerHTML="<span>"+types[key][0]+"</span><b>× "+items.filter(x=>x===key).length+"</b>";el("list").append(line)}
+ if(!items.length)set("list","当前为空");d.showModal()
+ }
+}
+function select(i){
+ if(busy)return;
+ chosen=chosen===i?-1:i;
+ const key=hand[chosen],attack=key&&key!=="DefendIronclad";
+ document.querySelectorAll(".card").forEach((b,k)=>b.setAttribute("aria-pressed",String(k===chosen)));
+ for(const id of ["enemy","self"]){
+ const active=!!key&&(id==="enemy"?attack:!attack);
+ el(id).disabled=!active;el(id).classList.toggle("aim",active);
+ el(id).onclick=()=>act(String(chosen))}
+ set("end",won?"再来一局":key?"取消选择":"结束回合");el("end").classList.toggle("cancel",!!key);
+ if(!key){set("message",notice);return}
+ const [name,cost]=types[key];
+ const effect=key==="Anger"?"基础伤害 6，复制一张进弃牌堆":attack?"基础伤害 6":"获得 "+(frail?3:5)+" 点格挡";
+ el("message").innerHTML="<b>"+name+" · "+cost+" 能量 · 点"+(attack?"双尾鼠攻击":"生命栏防御")+"</b>"+effect;
+}
+el("end").onclick=()=>chosen>=0?select(-1):act(won?"reset":"end");
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))select(-1)});
+async function act(action){
+ if(busy)return;busy=true;el("end").disabled=true;
+ try{
+ const r=await fetch(location.href,{method:"POST",body:action,signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error();
+ const [round,intent,h,max,hero,full,block,energy,draw,discard,cards,last,dead,powers,drawList,discardList,cycles,recycled,topUp,foePowers="",foeBlock="0"]=(await r.text()).split("|");
+ won=dead==="1";frail=powers.includes("FrailPower");
+ set("turn","回合 "+round);
+ set("intent",won?"已击败":"意图 · "+({SCRATCH_MOVE:"抓击",SCREECH_MOVE:"尖叫",DISEASE_BITE_MOVE:"撕咬"}[intent]||intent));
+ el("hp").max=max;el("hp").value=h;set("health",h+" / "+max);
+ set("hero","生命 "+hero+" / "+full);set("shield","格挡 "+block);set("energy","能量 "+energy+" / 3");
+ el("details").replaceChildren();
+ renderSide("foeBuff","敌方 · 双尾鼠","生命 "+h+" / "+max+"　格挡 "+foeBlock+"　"+el("intent").textContent,foePowers);
+ renderSide("myBuff","我方 · 战士","生命 "+hero+" / "+full+"　格挡 "+block+"　能量 "+energy+" / 3",powers);
+ el("status").disabled=false;
+ showPile("draw","抽牌堆",drawList,draw);showPile("discard","弃牌堆",discardList,discard);
+ set("cycle",+recycled?"第 "+cycles+" 次洗牌 · 洗回 "+recycled+" 张 · 补抽 "+topUp+" 张":"已洗牌 "+cycles+" 次 · 点牌堆查看明细");
+ notice=won?"战斗胜利":last.replace("START","点选手牌，再点高亮目标出牌").replace("HIT","敌人损失生命 ").replace("BLOCK","获得格挡 ").replace("REPLY","上回合损失生命 ");
+ hand=won?[]:cards.split(",").filter(Boolean);
+ el("cards").replaceChildren();
+ hand.forEach((key,i)=>{
+ const [,cost,desc]=types[key],b=document.createElement("button");
+ b.className="card "+(key==="DefendIronclad"?"blue":key==="Anger"?"orange":"red");
+ b.disabled=cost>+energy;
+ frame(b,live[key],frail&&key==="DefendIronclad"?"格挡 3":desc);
+ b.onclick=()=>select(i);el("cards").append(b)});
+ if(!hand.length)set("cards",won?"本场战斗完成":"手牌已空");
+ if(!won&&!hand.some(k=>types[k][1]<=+energy))notice+=" · 可结束回合";
+ busy=false;select(-1)
+ }catch{set("message","连接中断，请重新开始");set("end","重新开始");el("end").onclick=()=>location.reload()}
+ finally{busy=false;el("end").disabled=false}
+}
+act("reset");
+</script></html>

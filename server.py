@@ -1,0 +1,69 @@
+import os,subprocess,sys,webbrowser,secrets,threading,queue
+from pathlib import Path
+from http.server import HTTPServer,BaseHTTPRequestHandler
+os.chdir(Path(__file__).resolve().parent)
+import re
+encounters=['FuzzyWurmCrawlerWeak', 'NibbitsWeak', 'ShrinkerBeetleWeak', 'SlimesWeak', 'CubexConstructNormal', 'FlyconidNormal', 'FogmogNormal', 'InkletsNormal', 'MawlerNormal', 'NibbitsNormal', 'OvergrowthCrawlers', 'RubyRaidersNormal', 'SlimesNormal', 'SlitheringStranglerNormal', 'SnappingJaxfruitNormal', 'VineShamblerNormal', 'BygoneEffigyElite', 'ByrdonisElite', 'PhrogParasiteElite', 'CeremonialBeastBoss', 'TheKinBoss', 'VantomBoss']
+cards=['Anger', 'Feed', 'Bludgeon', 'ShrugItOff', 'Impervious', 'BattleTrance', 'DemonForm', 'Barricade', 'Inflame', 'Clash', 'SpoilsMap', 'MasterOfStrategy', 'FlashOfSteel', 'Wound', 'Shiv', 'Injury', 'Bash', 'DefendIronclad', 'StrikeIronclad']
+proc=None
+def stop():
+ global proc
+ if proc and proc.poll() is None:
+  proc.kill()
+  proc.wait()
+ proc=None
+def start():
+ global proc,events
+ stop()
+ events=queue.Queue()
+ proc=subprocess.Popen(["dotnet","CardCheck.exe","."],env=dict(os.environ,PORTRAIT="1"),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf8",errors="replace")
+ def collect(p,q):
+  with open('session.log','w',encoding='utf8') as f:
+   for line in p.stdout:
+    f.write(line);f.flush()
+    if line.startswith("FRAME "):q.put(line[6:].strip())
+   q.put(None)
+ threading.Thread(target=collect,args=(proc,events),daemon=True).start()
+class Page(BaseHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def send(self,b,mime):
+  self.send_response(200)
+  self.send_header("Content-Type",mime+"; charset=utf-8")
+  self.send_header("Cache-Control","no-store")
+  self.send_header("Referrer-Policy","no-referrer")
+  self.send_header("X-Frame-Options","DENY")
+  self.send_header("Content-Length",str(len(b)))
+  self.end_headers();self.wfile.write(b)
+ def do_GET(self):
+  if self.path!=token or self.headers.get("Host")!=host:return self.send_error(404)
+  self.send(Path("portrait.html").read_bytes(),"text/html")
+ def do_POST(self):
+  if self.path!=token or self.headers.get("Origin")!="http://"+host or self.headers.get("Host")!=host:return self.send_error(403)
+  n=int(self.headers.get("Content-Length","0"))
+  if not 1<=n<=2500:return self.send_error(400)
+  action=self.rfile.read(n).decode("ascii")
+  if action=="map":
+   data=subprocess.run(["dotnet","CardCheck.exe",".","map"],timeout=15,capture_output=True)
+   if data.returncode:return self.send_error(500)
+   return self.send(b"\n".join(x[5:] for x in data.stdout.splitlines() if x.startswith(b"NODE ")),"text/plain")
+  if "|" in action:
+   fields=action.split("|")
+   if len(fields)!=4 or fields[0] not in encounters or not all(v in cards for v in fields[1].split(",")) or not all(v.isdigit() and len(v)<=4 for v in fields[2:]) or not 0<int(fields[2])<=int(fields[3])<=1000:return self.send_error(400)
+   start()
+   proc.stdin.write(action+"\n");proc.stdin.flush()
+  elif re.fullmatch(r"end|[0-9],[0-9]",action) and proc and proc.poll() is None:
+   proc.stdin.write(action+"\n");proc.stdin.flush()
+  else:return self.send_error(409)
+  try:frame=events.get(timeout=10)
+  except queue.Empty:frame=None
+  if not frame:stop();return self.send_error(500)
+  self.send(frame.encode(),"text/plain")
+if __name__=="__main__":
+ server=HTTPServer(("127.0.0.1",0),Page)
+ host="127.0.0.1:"+str(server.server_port)
+ token="/"+secrets.token_urlsafe(20)
+ url="http://"+host+token
+ print(url,flush=True)
+ if "--test" not in sys.argv:webbrowser.open(url)
+ try:server.serve_forever()
+ finally:stop();server.server_close()
