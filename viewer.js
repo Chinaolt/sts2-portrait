@@ -11,7 +11,8 @@ function detail(k,hex=false){
  function display(){
   const key=base+(toggle.checked?"+":""),data=card(key),b=document.createElement("div");
   frame(b,data);el("large").replaceChildren(b);
-  set("caption",[data[0],data[7]||tiers[data[1]],data[3]==="—"?"不可打出":data[3]+" 费"].filter(Boolean).join(" · "));
+  const starFee=starCosts[plain(key)+(key.endsWith("+")?"+":"")];
+  set("caption",[data[0],data[7]||tiers[data[1]],data[3]==="—"?"不可打出":data[3]+" 费",starFee==null?"":"★ "+starFee].filter(Boolean).join(" · "));
   set("description",detailText[plain(key)+(key.endsWith("+")?"+":"")]||data[4]);
   if(hex)el("description").textContent+="\n恶咒 · 虚无。幽灵骑士存活时，回合结束仍留在手牌中的这张牌会被消耗。";
   const tag=enchantKey(key);
@@ -59,7 +60,7 @@ function deckView(list,title,options={}){
  confirm.hidden=!options.pick;
  function update(){
   set("pileHint",(options.hint||(options.pick?"点击选牌":"点牌查看详情"))+" · 长按查看升级");
-  confirm.disabled=chosen.size<(options.min||1);
+  confirm.disabled=chosen.size<(options.min??1);
   set("pickCards",(options.confirm||"确认选择")+"　"+chosen.size+" / "+max);
   for(const b of el("list").children)if(options.pick)b.setAttribute("aria-pressed",String(chosen.has(+b.dataset.pos)))
  }
@@ -85,7 +86,7 @@ function deckView(list,title,options={}){
   const b=button(el("sortBar"),label,()=>{direction=sort===i?-direction:1;sort=i;draw()});
   b.append(document.createElement("span"))
  });
- confirm.onclick=()=>{if(chosen.size<(options.min||1))return;dialog.close();options.pick([...chosen])};
+ confirm.onclick=()=>{if(chosen.size<(options.min??1))return;dialog.close();options.pick([...chosen])};
  el("closePile").onclick=()=>{dialog.close();options.cancel?.()};
  dialog.oncancel=options.cancel?e=>{e.preventDefault();dialog.close();options.cancel()}:null;
  search.oninput=draw;draw();dialog.showModal();el("list").scrollTop=0
@@ -108,6 +109,8 @@ function definitions(raw){
  const text=raw.replaceAll("不能打出","不能被打出").replaceAll("消耗堆","消耗牌堆");
  const terms=Object.entries(hoverTerms).filter(([name])=>text.includes(name)&&
   (name!=="生成"||text.includes("充能球"))&&(name!=="召唤"||text.includes("奥斯提")));
+ if(text.includes("★"))terms.push(["★ 辉星","与能量分别消耗。回合结束时保留剩余辉星，★X 消耗所有辉星。"]);
+ if(text.includes("生成")&&!text.includes("充能球"))terms.push(["生成","在战斗中创建新牌。抽取已有的牌不算生成。"]);
  for(const [key,[name,desc]] of Object.entries(powerText)){
   if(!name||name.length<2||!text.includes(name)||!desc||desc.includes("当前战斗中的状态")||terms.some(t=>t[0]===name))continue;
   if(terms.some(t=>t[0].split(" · ")[0]===name)||desc.includes("暂无"))continue;
@@ -119,7 +122,8 @@ function definitions(raw){
 }
 function explainInto(box,text,exclude){
  box.replaceChildren();box.className="tipStack";
- const cards=references(text,exclude);
+ const cards=references(text+(text.includes("铸造")?" 君王之剑":""),exclude);
+ if(exclude&&starCosts[exclude]!=null&&!text.includes("★"))text+=" ★";
  if(cards.length){
   const grid=document.createElement("div");grid.className="refGrid";box.append(grid);
   for(const d of cards){

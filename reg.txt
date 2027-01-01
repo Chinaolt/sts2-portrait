@@ -1,0 +1,184 @@
+Runtime 9.0.17
+BEGIN Assembly
+6672e056-6803-48b0-bd60-8036a84e7fbd
+PASS Assembly
+BEGIN TestMode
+PASS TestMode
+BEGIN VanillaMods
+Mod state=Skipped; external types=0
+PASS VanillaMods
+BEGIN ModelDb.Init
+Registered models=1868
+PASS ModelDb.Init
+BEGIN ModelIdSerializationCache.Init
+PASS ModelIdSerializationCache.Init
+BEGIN ModelDb.InitIds
+PASS ModelDb.InitIds
+DATA|Alignment|CARD.ALIGNMENT|None|Skill|Uncommon|Self|False|2|False|0||Energy=2;|2|False|0||Energy=3;
+DATA|Arsenal|CARD.ARSENAL|None|Power|Rare|Self|False|-1|False|1||ArsenalPower=1;|-1|False|1|Innate|ArsenalPower=1;
+DATA|AstralPulse|CARD.ASTRAL_PULSE|None|Attack|Common|AllEnemies|False|3|False|0||Damage=6;HitCount=2;|3|False|0||Damage=8;HitCount=2;
+DATA|BeatIntoShape|CARD.BEAT_INTO_SHAPE|None|Attack|Rare|AnyEnemy|False|-1|False|1||Damage=5;CalculationBase=5;CalculationExtra=5;CalculatedForge=5;|-1|False|1||Damage=7;CalculationBase=7;CalculationExtra=7;CalculatedForge=7;
+DATA|Begone|CARD.BEGONE|None|Skill|Common|Self|False|-1|False|1|||-1|False|1||
+DATA|BigBang|CARD.BIG_BANG|None|Skill|Rare|Self|False|-1|False|0|Exhaust|Cards=1;Energy=1;Stars=1;Forge=5;|-1|False|0|Exhaust,Innate|Cards=1;Energy=1;Stars=1;Forge=5;
+DATA|BlackHole|CARD.BLACK_HOLE|None|Power|Uncommon|Self|False|-1|False|1||BlackHolePower=3;|-1|False|1||BlackHolePower=4;
+DATA|Bombardment|CARD.BOMBARDMENT|None|Attack|Rare|AnyEnemy|False|-1|False|3|Exhaust|Damage=18;|-1|False|3|Exhaust|Damage=24;
+DATA|Bulwark|CARD.BULWARK|None|Skill|Uncommon|Self|False|-1|False|2||Block=12;Forge=10;|-1|False|2||Block=15;Forge=13;
+DATA|BundleOfJoy|CARD.BUNDLE_OF_JOY|None|Skill|Rare|Self|False|-1|False|1|Exhaust|Cards=3;|-1|False|1|Exhaust|Cards=4;
+DATA|CelestialMight|CARD.CELESTIAL_MIGHT|None|Attack|Common|AnyEnemy|False|-1|False|2||Damage=6;HitCount=3;|-1|False|2||Damage=6;HitCount=4;
+DATA|Charge|CARD.CHARGE|None|Skill|Uncommon|Self|False|-1|False|1||Cards=2;|-1|False|1||Cards=2;
+DATA|ChildOfTheStars|CARD.CHILD_OF_THE_STARS|None|Power|Uncommon|Self|False|-1|False|1||BlockForStars=2;|-1|False|1||BlockForStars=3;
+DATA|CloakOfStars|CARD.CLOAK_OF_STARS|None|Skill|Common|Self|False|1|False|0||Block=7;|1|False|0||Block=10;
+DATA|CollisionCourse|CARD.COLLISION_COURSE|None|Attack|Common|AnyEnemy|False|-1|False|0||Damage=10;|-1|False|0||Damage=14;
+DATA|Comet|CARD.COMET|None|Attack|Rare|AnyEnemy|False|5|False|0||Damage=33;VulnerablePower=3;WeakPower=3;|5|False|0||Damage=44;VulnerablePower=3;WeakPower=3;
+DATA|Conqueror|CARD.CONQUEROR|None|Skill|Uncommon|AnyEnemy|False|-1|False|1||Forge=3;|-1|False|1||Forge=5;
+DATA|Constellation|CARD.CONSTELLATION|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|2|False|0||Cards=1;Energy=1;Block=9;|2|False|0||Cards=1;Energy=1;Block=12;
+DATA|Convergence|CARD.CONVERGENCE|None|Skill|Uncommon|Self|False|-1|False|1||Energy=1;Stars=1;|-1|False|1||Energy=1;Stars=2;
+DATA|CosmicIndifference|CARD.COSMIC_INDIFFERENCE|None|Skill|Common|Self|False|-1|False|1||Block=6;|-1|False|1||Block=9;
+DATA|CrashLanding|CARD.CRASH_LANDING|None|Attack|Rare|AllEnemies|False|-1|False|1||Damage=21;|-1|False|1||Damage=26;
+DATA|CrescentSpear|CARD.CRESCENT_SPEAR|None|Attack|Common|AnyEnemy|False|1|False|1||CalculationBase=8;ExtraDamage=2;CalculatedDamage=8;|1|False|1||CalculationBase=8;ExtraDamage=3;CalculatedDamage=8;
+DATA|CrushUnder|CARD.CRUSH_UNDER|None|Attack|Common|AllEnemies|False|-1|False|1||Damage=8;StrengthLoss=1;|-1|False|1||Damage=9;StrengthLoss=2;
+DATA|DecisionsDecisions|CARD.DECISIONS_DECISIONS|None|Skill|Rare|Self|False|6|False|0|Exhaust|Cards=3;Repeat=3;|6|False|0|Exhaust|Cards=5;Repeat=3;
+DATA|DefendRegent|CARD.DEFEND_REGENT|None|Skill|Basic|Self|False|-1|False|1||Block=5;|-1|False|1||Block=8;
+DATA|Devastate|CARD.DEVASTATE|None|Attack|Uncommon|AnyEnemy|False|4|False|1||Damage=35;|4|False|1||Damage=45;
+DATA|DyingStar|CARD.DYING_STAR|None|Attack|Rare|AllEnemies|False|3|False|1|Ethereal|Damage=9;StrengthLoss=9;|3|False|1|Ethereal|Damage=11;StrengthLoss=11;
+DATA|FallingStar|CARD.FALLING_STAR|None|Attack|Basic|AnyEnemy|False|2|False|0||Damage=8;VulnerablePower=1;WeakPower=1;|2|False|0||Damage=12;VulnerablePower=1;WeakPower=1;
+DATA|ForegoneConclusion|CARD.FOREGONE_CONCLUSION|None|Skill|Rare|Self|False|-1|False|1||Cards=2;|-1|False|1||Cards=3;
+DATA|Furnace|CARD.FURNACE|None|Power|Uncommon|Self|False|-1|False|1||Forge=5;|-1|False|1||Forge=7;
+DATA|GammaBlast|CARD.GAMMA_BLAST|None|Attack|Uncommon|AnyEnemy|False|3|False|0||Damage=13;VulnerablePower=2;WeakPower=2;|3|False|0||Damage=18;VulnerablePower=2;WeakPower=2;
+DATA|GatherLight|CARD.GATHER_LIGHT|None|Skill|Common|Self|False|-1|False|1||Block=8;Stars=1;|-1|False|1||Block=11;Stars=1;
+DATA|Genesis|CARD.GENESIS|None|Power|Rare|Self|False|-1|False|2||StarsPerTurn=2;|-1|False|2||StarsPerTurn=3;
+DATA|Glimmer|CARD.GLIMMER|None|Skill|Uncommon|Self|False|-1|False|1||Cards=3;PutBack=1;|-1|False|1||Cards=4;PutBack=1;
+DATA|Glitterstream|CARD.GLITTERSTREAM|None|Skill|Common|Self|False|-1|False|2||Block=11;BlockNextTurn=5;|-1|False|2||Block=13;BlockNextTurn=7;
+DATA|Glow|CARD.GLOW|None|Skill|Common|Self|False|-1|False|1||Stars=1;Cards=1;|-1|False|1||Stars=2;Cards=1;
+DATA|Guards|CARD.GUARDS|None|Skill|Rare|Self|False|-1|False|2|Exhaust||-1|False|2|Exhaust|
+DATA|GuidingStar|CARD.GUIDING_STAR|None|Attack|Common|AnyEnemy|False|1|False|1||Damage=12;Cards=2;|1|False|1||Damage=13;Cards=3;
+DATA|HammerTime|CARD.HAMMER_TIME|MultiplayerOnly|Power|Rare|Self|False|-1|False|2|||-1|False|1||
+DATA|HeavenlyDrill|CARD.HEAVENLY_DRILL|None|Attack|Rare|AnyEnemy|True|-1|False|0||Damage=8;Energy=4;|-1|False|0||Damage=10;Energy=4;
+DATA|Hegemony|CARD.HEGEMONY|None|Attack|Uncommon|AnyEnemy|False|-1|False|2||Damage=15;Energy=2;|-1|False|2||Damage=18;Energy=3;
+DATA|HeirloomHammer|CARD.HEIRLOOM_HAMMER|None|Attack|Rare|AnyEnemy|False|-1|False|2||Damage=20;Repeat=1;|-1|False|2||Damage=25;Repeat=1;
+DATA|HiddenCache|CARD.HIDDEN_CACHE|None|Skill|Common|Self|False|-1|False|1||Stars=1;StarNextTurnPower=3;|-1|False|1||Stars=1;StarNextTurnPower=4;
+DATA|IAmInvincible|CARD.I_AM_INVINCIBLE|None|Skill|Rare|Self|False|-1|False|1||Block=10;|-1|False|1||Block=13;
+DATA|KinglyKick|CARD.KINGLY_KICK|None|Attack|Uncommon|AnyEnemy|False|-1|False|4||Damage=27;|-1|False|4||Damage=35;
+DATA|KinglyPunch|CARD.KINGLY_PUNCH|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=8;Increase=4;|-1|False|1||Damage=10;Increase=6;
+DATA|KnockoutBlow|CARD.KNOCKOUT_BLOW|None|Attack|Uncommon|AnyEnemy|False|-1|False|3||Damage=30;Stars=5;|-1|False|3||Damage=38;Stars=5;
+DATA|KnowThyPlace|CARD.KNOW_THY_PLACE|None|Skill|Common|AnyEnemy|False|-1|False|0|Exhaust|WeakPower=1;VulnerablePower=1;|-1|False|0||WeakPower=1;VulnerablePower=1;
+DATA|Largesse|CARD.LARGESSE|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|-1|False|0|||-1|False|0||
+DATA|LunarBlast|CARD.LUNAR_BLAST|None|Attack|Uncommon|AnyEnemy|False|-1|False|0||Damage=4;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;|-1|False|0||Damage=5;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;
+DATA|MakeItSo|CARD.MAKE_IT_SO|None|Attack|Rare|AnyEnemy|False|-1|False|0||Damage=6;Cards=3;|-1|False|0||Damage=9;Cards=3;
+DATA|ManifestAuthority|CARD.MANIFEST_AUTHORITY|None|Skill|Uncommon|Self|False|-1|False|1||Block=7;|-1|False|1||Block=8;
+DATA|MeteorShower|CARD.METEOR_SHOWER|None|Attack|Ancient|AllEnemies|False|2|False|0||Damage=14;VulnerablePower=2;WeakPower=2;|2|False|0||Damage=21;VulnerablePower=2;WeakPower=2;
+DATA|MonarchsGaze|CARD.MONARCHS_GAZE|None|Power|Rare|Self|False|-1|False|2||StrengthLoss=1;|-1|False|1||StrengthLoss=1;
+DATA|Monologue|CARD.MONOLOGUE|None|Skill|Uncommon|Self|False|-1|False|0||Power=1;|-1|False|0|Retain|Power=1;
+DATA|NeutronAegis|CARD.NEUTRON_AEGIS|None|Power|Rare|Self|False|5|False|1||PlatingPower=8;|5|False|1||PlatingPower=11;
+DATA|Orbit|CARD.ORBIT|None|Power|Uncommon|Self|False|-1|False|2||Energy=1;|-1|False|1||Energy=1;
+DATA|PaleBlueDot|CARD.PALE_BLUE_DOT|None|Power|Uncommon|Self|False|-1|False|1||Cards=1;CardPlay=5;|-1|False|1||Cards=2;CardPlay=5;
+DATA|Parry|CARD.PARRY|None|Power|Uncommon|Self|False|-1|False|1||ParryPower=10;|-1|False|1||ParryPower=14;
+DATA|ParticleWall|CARD.PARTICLE_WALL|None|Skill|Uncommon|Self|False|2|False|0||Block=9;|2|False|0||Block=12;
+DATA|Patter|CARD.PATTER|None|Skill|Common|Self|False|-1|False|1||Block=8;VigorPower=2;|-1|False|1||Block=10;VigorPower=3;
+DATA|PhotonCut|CARD.PHOTON_CUT|None|Attack|Common|AnyEnemy|False|-1|False|1||Damage=10;Cards=1;PutBack=1;|-1|False|1||Damage=13;Cards=2;PutBack=1;
+DATA|Plot|CARD.PLOT|MultiplayerOnly|Skill|Uncommon|AllAllies|False|-1|False|1||Cards=2;|-1|False|1||Cards=3;
+DATA|PillarOfCreation|CARD.PILLAR_OF_CREATION|None|Power|Uncommon|Self|False|-1|False|1||Block=2;|-1|False|1||Block=3;
+DATA|Prophesize|CARD.PROPHESIZE|None|Skill|Uncommon|Self|False|-1|False|2||Cards=6;|-1|False|2||Cards=9;
+DATA|Quasar|CARD.QUASAR|None|Skill|Uncommon|Self|False|2|False|0|||2|False|0||
+DATA|Radiate|CARD.RADIATE|None|Attack|Uncommon|AllEnemies|False|-1|False|0||Damage=3;Stars=1;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;|-1|False|0||Damage=4;Stars=1;CalculationBase=0;CalculationExtra=1;CalculatedHits=0;
+DATA|RefineBlade|CARD.REFINE_BLADE|None|Skill|Common|Self|False|-1|False|1||Forge=8;Energy=1;|-1|False|1||Forge=12;Energy=1;
+DATA|Reflect|CARD.REFLECT|None|Skill|Uncommon|Self|False|3|False|1||Block=15;|3|False|1||Block=20;
+DATA|Resonance|CARD.RESONANCE|None|Skill|Uncommon|AllEnemies|False|2|False|1||StrengthPower=1;|2|False|1||StrengthPower=2;
+DATA|RoyalGamble|CARD.ROYAL_GAMBLE|None|Skill|Uncommon|Self|False|5|False|0|Exhaust|Stars=9;|5|False|0|Exhaust,Retain|Stars=9;
+DATA|Royalties|CARD.ROYALTIES|None|Power|Rare|Self|False|-1|False|1||Gold=30;|-1|False|1||Gold=40;
+DATA|SeekingEdge|CARD.SEEKING_EDGE|None|Power|Rare|Self|False|-1|False|1||Forge=7;|-1|False|1||Forge=11;
+DATA|SevenStars|CARD.SEVEN_STARS|None|Attack|Rare|AllEnemies|False|7|False|2||Damage=7;HitCount=7;|7|False|1||Damage=7;HitCount=7;
+DATA|ShiningStrike|CARD.SHINING_STRIKE|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=8;Stars=2;|-1|False|1||Damage=11;Stars=2;
+DATA|SolarStrike|CARD.SOLAR_STRIKE|None|Attack|Common|AnyEnemy|False|-1|False|1||Damage=9;Stars=1;|-1|False|1||Damage=10;Stars=2;
+DATA|SpectrumShift|CARD.SPECTRUM_SHIFT|None|Power|Uncommon|Self|False|-1|False|2||Cards=1;|-1|False|1||Cards=1;
+DATA|SpoilsOfBattle|CARD.SPOILS_OF_BATTLE|None|Skill|Common|Self|False|-1|False|1||Forge=6;Cards=2;|-1|False|1||Forge=9;Cards=2;
+DATA|Stardust|CARD.STARDUST|None|Attack|Uncommon|RandomEnemy|False|-1|True|0||Damage=5;|-1|True|0||Damage=7;
+DATA|StrikeRegent|CARD.STRIKE_REGENT|None|Attack|Basic|AnyEnemy|False|-1|False|1||Damage=6;|-1|False|1||Damage=9;
+DATA|SummonForth|CARD.SUMMON_FORTH|None|Skill|Uncommon|Self|False|-1|False|1||Forge=8;|-1|False|1||Forge=11;
+DATA|Supermassive|CARD.SUPERMASSIVE|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||CalculationBase=5;ExtraDamage=3;CalculatedDamage=5;|-1|False|1||CalculationBase=5;ExtraDamage=4;CalculatedDamage=5;
+DATA|SwordSage|CARD.SWORD_SAGE|None|Power|Rare|Self|False|-1|False|2||SwordSagePower=1;|-1|False|1||SwordSagePower=1;
+DATA|Terraforming|CARD.TERRAFORMING|None|Skill|Uncommon|Self|False|-1|False|1||VigorPower=7;|-1|False|1||VigorPower=10;
+DATA|TheSealedThrone|CARD.THE_SEALED_THRONE|None|Power|Ancient|Self|False|3|False|1|||3|False|0||
+DATA|TheSmith|CARD.THE_SMITH|None|Skill|Rare|Self|False|4|False|1||Forge=30;|4|False|1||Forge=40;
+DATA|Tutor|CARD.TUTOR|MultiplayerOnly|Skill|Rare|AnyAlly|False|-1|False|1|||-1|False|0||
+DATA|Tyranny|CARD.TYRANNY|None|Power|Rare|Self|False|-1|False|1|||-1|False|1|Innate|
+DATA|Venerate|CARD.VENERATE|None|Skill|Basic|Self|False|-1|False|1||Stars=2;|-1|False|1||Stars=3;
+DATA|VoidForm|CARD.VOID_FORM|None|Power|Rare|Self|False|-1|False|3|Ethereal|VoidFormPower=2;|-1|False|3||VoidFormPower=2;
+DATA|WroughtInWar|CARD.WROUGHT_IN_WAR|None|Attack|Common|AnyEnemy|False|-1|False|1||Damage=7;Forge=7;|-1|False|1||Damage=9;Forge=9;
+DATA|Alchemize|CARD.ALCHEMIZE|None|Skill|Rare|Self|False|-1|False|1|Exhaust||-1|False|0|Exhaust|
+DATA|Anointed|CARD.ANOINTED|None|Skill|Rare|Self|False|-1|False|1|Exhaust||-1|False|1|Exhaust,Retain|
+DATA|Automation|CARD.AUTOMATION|None|Power|Uncommon|Self|False|-1|False|1||Energy=1;|-1|False|0||Energy=1;
+DATA|BeaconOfHope|CARD.BEACON_OF_HOPE|MultiplayerOnly|Power|Rare|Self|False|-1|False|2|||-1|False|2|Innate|
+DATA|BeatDown|CARD.BEAT_DOWN|None|Skill|Rare|RandomEnemy|False|-1|False|3||Cards=3;|-1|False|3||Cards=4;
+DATA|BelieveInYou|CARD.BELIEVE_IN_YOU|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|-1|False|0||Energy=2;|-1|False|0||Energy=3;
+DATA|Bolas|CARD.BOLAS|None|Attack|Rare|AnyEnemy|False|-1|False|0||Damage=3;|-1|False|0||Damage=4;
+DATA|Calamity|CARD.CALAMITY|None|Power|Rare|Self|False|-1|False|3|||-1|False|2||
+DATA|Catastrophe|CARD.CATASTROPHE|None|Skill|Uncommon|Self|False|-1|False|2||Cards=2;|-1|False|2||Cards=3;
+DATA|Coordinate|CARD.COORDINATE|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|-1|False|1||StrengthPower=5;|-1|False|1||StrengthPower=8;
+DATA|DarkShackles|CARD.DARK_SHACKLES|None|Skill|Uncommon|AnyEnemy|False|-1|False|0|Exhaust|StrengthLoss=9;|-1|False|0|Exhaust|StrengthLoss=15;
+DATA|Discovery|CARD.DISCOVERY|None|Skill|Uncommon|Self|False|-1|False|1|Exhaust||-1|False|1||
+DATA|DramaticEntrance|CARD.DRAMATIC_ENTRANCE|None|Attack|Uncommon|AllEnemies|False|-1|False|0|Exhaust,Innate|Damage=11;|-1|False|0|Exhaust,Innate|Damage=15;
+DATA|Entropy|CARD.ENTROPY|None|Power|Rare|Self|False|-1|False|1||Cards=1;|-1|False|1|Innate|Cards=1;
+DATA|Equilibrium|CARD.EQUILIBRIUM|None|Skill|Uncommon|Self|False|-1|False|2||Block=13;Equilibrium=1;|-1|False|2||Block=16;Equilibrium=1;
+DATA|EternalArmor|CARD.ETERNAL_ARMOR|None|Power|Rare|Self|False|-1|False|3||PlatingPower=9;|-1|False|3||PlatingPower=12;
+DATA|Fasten|CARD.FASTEN|None|Power|Uncommon|Self|False|-1|False|1||ExtraBlock=4;|-1|False|1||ExtraBlock=6;
+DATA|Finesse|CARD.FINESSE|None|Skill|Uncommon|Self|False|-1|False|0||Block=4;Cards=1;|-1|False|0||Block=7;Cards=1;
+DATA|Fisticuffs|CARD.FISTICUFFS|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=7;|-1|False|1||Damage=9;
+DATA|FlashOfSteel|CARD.FLASH_OF_STEEL|None|Attack|Uncommon|AnyEnemy|False|-1|False|0||Damage=5;Cards=1;|-1|False|0||Damage=8;Cards=1;
+DATA|GangUp|CARD.GANG_UP|MultiplayerOnly|Attack|Uncommon|AnyEnemy|False|-1|False|1||CalculationBase=5;ExtraDamage=5;CalculatedDamage=5;|-1|False|1||CalculationBase=5;ExtraDamage=7;CalculatedDamage=5;
+DATA|GoldAxe|CARD.GOLD_AXE|None|Attack|Rare|AnyEnemy|False|-1|False|1||CalculationBase=0;ExtraDamage=1;CalculatedDamage=0;|-1|False|1|Retain|CalculationBase=0;ExtraDamage=1;CalculatedDamage=0;
+DATA|HandOfGreed|CARD.HAND_OF_GREED|None|Attack|Rare|AnyEnemy|False|-1|False|2||Damage=20;Gold=20;|-1|False|2||Damage=25;Gold=25;
+DATA|HiddenGem|CARD.HIDDEN_GEM|None|Skill|Rare|Self|False|-1|False|1||Replay=2;|-1|False|1||Replay=3;
+DATA|HuddleUp|CARD.HUDDLE_UP|MultiplayerOnly|Skill|Uncommon|AllAllies|False|-1|False|1|Exhaust|Cards=2;|-1|False|1|Exhaust|Cards=3;
+DATA|Impatience|CARD.IMPATIENCE|None|Skill|Uncommon|Self|False|-1|False|0||Cards=2;|-1|False|0||Cards=3;
+DATA|Intercept|CARD.INTERCEPT|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|-1|False|1||Block=9;|-1|False|1||Block=13;
+DATA|JackOfAllTrades|CARD.JACK_OF_ALL_TRADES|None|Skill|Uncommon|Self|False|-1|False|0|Exhaust|Cards=1;|-1|False|0|Exhaust|Cards=2;
+DATA|Jackpot|CARD.JACKPOT|None|Attack|Rare|AnyEnemy|False|-1|False|3||Damage=25;Cards=3;|-1|False|3||Damage=30;Cards=3;
+DATA|Knockdown|CARD.KNOCKDOWN|MultiplayerOnly|Attack|Rare|AnyEnemy|False|-1|False|3||Damage=10;KnockdownPower=2;|-1|False|3||Damage=14;KnockdownPower=3;
+DATA|Lift|CARD.LIFT|MultiplayerOnly|Skill|Uncommon|AnyAlly|False|-1|False|1||Block=11;|-1|False|1||Block=16;
+DATA|MasterOfStrategy|CARD.MASTER_OF_STRATEGY|None|Skill|Rare|Self|False|-1|False|0|Exhaust|Cards=3;|-1|False|0|Exhaust|Cards=4;
+DATA|Mayhem|CARD.MAYHEM|None|Power|Rare|Self|False|-1|False|2|||-1|False|1||
+DATA|Mimic|CARD.MIMIC|MultiplayerOnly|Skill|Rare|AnyAlly|False|-1|False|1|Exhaust|CalculationBase=0;CalculationExtra=1;CalculatedBlock=0;|-1|False|1||CalculationBase=0;CalculationExtra=1;CalculatedBlock=0;
+DATA|MindBlast|CARD.MIND_BLAST|None|Attack|Uncommon|AnyEnemy|False|-1|False|1|Innate|CalculationBase=0;ExtraDamage=1;CalculatedDamage=0;|-1|False|0|Innate|CalculationBase=0;ExtraDamage=1;CalculatedDamage=0;
+DATA|MyShinies|CARD.MY_SHINIES|None|Attack|Rare|AnyEnemy|False|-1|False|1||Damage=2;CalculationBase=1;Gold=25;CalculationExtra=1;CalculatedHits=1;|-1|False|1||Damage=3;CalculationBase=1;Gold=25;CalculationExtra=1;CalculatedHits=1;
+DATA|Nostalgia|CARD.NOSTALGIA|None|Power|Rare|Self|False|-1|False|1|||-1|False|0||
+DATA|Omnislice|CARD.OMNISLICE|None|Attack|Uncommon|AnyEnemy|False|-1|False|0||Damage=8;|-1|False|0||Damage=11;
+DATA|Panache|CARD.PANACHE|None|Power|Uncommon|Self|False|-1|False|0||PanacheDamage=10;|-1|False|0||PanacheDamage=14;
+DATA|PanicButton|CARD.PANIC_BUTTON|None|Skill|Uncommon|Self|False|-1|False|0|Exhaust|Block=30;Turns=2;|-1|False|0|Exhaust|Block=40;Turns=2;
+DATA|PrepTime|CARD.PREP_TIME|None|Power|Uncommon|Self|False|-1|False|1||PrepTimePower=4;|-1|False|1||PrepTimePower=6;
+DATA|Production|CARD.PRODUCTION|None|Skill|Uncommon|Self|False|-1|False|0|Exhaust|Energy=2;|-1|False|0|Exhaust|Energy=3;
+DATA|Prolong|CARD.PROLONG|None|Skill|Uncommon|Self|False|-1|False|0|Exhaust||-1|False|0||
+DATA|Prowess|CARD.PROWESS|None|Power|Uncommon|Self|False|-1|False|1||StrengthPower=1;DexterityPower=1;|-1|False|1||StrengthPower=2;DexterityPower=2;
+DATA|Purity|CARD.PURITY|None|Skill|Uncommon|Self|False|-1|False|0|Retain,Exhaust|Cards=3;|-1|False|0|Retain,Exhaust|Cards=5;
+DATA|Rally|CARD.RALLY|MultiplayerOnly|Skill|Rare|AllAllies|False|-1|False|2||Block=12;|-1|False|2||Block=17;
+DATA|Rend|CARD.REND|None|Attack|Rare|AnyEnemy|False|-1|False|1||CalculationBase=10;ExtraDamage=5;CalculatedDamage=10;|-1|False|1||CalculationBase=12;ExtraDamage=8;CalculatedDamage=12;
+DATA|Restlessness|CARD.RESTLESSNESS|None|Skill|Uncommon|Self|False|-1|False|0|Retain|Cards=2;Energy=2;|-1|False|0|Retain|Cards=3;Energy=3;
+DATA|RollingBoulder|CARD.ROLLING_BOULDER|None|Power|Rare|Self|False|-1|False|3||RollingBoulderPower=5;IncrementAmount=5;|-1|False|3||RollingBoulderPower=10;IncrementAmount=5;
+DATA|Salvo|CARD.SALVO|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=10;|-1|False|1||Damage=14;
+DATA|Scrawl|CARD.SCRAWL|None|Skill|Rare|Self|False|-1|False|1|Exhaust||-1|False|1|Exhaust,Retain|
+DATA|SecretTechnique|CARD.SECRET_TECHNIQUE|None|Skill|Rare|Self|False|-1|False|0|Exhaust||-1|False|0||
+DATA|SecretWeapon|CARD.SECRET_WEAPON|None|Skill|Rare|Self|False|-1|False|0|Exhaust||-1|False|0||
+DATA|SeekerStrike|CARD.SEEKER_STRIKE|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=9;Cards=3;|-1|False|1||Damage=12;Cards=3;
+DATA|Shockwave|CARD.SHOCKWAVE|None|Skill|Uncommon|AllEnemies|False|-1|False|2|Exhaust|Power=3;|-1|False|2|Exhaust|Power=5;
+DATA|Splash|CARD.SPLASH|None|Skill|Rare|Self|False|-1|False|1|||-1|False|1||
+DATA|Stratagem|CARD.STRATAGEM|None|Power|Uncommon|Self|False|-1|False|1|||-1|False|0||
+DATA|TagTeam|CARD.TAG_TEAM|MultiplayerOnly|Attack|Uncommon|AnyEnemy|False|-1|False|2||Damage=11;|-1|False|2||Damage=15;
+DATA|TheBall|CARD.THE_BALL|MultiplayerOnly|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=10;Increase=10;|-1|False|1||Damage=10;Increase=15;
+DATA|TheBomb|CARD.THE_BOMB|None|Skill|Uncommon|Self|False|-1|False|2||Turns=3;BombDamage=40;|-1|False|2||Turns=3;BombDamage=50;
+DATA|TheGambit|CARD.THE_GAMBIT|None|Skill|Rare|Self|False|-1|False|0||Block=50;|-1|False|0||Block=75;
+DATA|ThinkingAhead|CARD.THINKING_AHEAD|None|Skill|Uncommon|Self|False|-1|False|0|Exhaust|Cards=2;|-1|False|0||Cards=2;
+DATA|ThrummingHatchet|CARD.THRUMMING_HATCHET|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=11;|-1|False|1||Damage=14;
+DATA|UltimateDefend|CARD.ULTIMATE_DEFEND|None|Skill|Uncommon|Self|False|-1|False|1||Block=11;|-1|False|1||Block=15;
+DATA|UltimateStrike|CARD.ULTIMATE_STRIKE|None|Attack|Uncommon|AnyEnemy|False|-1|False|1||Damage=14;|-1|False|1||Damage=20;
+DATA|Volley|CARD.VOLLEY|None|Attack|Uncommon|RandomEnemy|True|-1|False|0||Damage=10;|-1|False|0||Damage=14;
+DATA|MinionDiveBomb|CARD.MINION_DIVE_BOMB|None|Attack|Token|AnyEnemy|False|-1|False|0|Exhaust|Damage=11;|-1|False|0|Exhaust|Damage=13;
+DATA|MinionSacrifice|CARD.MINION_SACRIFICE|None|Skill|Token|Self|False|-1|False|0|Exhaust|Block=7;|-1|False|0|Exhaust|Block=10;
+DATA|MinionStrike|CARD.MINION_STRIKE|None|Attack|Token|AnyEnemy|False|-1|False|0|Exhaust|Damage=6;Cards=1;|-1|False|0|Exhaust|Damage=9;Cards=1;
+DATA|SovereignBlade|CARD.SOVEREIGN_BLADE|None|Attack|Token|AnyEnemy|False|-1|False|2|Retain|Damage=10;CalculationBase=0;CalculationExtra=1;CalculatedBlock=0;HitCount=1;|-1|False|1|Retain|Damage=10;CalculationBase=0;CalculationExtra=1;CalculatedBlock=0;HitCount=1;
+DATA|Debris|CARD.DEBRIS|None|Status|Status|None|False|-1|False|1|Exhaust|
+CALL StarPotion.ToMutable
+DATA StarPotion|POTION.STAR_POTION|Common|AnyPlayer|CombatOnly|Stars=3
+CALL CosmicConcoction.ToMutable
+DATA CosmicConcoction|POTION.COSMIC_CONCOCTION|Rare|AnyPlayer|CombatOnly|Cards=3
+CALL KingsCourage.ToMutable
+DATA KingsCourage|POTION.KINGS_COURAGE|Uncommon|AnyPlayer|CombatOnly|Forge=15

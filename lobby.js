@@ -24,7 +24,7 @@ function contentOption(box){
 }
 const roster=[
  ["铁甲战士","⚔","#f17552","80 / 80　　◆　99 金币","燃烧之血","战斗胜利时，回复 6 点生命。"],
- ["静默猎手","☾","#8fcd8a","70 / 70　　◆　99 金币","蛇之戒指","每场战斗开始时额外抽 2 张牌。"],["储君","♛","#ffba58"],["亡灵契约师","✥","#dd97dd"],["故障机器人","◉","#62cefa"],["愚者","✧","#dfdbbd"]
+ ["静默猎手","☾","#8fcd8a","70 / 70　　◆　99 金币","蛇之戒指","每场战斗开始时额外抽 2 张牌。"],["储君","♛","#ffba58","75 / 75　　◆　99 金币","天赋君权","每场战斗开始时获得 3 颗星。铸造可生成并强化君王之剑。"],["亡灵契约师","✥","#dd97dd"],["故障机器人","◉","#62cefa"],["愚者","✧","#dfdbbd"]
 ];
 function front(screen=0,index=0,level=0){
  const panel=el("lobby");panel.hidden=false;panel.className="page"+screen;
@@ -38,7 +38,7 @@ function front(screen=0,index=0,level=0){
   add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.6";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.7";box.append(v);return
  }
  if(screen===3){
   box.innerHTML="<h2>开局设置</h2>";
@@ -51,7 +51,7 @@ function front(screen=0,index=0,level=0){
   chooseFirstAct(box);add("单人模式",()=>front(2),"primary");add("自定义模式",null);contentOption(box);add("返回",()=>front());return
  }
  const [name,icon,color,hp,relic,desc]=roster[index];
- box.innerHTML='<h2>选择角色</h2><div class="seal"><span>'+icon+'</span></div><h1>'+name+'</h1><p>'+(hp?"♥　"+hp:"暂未开放")+'</p><div class="lore"><b>'+(relic||"未解锁")+'</b><br>'+(desc||"当前版本开放铁甲战士和静默猎手")+'</div><div id="portraits"></div><div id="ascent"></div>';
+ box.innerHTML='<h2>选择角色</h2><div class="seal"><span>'+icon+'</span></div><h1>'+name+'</h1><p>'+(hp?"♥　"+hp:"暂未开放")+'</p><div class="lore"><b>'+(relic||"未解锁")+'</b><br>'+(desc||"当前版本开放铁甲战士、静默猎手和储君")+'</div><div id="portraits"></div><div id="ascent"></div>';
  roster.forEach(([label,mark,tint],i)=>{
   const b=button(el("portraits"),mark,()=>front(2,i,level));b.style.setProperty("--badge",tint);
   b.setAttribute("aria-pressed",String(i===index));b.setAttribute("aria-label",label);
@@ -60,11 +60,11 @@ function front(screen=0,index=0,level=0){
  const a=el("ascent");button(a,"‹",()=>front(2,index,level-1)).disabled=!level;
  const n=document.createElement("b");n.textContent="进阶　A"+level;a.append(n);
  button(a,"›",()=>front(2,index,level+1)).disabled=level===10;
- const unlocked=index===1?silentHighest:highestAsc,locked=level>unlocked;
+ const unlocked=index===2?regentHighest:index===1?silentHighest:highestAsc,locked=level>unlocked;
  const note=document.createElement("p");note.className="ascNote";note.textContent=levels[level].join(" · ")+(level>1?"（含此前进阶）":"");box.append(note);
- const launch=practice=>{setRole(index===1?'Silent':'Ironclad');selectedAsc=level;testAsc=practice;panel.hidden=true;fresh()};
- add(index>1?"暂未开放":locked?"通关 A"+(level-1)+" 解锁":"出发 · "+(firstAct==="underdocks"?"暗港":"密林")+" A"+level,index>1||locked?null:()=>launch(false),"primary");
- if(index<2&&locked)add("测试 A"+level+" · 不解锁进阶",()=>launch(true));
+ const launch=practice=>{setRole(index===2?"Regent":index===1?'Silent':'Ironclad');selectedAsc=level;testAsc=practice;panel.hidden=true;fresh()};
+ add(index>2?"暂未开放":locked?"通关 A"+(level-1)+" 解锁":"出发 · "+(firstAct==="underdocks"?"暗港":"密林")+" A"+level,index>2||locked?null:()=>launch(false),"primary");
+ if(index<3&&locked)add("测试 A"+level+" · 不解锁进阶",()=>launch(true));
  add("返回",()=>front(1))
 }
 function inspectBox(title,text,opts){

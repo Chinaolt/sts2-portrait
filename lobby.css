@@ -81,3 +81,8 @@ dialog{max-width:min(96vw,460px);overflow-wrap:anywhere}
 #portraits{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 #portraits button{width:100%;min-width:0;padding-inline:0}
 #trinkets,#belt,#pending{overscroll-behavior-inline:contain}
+
+#stars{color:#ffce69;text-shadow:0 0 7px #ffc65255;white-space:nowrap}
+#self:has(#stars:not([hidden])){font-size:clamp(11px,3.5vw,15px);gap:2px}
+.frame.starCard .cap em,#cards .starCard.fold .cap em{background:#3b2656;color:#ffda7d;box-shadow:0 0 0 1px #eeb55a;font-size:10px;width:auto;min-width:19px;padding:0 1px;border-radius:8px}
+.frame.mixedFee .cap em,#cards .mixedFee.fold .cap em{font-size:9px;letter-spacing:-.6px}

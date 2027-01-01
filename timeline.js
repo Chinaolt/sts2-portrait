@@ -71,7 +71,7 @@ function speedButton(){
  }
 }
 speedButton();
-function drawHand(ids,keys,final=false,costs=[],gold=[]){
+function drawHand(ids,keys,final=false,costs=[],gold=[],starFees=[]){
  const box=el("cards"),old=new Map([...box.children].map(b=>[b.dataset.uid,b]));
  if(!box.children.length)box.textContent="";
  keys.forEach((key,i)=>{
@@ -89,6 +89,7 @@ function drawHand(ids,keys,final=false,costs=[],gold=[]){
   const plus=key.endsWith("+"),id=plain(key);
   const txt={Pyre:"能量 +"+(plus?2:1),MasterOfStrategy:"抽 "+(plus?4:3),BattleTrance:"抽 "+(plus?4:3),Inflame:"力量 "+(plus?3:2),DemonForm:"力量 "+(plus?4:3),Barricade:"留格挡"};
   if(d[3]!=="—"&&costs[i])d[3]=costs[i];
+  if(starFees[i]==="X"||Number(starFees[i])>=0)d[8]=starFees[i];
   frame(btn,d,txt[id]||(d[3]==="—"?"不可打出":d[7]||tiers[d[1]]||d[0]));
   if(playerState[4]?.includes("HexPower")&&!["Dazed","Clumsy","AscendersBane"].includes(id)){
    const badge=document.createElement("span");badge.className="hexTag";badge.textContent="虚无";btn.append(badge)

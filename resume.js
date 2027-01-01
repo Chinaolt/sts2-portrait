@@ -6,9 +6,18 @@ function gameRandom(){
 }
 let highestAsc=0;
 try{highestAsc=Number(androidGame?localStorage.ascUnlocked:desktopSlot(undefined,"/asc"))||0}catch{}
+let regentHighest=0;
+try{regentHighest=Number(androidGame?localStorage.regentAsc:desktopSlot(undefined,"/regentAsc"))||0}catch{}
 let silentHighest=0;
 try{silentHighest=Number(androidGame?localStorage.silentAsc:desktopSlot(undefined,"/silentAsc"))||0}catch{}
 function unlockAsc(){
+ if(isRegent()){
+  if(run.practice||asc()<regentHighest)return;
+  regentHighest=Math.min(10,asc()+1);
+  try{if(androidGame)localStorage.regentAsc=regentHighest;else desktopSlot(String(regentHighest),"/regentAsc")}catch(e){console.error(e)}
+  return
+ }
+
  if(isSilent()){
   if(run.practice||asc()<silentHighest)return;
   silentHighest=Math.min(10,asc()+1);
@@ -60,7 +69,7 @@ function recordAction(cmd){
  try{localStorage.setItem("pending075",reportText("结算中断，未收到完成信号"))}catch{}
 }
 function reportText(reason){
- return JSON.stringify({version:"0.9.6",act:run?.act||1,firstAct:run?.firstAct||"forest",chapter:run?.chapter,room:current,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
+ return JSON.stringify({version:"0.9.7",act:run?.act||1,firstAct:run?.firstAct||"forest",chapter:run?.chapter,room:current,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
 }
 function logFault(err){
  lastFault=reportText(String(err)+"\n"+(err?.stack||""));

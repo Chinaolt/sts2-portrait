@@ -35,7 +35,7 @@ s=s[:s.index(" static int Main")]+''' static string command;
  }
 }'''
 Path('Mobile/Bridge.cs').write_text(s,encoding='utf8')
-subprocess.run(['dotnet',str(sdk),'/nologo','/target:library','/unsafe','/nowarn:SYSLIB0050','/out:Mobile/assets/Bridge.dll',*['/r:'+str(f) for f in (ref/'ref/net9.0').glob('*.dll')],*['/analyzer:'+str(f) for f in (ref/'analyzers/dotnet/cs').glob('Microsoft.Interop*.dll')],'Mobile/Bridge.cs'],check=True)
+subprocess.run(['dotnet',str(sdk),'/nologo','/target:library','/r:Lite/sts2.dll','/unsafe','/nowarn:SYSLIB0050','/out:Mobile/assets/Bridge.dll',*['/r:'+str(f) for f in (ref/'ref/net9.0').glob('*.dll')],*['/analyzer:'+str(f) for f in (ref/'analyzers/dotnet/cs').glob('Microsoft.Interop*.dll')],'Mobile/Bridge.cs'],check=True)
 rt=Path('engine9/runtimes/browser-wasm')
 for f in [rt/"native/System.Private.CoreLib.dll",*(rt/'lib/net9.0').glob('*.dll'),*Path('Lite').glob('*.dll'),*(rt/'native').glob('dotnet*.js'),rt/'native/dotnet.native.wasm']:
  shutil.copyfile(f,p/f.name)

@@ -1,8 +1,8 @@
 状态ID,名称,描述,备注
-BlackHolePower,黑洞,当前战斗中的状态。,待补充
-ChildOfTheStarsPower,群星之子,当前战斗中的状态。,待补充
+BlackHolePower,黑洞,每当你获得或花费辉星时，对所有敌人造成#点伤害。,
+ChildOfTheStarsPower,群星之子,你每花费1点辉星，获得#点格挡。,
 CompostPower,堆肥,当前战斗中的状态。,待补充
-GenesisPower,创世纪,当前战斗中的状态。,待补充
+GenesisPower,创世纪,在你的回合开始时，获得#点辉星。,
 MockCloneCardsOnPlayPower,Mock Clone Cards on Play,当前战斗中的状态。,待补充
 MockDoNotScaleInMultiplayerPower,Mock Do Not Scale in Multiplayer,当前战斗中的状态。,待补充
 MockExtraTurnPower,Mock Extra Turn,当前战斗中的状态。,待补充
@@ -20,8 +20,8 @@ MockScaleInMultiplayerPower,Mock Scale in Multiplayer,当前战斗中的状态�
 MockUnhittablePower,Mock Unhittable,当前战斗中的状态。,待补充
 ReservesPower,储备,当前战斗中的状态。,待补充
 SoulboundPower,灵魂绑定,当前战斗中的状态。,待补充
-StarNextTurnPower,下回合辉星,当前战斗中的状态。,待补充
-TheSealedThronePower,封印王座,当前战斗中的状态。,待补充
+StarNextTurnPower,下回合辉星,在下个回合开始时，获得#点辉星。,
+TheSealedThronePower,封印王座,每当你打出一张牌，获得#点辉星。,
 ColossusPower,巨像,# 回合内，你从易伤敌人处受到的伤害减少 50%。,动态
 DexterityPower,敏捷,{增减}从卡牌中获得的格挡值 {绝对值} 点。,动态
 FrailPower,脆弱,# 回合内，从卡牌中获得的格挡值减少 25%。,动态

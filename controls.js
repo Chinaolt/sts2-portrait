@@ -27,7 +27,7 @@ function shortPower(name,n,count){
 function numbers(target){
  [...el("cards").children].forEach((b,i)=>{
   const row=stats[i];if(!row||row==="-")return;
-  const key=hand[i],text=card(key)[4],all=text.includes("所有敌人")||text.includes("全体敌人");
+  const key=hand[i],text=plain(key)==="SovereignBlade"&&playerState[4]?.includes("SeekingEdgePower")?"对所有敌人"+card(key)[4]:card(key)[4],all=text.includes("所有敌人")||text.includes("全体敌人");
   const focus=target>=0?target:all&&foes.length===1?0:-1;
   let desc=text;
   const labels=row.split(";").map(part=>{
@@ -92,7 +92,7 @@ async function replay(sequence,previous,log){
  }
  }finally{el("fight").inert=prior}
 }
-const props={hp:"当前生命",max:"生命上限",block:"格挡",energy:"能量",StrengthPower:"力量",DexterityPower:"敏捷",VulnerablePower:"易伤",WeakPower:"虚弱",FrailPower:"脆弱",ArtifactPower:"人工制品",BarricadePower:"壁垒",DemonFormPower:"恶魔形态",PyrePower:"薪火之源",ThornsPower:"荆棘",NoDrawPower:"无法抽牌"};
+const props={hp:"当前生命",max:"生命上限",block:"格挡",energy:"能量",stars:"辉星",StrengthPower:"力量",DexterityPower:"敏捷",VulnerablePower:"易伤",WeakPower:"虚弱",FrailPower:"脆弱",ArtifactPower:"人工制品",BarricadePower:"壁垒",DemonFormPower:"恶魔形态",PyrePower:"薪火之源",ThornsPower:"荆棘",NoDrawPower:"无法抽牌"};
 function listOptions(id,values,prefer){
  const node=el(id);node.replaceChildren();
  for(const [key,label] of values)node.add(new Option(label,key));
@@ -121,12 +121,12 @@ function showDevTab(statsTab){
 }
 function propList(){
  const enemy=+val("subject")>0;
- listOptions("prop",Object.entries(props).filter(([key])=>!inFight()?["hp","max"].includes(key):!enemy||!["energy","PyrePower","NoDrawPower","BarricadePower","DemonFormPower"].includes(key)),val("prop"));readProp()
+ listOptions("prop",Object.entries(props).filter(([key])=>!inFight()?["hp","max"].includes(key):!enemy||!["energy","stars","PyrePower","NoDrawPower","BarricadePower","DemonFormPower"].includes(key)),val("prop"));readProp()
 }
 function readProp(){
  const id=+val("subject"),k=val("prop"),f=foes[id-1];
  const a=!inFight()?[run.hp,run.max,0,0,""]:id===0?playerState:[+f[1],+f[2],+f[3],0,f[4]];
- const current={hp:a[0],max:a[1],block:a[2],energy:a[3]}[k]??Object.fromEntries(a[4].split(/[,;]/).map(x=>x.split(":")))[k]??0;
+ const current={hp:a[0],max:a[1],block:a[2],energy:a[3],stars:a[5]}[k]??Object.fromEntries(a[4].split(/[,;]/).map(x=>x.split(":")))[k]??0;
  el("value").min=["hp","max"].includes(k)?1:0;el("value").max=k==="hp"?a[1]:1000;
  el("value").value=current;
  set("devInfo","当前"+props[k]+"　"+current+"\n"+(k.endsWith("Power")?"填 0 移除状态。施加减益会受人工制品影响。":"设置绝对值。当前生命不能超过生命上限。"))
