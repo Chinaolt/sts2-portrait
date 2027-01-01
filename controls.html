@@ -1,0 +1,22 @@
+<svg id="arrow" hidden xmlns="http://www.w3.org/2000/svg"><defs><marker id="tip" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto"><path d="M0 0L6 3L0 6L1.4 3Z" fill="#ffd573"/></marker></defs><path id="curve" fill="none" stroke="#ffd573" stroke-width="4" stroke-linecap="round" marker-end="url(#tip)"/></svg>
+<dialog id="dev">
+ <div class="bar"><b>开发者模式</b><button onclick="el('dev').close()">返回</button></div>
+ <div class="devbody">
+ <div id="devTabs"><button id="editCards">卡牌</button><button id="editStats">数值与状态</button></div>
+ <div id="devCards">
+ <label>修改范围<select id="zone"></select></label>
+ <label>印卡<select id="printKey"></select></label>
+ <button id="printCard">添加卡牌</button>
+ <label>已有卡牌<select id="editKey"></select></label>
+ <div class="line"><button id="up">强化</button><button id="down">降级</button><button id="delete">删除</button></div>
+ </div>
+ <div id="devStats" hidden>
+ <label>对象<select id="subject"></select></label>
+ <label>属性或状态<select id="prop"></select></label>
+ <label>设为<input id="value" type="number" inputmode="numeric" min="0" max="1000" step="1"></label>
+ <button id="apply">应用数值</button>
+ </div>
+ <p id="devInfo" role="status"></p>
+ <button id="practice">独立试牌与遭遇测试</button>
+ </div>
+</dialog>

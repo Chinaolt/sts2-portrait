@@ -28,10 +28,10 @@ try:
   tap(".aim");tap("#end")
   assert page.locator("#turn").inner_text().endswith("2")
   page.reload();page.locator("#route button").first.wait_for()
-  tap("#lab");tap("#options button");tap("#options button")
+  tap("#lab");tap("#practice");tap("#options button");tap("#options button")
   tap(".card");tap(".foe")
   assert page.locator('#discard b').inner_text()=="2"
-  tap("#cycle button:last-child");tap("#lab");tap("#options button:nth-child(2)");tap("#options button:nth-child(13)")
+  tap("#cycle button:last-child");tap("#lab");tap("#practice");tap("#options button:nth-child(2)");tap("#options button:nth-child(13)")
   page.screenshot(path="../group.png")
   assert page.locator(".foe").count()==4
   tap("#status");assert page.locator("#details section").count()==5

@@ -142,7 +142,7 @@ for(const [i,data] of samples.entries()){
  const b=document.createElement("button");frame(b,data);
  b.onclick=()=>{
   const card=document.createElement("div");set("caption",frame(card,data));el("large").replaceChildren(card);
-  set("description",data[4]);el("focus").showModal()
+  set("description",data[4]+(changes[data[5]]?"\n强化后 · "+changes[data[5]][0]+" 费　"+changes[data[5]][1]:""));el("focus").showModal()
  };el("samples").append(b)
 }
 el("openBook").onclick=()=>el("book").showModal();

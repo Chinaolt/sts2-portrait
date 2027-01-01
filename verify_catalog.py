@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parent
 os.chdir(root/"Lite")
 s=Path("portrait.html").read_text(encoding="utf8")
 cards=json.loads(s.split("const samples=",1)[1].split(";",1)[0])
-assert len(cards)==len(set(c[5] for c in cards))==16
+assert len(cards)==len(set(c[5] for c in cards))==18
 src=(root/"CardCheck.cs").read_text().split('  bool ok=Step("Battle"')[0]+"""
   var ct=T("Models.CardModel");
   foreach(var c in ((IEnumerable)Call("Models.ModelDb","get_All")).Cast<object>().Where(c=>ct.IsInstanceOfType(c))){

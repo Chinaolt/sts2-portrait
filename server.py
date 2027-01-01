@@ -5,6 +5,15 @@ os.chdir(Path(__file__).resolve().parent)
 import re
 encounters=['FuzzyWurmCrawlerWeak', 'NibbitsWeak', 'ShrinkerBeetleWeak', 'SlimesWeak', 'CubexConstructNormal', 'FlyconidNormal', 'FogmogNormal', 'InkletsNormal', 'MawlerNormal', 'NibbitsNormal', 'OvergrowthCrawlers', 'RubyRaidersNormal', 'SlimesNormal', 'SlitheringStranglerNormal', 'SnappingJaxfruitNormal', 'VineShamblerNormal', 'BygoneEffigyElite', 'ByrdonisElite', 'PhrogParasiteElite', 'CeremonialBeastBoss', 'TheKinBoss', 'VantomBoss']
 cards=['Anger', 'Feed', 'Bludgeon', 'ShrugItOff', 'Impervious', 'BattleTrance', 'DemonForm', 'Barricade', 'Inflame', 'Clash', 'SpoilsMap', 'MasterOfStrategy', 'FlashOfSteel', 'Wound', 'Shiv', 'Injury', 'Bash', 'DefendIronclad', 'StrikeIronclad']
+cards+=["PommelStrike","Pyre","Dazed","Infection","Slimed"]
+def legal(key):
+ return key in cards or key.endswith("+") and key[:-1] in cards and key[:-1] not in ("Wound","SpoilsMap","Injury","Dazed","Infection","Slimed")
+def dev(action):
+ f=action.split(",")
+ if len(f)<3 or f[0]!="dev":return False
+ if f[1]=="add":return len(f)==3 and legal(f[2])
+ if f[1] in ("up","down","delete"):return len(f)==3 and len(f[2])==1 and f[2].isdigit()
+ return len(f)==4 and f[1] in ("hp","max","energy","block","StrengthPower","DexterityPower","VulnerablePower","WeakPower","FrailPower","ArtifactPower","BarricadePower","DemonFormPower","PyrePower","NoDrawPower") and f[2].isdigit() and len(f[2])==1 and f[3].isdigit() and len(f[3])<=4 and int(f[3])<=1000
 proc=None
 def stop():
  global proc
@@ -48,10 +57,10 @@ class Page(BaseHTTPRequestHandler):
    return self.send(b"\n".join(x[5:] for x in data.stdout.splitlines() if x.startswith(b"NODE ")),"text/plain")
   if "|" in action:
    fields=action.split("|")
-   if len(fields)!=4 or fields[0] not in encounters or not all(v in cards for v in fields[1].split(",")) or not all(v.isdigit() and len(v)<=4 for v in fields[2:]) or not 0<int(fields[2])<=int(fields[3])<=1000:return self.send_error(400)
+   if len(fields)!=4 or fields[0] not in encounters or not all(legal(v) for v in fields[1].split(",")) or not all(v.isdigit() and len(v)<=4 for v in fields[2:]) or not 0<int(fields[2])<=int(fields[3])<=1000:return self.send_error(400)
    start()
    proc.stdin.write(action+"\n");proc.stdin.flush()
-  elif re.fullmatch(r"end|[0-9],[0-9]",action) and proc and proc.poll() is None:
+  elif (dev(action) or re.fullmatch(r"end|[0-9],[0-9]",action)) and proc and proc.poll() is None:
    proc.stdin.write(action+"\n");proc.stdin.flush()
   else:return self.send_error(409)
   try:frame=events.get(timeout=10)

@@ -28,10 +28,10 @@ try:
   tap(".aim");tap("#end")
   assert page.locator("#turn").inner_text().endswith("2")
   page.reload();page.locator("#route button").first.wait_for()
-  tap("#lab");tap("#options button");tap("#options button")
+  tap("#lab");tap("#practice");tap("#options button");tap("#options button")
   tap(".card");tap(".foe")
   assert page.locator('#discard b').inner_text()=="2"
-  tap("#cycle button:last-child");tap("#lab");tap("#options button:nth-child(2)");tap("#options button:nth-child(13)")
+  tap("#cycle button:last-child");tap("#lab");tap("#practice");tap("#options button:nth-child(2)");tap("#options button:nth-child(13)")
   page.screenshot(path="../group.png")
   assert page.locator(".foe").count()==4
   tap("#status");assert page.locator("#details section").count()==5
@@ -39,7 +39,7 @@ try:
   page.reload()
   page.locator("#route button").first.wait_for()
   # Use an isolated high-damage fixture to cover room transitions independently of player skill.
-  page.evaluate("run.deck=Array(10).fill('Bludgeon');run.hp=run.max=900")
+  page.evaluate("replay=async()=>{};run.deck=Array(10).fill('Bludgeon');run.hp=run.max=900")
   for step in range(17):
    if page.evaluate("run.finished"):break
    page.evaluate("""() => {
@@ -54,7 +54,7 @@ try:
      title=page.locator("#title").inner_text()
      print(step+2,title)
      assert "未能" not in title
-     if "商人" in title or "战斗胜利" in title:tap("#options button:last-child")
+     if "商人" in title or "战斗胜利" in title or "休息处" in title:tap("#options button:last-child")
      elif "宝箱" in title:tap("#options button:nth-child(2)")
      else:tap("#options button")
      break
@@ -68,4 +68,5 @@ try:
   browser.close()
 finally:
  subprocess.run(["taskkill","/PID",str(s.pid),"/T","/F"],capture_output=True)
+
 
