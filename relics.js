@@ -31,7 +31,7 @@ function relicBook(){
  function gallery(rank){
   menu("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- menu("我的遗物 · "+run.owned.length,"v0.7.1　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ menu("我的遗物 · "+run.owned.length,"v0.7.2　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -106,7 +106,7 @@ function neow(){
  menu("涅奥 · 第一幕","初始遗物　燃烧之血 · 战斗胜利回复 6 点生命。\n选择一件涅奥遗物。首领为"+names[pool.indexOf(run.boss)]+"。",[...ids.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),["直接进入密林",finish]])
 }
 function attach(k,tag){return plain(k)+"@"+tag+(k.endsWith("+")?"+":"")}
-function offer(title,list,next,info=""){
+function prepareOffer(list){
  const i=has("WingCharm")?Math.floor(Math.random()*list.length):-1;
  const silver=has("SilverCrucible")&&run.silver>0;
  const keys=list.map((d,j)=>{
@@ -117,6 +117,12 @@ function offer(title,list,next,info=""){
  run.glam=false;
  const eggs=["MoltenEgg","ToxicEgg","FrozenEgg"].filter(has).map(relicName);
  const note=silver?"白银熔炉 · 本组升级，剩余 "+run.silver+" 次":battleStart?.perfect?"熔岩灯 · 无伤升级":eggs.length?"分类升级 · "+eggs.join("、"):"";
+ return {keys,note}
+}
+function offer(title,list,next,info=""){
+ return showOffer(title,prepareOffer(list),next,info)
+}
+function showOffer(title,{keys,note},next,info=""){
  menu(title,[info,note,"选择一张加入牌组 · 长按查看详情"].filter(Boolean).join("\n"),[["跳过",next,"secondary"]]);
  const row=document.createElement("div");row.className="rewardRow";
  el("options").prepend(row);

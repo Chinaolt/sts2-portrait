@@ -75,9 +75,9 @@ function drawHand(ids,keys,final=false,costs=[],gold=[]){
   let btn=old.get(uid);
   if(btn&&btn.dataset.key!==key){btn.remove();btn=null}
   if(!btn){
-   btn=button(box,"",()=>select(+btn.dataset.slot),"card");
+   btn=button(box,"",()=>armNode(btn),"card");
    btn.dataset.uid=uid;btn.dataset.key=key;
-   longPress(btn,key);bindDrag(btn)
+   longPress(btn,key);bindQuickCard(btn)
   }
   old.delete(uid);btn.dataset.slot=i;
   if(box.children[i]!==btn)box.insertBefore(btn,box.children[i]||null);
@@ -92,6 +92,6 @@ function drawHand(ids,keys,final=false,costs=[],gold=[]){
   if(d[2].length>3)btn.querySelector("b").style.fontSize="clamp(10px,20cqw,14px)";
   btn.classList.toggle("unplayable",final&&allowed[i]!=="1")
  });
- old.forEach(btn=>btn.remove());layoutHand(-1);
+ old.forEach(btn=>btn.remove());layoutHand(-1);if(accepting&&!final){showAim();refreshPending()}
  if(!keys.length&&final)set("cards","手牌已空")
 }

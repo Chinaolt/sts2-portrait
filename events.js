@@ -38,7 +38,7 @@ function afterFight(){
  if(run.relics.includes("天选芝士"))gainMax(1);
  if(run.ember)run.ember--;run.badTea=run.bone=false;
  if(run.deck.includes("Guilty")&&--run.guilt===0)run.deck.splice(run.deck.indexOf("Guilty"),1);
- if(run.potions.length<slots()&&(has("WhiteBeastStatue")||Math.random()<.4))run.potions.push(pick(commonPotions))
+ return has("WhiteBeastStatue")||Math.random()<.4?pick(commonPotions):null
 }
 function eligible(id){
  const r=run,d=r.deck;

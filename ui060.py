@@ -30,7 +30,7 @@ try:
    assert page.evaluate("hand.length===5&&playerState[3]===3")
    tap("#self");tap("#sortBar button:nth-child(3)");tap('#list [data-pos="3"]')
    page.locator("#pickCards").tap()
-   page.wait_for_function("playback.active&&busy&&el('fight').inert")
+   page.wait_for_function("playback.active&&busy&&accepting&&!el('fight').inert")
    page.wait_for_function("!busy")
    assert page.evaluate("eye.querySelector('small').textContent.includes('8×2')&&eye===el('cards').children[1]&&enemy===el('foes').firstChild&&eye.classList.contains('condition')&&document.querySelectorAll('.card.condition').length>=2")
    if key=='BurningPact+':page.screenshot(path="../gold060.png")

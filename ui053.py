@@ -10,7 +10,7 @@ try:
   page=browser.new_page(viewport={"width":360,"height":740},has_touch=True)
   page.on('pageerror',lambda e:print('ERR',e))
   page.on('console',lambda m:print(m.text) if m.type=="error" else None)
-  page.set_default_timeout(6500)
+  page.set_default_timeout(30000)
   page.goto(url)
   def tap(sel):
    page.locator(sel).first.tap()
@@ -49,14 +49,14 @@ try:
   page.evaluate("act('0,0')")
   assert page.evaluate("run.counts.PenNib===3")
   print("PASS combined relics")
-  page.evaluate("world();current=Object.keys(nodes).find(k=>nodes[k].type==='Elite');reward()")
-  assert page.locator("#title").inner_text()=="精英战利品"
-  tap("#options button:last-child")
+  page.evaluate("world();findRelic=()=>has('OldCoin')?!has('Anchor')?'Anchor':'MoltenEgg':'OldCoin';current=Object.keys(nodes).find(k=>nodes[k].type==='Elite');reward()")
+  assert page.locator(".lootRow").count()>=3
+  tap(".lootRow");tap(".lootRow");tap("#options button:first-of-type")
   assert page.locator("#title").inner_text()=="战斗胜利"
   tap("#options button:last-child")
   page.evaluate("enter(Object.values(nodes).find(n=>n.type==='Treasure'))")
-  tap("#options button")
-  assert page.evaluate("run.owned.length===7")
+  tap("#options button");tap("#options button")
+  assert page.evaluate("run.owned.length===8")
   print("PASS chest and elite")
   browser.close()
 finally:

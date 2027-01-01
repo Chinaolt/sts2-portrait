@@ -55,7 +55,7 @@ try:
      print(step+2,title)
      assert "未能" not in title
      if "商人" in title or "战斗胜利" in title or "休息处" in title:tap("#options button:last-child")
-     elif "宝箱" in title:tap("#options button:first-child")
+     elif "宝箱" in title:tap("#options button:first-of-type")
      else:tap("#options button:enabled")
      if page.evaluate("run.path.length")>=step+2:break
      continue

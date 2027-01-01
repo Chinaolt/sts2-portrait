@@ -49,7 +49,7 @@ for(const name of ["pointerup","pointercancel"])document.addEventListener(name,e
 },true);
 document.addEventListener("click",e=>{if(e.target.closest(".powerChip")){e.preventDefault();e.stopImmediatePropagation()}},true);
 async function burnGroup(group){
- const speed=playback.speed/2;
+ const speed=playback.speed/(2*.7);
  {
   const batch=group,cols=Math.min(batch.length,Math.max(3,Math.ceil(Math.sqrt(batch.length)))),rows=Math.ceil(batch.length/cols);
   await Promise.all(batch.map(async([,key,id],i)=>{
