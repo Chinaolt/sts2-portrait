@@ -48,5 +48,6 @@ function dockTrials(){
  ...tidePool.map((id,i)=>[(i<3?"前哨":i<12?"普通":i<15?"精英":"首领")+" · "+tideName(id)+(tideNames[id+"_1"]&&i!==16?"、"+tideNames[id+"_1"]:""),()=>fight(id,true,shuffle(run.deck))]),back])
 }
 function applyTheme(){
+ document.querySelector("main").classList.toggle("underdocks",sandbox?!!dockEncounters[currentMob]:isDocks());
  document.querySelector("main").classList.toggle("tide",isPort()||sandbox&&currentMob.startsWith("Tide"))
 }

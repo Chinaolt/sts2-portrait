@@ -19,7 +19,7 @@ s=s[:s.index(" static int Main")]+''' static string command;
   try{
    if(game==null && Init()!=0)throw new Exception("Engine init");
    command=data;
-   if(data=="map"||data=="hive"||data=="glory"){hiveMap=data=="hive";gloryMap=data=="glory";mapText.Clear();Map();return mapText.ToString();}
+   if(data=="map"||data=="underdocks"||data=="hive"||data=="glory"){docksMap=data=="underdocks";hiveMap=data=="hive";gloryMap=data=="glory";mapText.Clear();Map();return mapText.ToString();}
    if(data.Contains("|")){
     var m=Method(T("Runs.RunState"),"CreateForTest",7);
     battle=Battle(NewBattle(m,data)).GetEnumerator();
@@ -61,8 +61,8 @@ function warm(){
 }
 setTimeout(()=>{if(!engine)warm()},150);
 async function post(data){
- const starts=data.includes("|")||data==="map"||data==="hive"||data==="glory";
- if(starts)document.body.dataset.loading=data==="glory"?"生成荣耀地图…":data==="hive"?"生成巢穴地图…":data==="map"?"生成密林地图…":"进入战斗…";
+ const starts=data.includes("|")||data==="map"||data==="hive"||data==="glory"||data==="underdocks";
+ if(starts)document.body.dataset.loading=data==="underdocks"?"生成暗港地图…":data==="glory"?"生成荣耀地图…":data==="hive"?"生成巢穴地图…":data==="map"?"生成密林地图…":"进入战斗…";
  try{
   if(!engine||starts&&used)warm();
   if(data.includes("|"))used=true;

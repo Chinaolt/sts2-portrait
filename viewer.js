@@ -14,7 +14,7 @@ function detail(k){
   set("caption",[data[0],data[7]||tiers[data[1]],data[3]==="—"?"不可打出":data[3]+" 费"].filter(Boolean).join(" · "));
   set("description",detailText[plain(key)+(key.endsWith("+")?"+":"")]||data[4]);
   const tag=enchantKey(key);
-  const text={PerfectFit:"洗牌时放到抽牌堆顶。",Adroit:"获得 1 点格挡。",Momentum:"本场战斗中，每次打出后伤害增加 5 点。",Sharp:"伤害增加 2 点。",Sharp3:"伤害增加 3 点。",Nimble:"格挡增加 2 点。",Swift:"每场首次打出时抽 2 张牌。",Swift1:"每场首次打出时抽 1 张牌。",Sown:"每场首次打出时获得 1 点能量。",Slither:"抽到时费用随机变为 0 到 3。",RoyallyApproved:"固有、保留。",Glam:"每场战斗可以重放一次。"};
+  const text={Steady:"保留。",Spiral:"额外打出一次。",PerfectFit:"洗牌时放到抽牌堆顶。",Adroit:"获得 1 点格挡。",Momentum:"本场战斗中，每次打出后伤害增加 5 点。",Sharp:"伤害增加 2 点。",Sharp3:"伤害增加 3 点。",Nimble:"格挡增加 2 点。",Swift:"每场首次打出时抽 2 张牌。",Swift1:"每场首次打出时抽 1 张牌。",Sown:"每场首次打出时获得 1 点能量。",Slither:"抽到时费用随机变为 0 到 3。",RoyallyApproved:"固有、保留。",Glam:"每场战斗可以重放一次。"};
   set("enchantInfo",tag?(enchantNames[tag]||tag)+" · "+(text[tag]||""):"")
  }
  toggle.onchange=display;display();

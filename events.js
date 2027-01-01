@@ -1,10 +1,10 @@
-const events={...glory.Events,...hive.Events,
+const events={...underdocks.Events,...glory.Events,...hive.Events,
  AromaOfChaos:"混沌芳香",ByrdonisNest:"多尼斯异鸟巢",DenseVegetation:"茂密的植被",JungleMazeAdventure:"丛林迷宫奇遇",LuminousChoir:"冷光合唱团",MorphicGrove:"变形灵林谷",SapphireSeed:"蓝宝石种子",SunkenStatue:"沉没雕像",TabletOfTruth:"真理石板",UnrestSite:"无休之处",Wellspring:"泉水",WhisperingHollow:"低语空谷",WoodCarvings:"木雕",
  BrainLeech:"脑蛭",RoomFullOfCheese:"满屋芝士",SelfHelpBook:"自助指南",SlipperyBridge:"滑脚木桥",TeaMaster:"茶艺大师",TheFutureOfPotions:"药水的未来？",TheLegendsWereTrue:"传说是真的",ThisOrThat:"这个还是那个？"
 };
 const potions={StrengthPower:["力量药水",2,0],block:["格挡药水",12,0],DexterityPower:["敏捷药水",2,1],energy:["能量药水",2,1],ArtifactPower:["远古药水",1,2]};
 const commonPotions=Object.keys(potions);
-potions.PotionShapedRock=["药水形状的石头",15,0];potions.Ambergris=["龙涎香",50,2];
+potions.GlowwaterPotion=["发光水",10,0];potions.PotionShapedRock=["药水形状的石头",15,0];potions.Ambergris=["龙涎香",50,2];
 function drink(i){
  const k=run.potions[i];
  const n=({block:playerState[2],energy:playerState[3]})[k]??Number(Object.fromEntries(split(playerState[4]).map(x=>x.split(":")))[k]||0);
@@ -36,11 +36,15 @@ function startBuffs(frame){
 function afterFight(){
  if(run.relics.includes("天选芝士"))gainMax(1);
  if(run.ember)run.ember--;run.badTea=run.bone=false;
- if(run.deck.includes("Guilty")&&--run.guilt===0)run.deck.splice(run.deck.indexOf("Guilty"),1);
+ if(run.deck.includes("Guilty")&&--run.guilt===0)while(run.deck.includes("Guilty"))run.deck.splice(run.deck.indexOf("Guilty"),1);
  return has("WhiteBeastStatue")||gameRandom()<.4?pick(commonPotions):null
 }
 function eligible(id){
  const r=run,d=r.deck;
+ if(id==="WuppyInTrouble")return !has("Wuppy");
+ if(id==="DrowningBeacon")return !has("FresnelLens")&&r.max>13;
+ if(id==="EndlessConveyor")return r.gold>=120;
+ if(id==="WaterloggedScriptorium")return r.gold>=55;
  if(id==="Amalgamator")return ["StrikeIronclad","DefendIronclad"].some(k=>d.filter(c=>plain(c)===k).length>=2);
  if(id==="ZenWeaver")return r.gold>=25;
  if(id==="ColossalFlower"&&has("PollinousCore")||id==="LostWisp"&&has("LostWisp"))return false;
@@ -49,7 +53,7 @@ function eligible(id){
 function isBasic(k){return basic.includes(plain(k))}
 function changeable(k){return !["任务","诅咒","状态"].includes(card(k)[0])}
 function startEvent(id){
- const r=run,d=r.deck,available=Object.keys(events).filter(k=>!dockEvents[k]&&!hive.Events[k]&&!glory.Events[k]&&eligible(k));
+ const r=run,d=r.deck,available=Object.keys(events).filter(k=>!dockEvents[k]&&(!underdocks.Events[k]||k==="SunkenStatue")&&(!hive.Events[k]||k==="SunkenStatue")&&!glory.Events[k]&&eligible(k));
  id??=pick(available.filter(x=>!r.seen.includes(x)))||pick(available);
  r.seen.push(id);
  const title="？ "+events[id],info=()=>"生命 "+r.hp+" / "+r.max+"　金币 "+r.gold+"　药水 "+r.potions.length+"/"+slots();
@@ -109,6 +113,36 @@ function startEvent(id){
   }})
  }
  switch(id){
+ case "AbyssalBaths":{
+  function soak(n){show([["最大生命 +2，受到"+n+"点伤害",()=>{gainMax(2);pay(n,()=>soak(n+1))()}],n===3?["回复10点生命",()=>{heal(10);done()}]:["离开",done]])}
+  return soak(3)
+ }
+ case "DrowningBeacon":return show([["获得发光水 · 消耗手牌并抽10张",()=>{if(r.potions.length<slots()){r.potions.push("GlowwaterPotion");return done()}show([...r.potions.map((k,i)=>["替换"+potions[k][0],()=>{r.potions[i]="GlowwaterPotion";done()}]),["放弃",done]])}],["失去13最大生命，获得菲涅耳透镜",r.max>13?()=>{gainMax(-13);grant("FresnelLens",done)}:null]]);
+ case "EndlessConveyor":{
+  function serve(prev=-1){
+   const foods=[["最大生命 +4",()=>gainMax(4)],["回复10生命",()=>heal(10)],["随机无色牌",()=>addCard(pick(samples.filter(c=>c[0]==="无色"))[5])],["获得疯狂进食",()=>addCard("FeedingFrenzy")],["随机升级一张牌",()=>randomUpgrade()],["变化一张随机牌",()=>{const i=pick(d.flatMap((k,j)=>changeable(k)?[j]:[]));if(i!=null)d[i]=pick(rewards.filter(c=>c[5]!==plain(d[i])))[5]}]];
+   const i=pick(foods.flatMap((_,j)=>j===prev?[]:[j]));
+   if(prev>=0&&gameRandom()<.05)return show([["获得75金币",()=>{coins(75);done()}]]);
+   show([["支付40金币 · "+foods[i][0],r.gold>=40?()=>{r.gold-=40;foods[i][1]();serve(i)}:null],["离开",done]])
+  }
+  return serve()
+ }
+ case "PunchOff":return show([["战斗 · 获取遗物和药水",()=>fight("PunchOffEventEncounter")],["获得受伤和随机遗物",()=>{addCard("Injury");relic()}]]);
+ case "SpiralingWhirlpool":return show([["回复"+Math.floor(r.max*.33)+"生命",()=>{heal(Math.floor(r.max*.33));done()}],enchant("Spiral","重放1",k=>["StrikeIronclad","DefendIronclad"].includes(plain(k))),["获得苦恼和随机遗物",()=>{addCard("Writhe");relic()}]]);
+ case "SunkenTreasury":return show([["小宝箱 · 60金币",()=>{coins(60);done()}],["大宝箱 · 333金币和贪婪",()=>{coins(333);add("Greed")}]]);
+ case "DoorsOfLightAndDark":return show([["移除一张牌",removeCards(1,0)],["升级一张牌",d.some(canUpgrade)?upgrade:null]]);
+ case "TrashHeap":return show([["失去8生命 · 获得旧日遗物",pay(8,()=>grant(pick(["MawBank","TheBoot","HandDrill","DreamCatcher","DarkstonePeriapt"].filter(k=>!has(k))),done))],["100金币 · 获得旧日卡牌",()=>{coins(100);add(pick(["Clash","Entrench","DualWield"].filter(k=>db[k])))}]]);
+ case "WaterfallOfObviousSecrets":return show([["获得黯淡匕首",()=>add("DingyDagger")],["70金币 · 随机稀有牌",r.gold>=70?()=>{r.gold-=70;add(pick(rewards.filter(c=>c[1]===2))[5])}:null],["获得两张愧疚和随机遗物",()=>{r.guilt=5;addCard("Guilty");addCard("Guilty");relic()}]]);
+ case "WaterloggedScriptorium":{
+  function steady(price,n){const ok=k=>changeable(k)&&!k.includes("@")&&!card(k)[4].includes("保留");
+   return [price+"金币 · 给"+n+"张牌附魔稳定",r.gold>=price&&d.filter(ok).length>=n?()=>{r.gold-=price;choose("获得保留",ok,i=>d[i]=attach(d[i],"Steady"),n)}:null]}
+  return show([["最大生命 +6",()=>{gainMax(6);done()}],steady(55,1),steady(120,2)])
+ }
+ case "WuppyInTrouble":{
+  const loss=Math.ceil(r.hp*.05);
+  function rescue(h){r.counts.Wuppy=h;grant("Wuppy",done)}
+  return show([["获得受伤 · 救下60生命的瓦皮",()=>{addCard("Injury");rescue(60)}],["失去"+loss+"生命 · 救下30生命的瓦皮",pay(loss,()=>rescue(30))],["获得随机药水",()=>potion()]])
+ }
  case "BattlewornDummy":return show(["75生命 · 随机药水","150生命 · 随机升级两张牌","300生命 · 随机遗物"].map((label,i)=>[label,()=>fight("BattlewornDummyEventV"+(i+1)+"Encounter")]));
  case "GraveOfTheForgotten":return show([[relicLabel("ForgottenSoul"),()=>grant("ForgottenSoul",done)]]);
  case "HungryForMushrooms":return show(["BigMushroom","FragrantMushroom"].map(k=>[relicLabel(k),()=>grant(k,done)]));

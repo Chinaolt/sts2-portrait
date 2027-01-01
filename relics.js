@@ -1,5 +1,5 @@
 const rankName={Event:"事件",Ancient:"古神",Starter:"初始",Common:"普通",Uncommon:"罕见",Rare:"稀有",Shop:"商店",Neow:"涅奥"};
-const tracked=["PenNib","HappyFlower","Pendulum","JossPaper","TuningFork","Nunchaku"];
+const tracked=["Wuppy","PenNib","HappyFlower","Pendulum","JossPaper","TuningFork","Nunchaku"];
 const has=k=>!!run?.owned?.includes(k);
 const relicName=k=>relicData[k][0];
 const relicLabel=k=>"◆ "+relicName(k)+" · "+rankName[relicData[k][1]]+"\n"+relicData[k][2];
@@ -13,7 +13,10 @@ function learned(k){
  return has(egg)&&canUpgrade(k)?k+"+":k
 }
 function addCard(k){
- run.deck.push(learned(k));
+ let next=learned(k);
+ if(has("FresnelLens")&&!next.includes("@")&&card(next)[4].includes("格挡")&&changeable(next))next=attach(next,"Nimble");
+ run.deck.push(next);
+ if(has("DarkstonePeriapt")&&card(k)[0]==="诅咒")gainMax(6);
  if(has("LuckyFysh"))coins(15);
  if(has("BookOfFiveRings")&&++run.books%5===0)heal(20)
 }
@@ -32,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.9.1　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.9.2　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -114,7 +117,7 @@ const negative="NeowsSacrifice CursedPearl PrecariousShears LargeCapsule HeftyTa
 const positive=Object.keys(relicData).filter(k=>relicData[k][1]==="Neow"&&!negative.includes(k));
 function neow(){
  const ids=[...shuffle(positive).slice(0,2),pick(negative)];
- menu("涅奥 · 第一幕","初始遗物　燃烧之血 · 战斗胜利回复 6 点生命。\n选择一件涅奥遗物。首领为"+names[pool.indexOf(run.boss)]+"。",[...ids.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),["直接进入密林",finish]])
+ menu("涅奥 · 第一幕","初始遗物　燃烧之血 · 战斗胜利回复 6 点生命。\n选择一件涅奥遗物。首领为"+tideName(run.boss)+"。",[...ids.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),[isDocks()?"直接进入暗港":"直接进入密林",finish]])
 }
 function attach(k,tag){return plain(k)+"@"+tag+(k.endsWith("+")?"+":"")}
 function prepareOffer(list){
@@ -152,7 +155,7 @@ function showOffer(title,{keys,note},next,info=""){
 }
 function repeatReward(n,room,next){if(!n)return next();offer("卡牌奖励",drops(room),()=>repeatReward(n-1,room,next))}
 function combatKeys(){
- return run.owned.filter(k=>relicData[k][3]&&!(k==="LizardTail"&&run.tailUsed)).map(k=>k+(tracked.includes(k)?":"+(run.counts[k]||0):"")).join(",")
+ return run.owned.filter(k=>(k!=="Wuppy"||run.counts.Wuppy>0)&&relicData[k][3]&&!(k==="LizardTail"&&run.tailUsed)).map(k=>k+(tracked.includes(k)?":"+(run.counts[k]||0):"")).join(",")
 }
 function recordRelics(fields){
  if(sandbox)return;
@@ -167,7 +170,7 @@ function shop(){
   const opts=[];
   function sell(label,base,fn,style="",ok=true){
    const p=shopPrice(base);
-   opts.push([p+" 金币　"+label,ok&&run.gold>=p?()=>{run.gold-=p;fn()}:null,style])
+   opts.push([p+" 金币　"+label,ok&&run.gold>=p?()=>{run.gold-=p;if(p&&has("MawBank"))run.bankBroken=true;fn()}:null,style])
   }
   items.forEach((k,i)=>{if(!k)return;
    sell(relicLabel(k),{Common:150,Uncommon:250,Rare:300,Shop:150}[relicData[k][1]],()=>grant(k,()=>{items[i]=has("TheCourier")?findRelic(i===2?"Shop":null,items,true):null;render()}),"relicChoice")
@@ -175,7 +178,7 @@ function shop(){
   stock.forEach((d,i)=>{if(d)sell(d[2]+"\n"+d[4],[50,75,150][d[1]],()=>{addCard(d[5]);stock[i]=has("TheCourier")?pick(rewards):null;render()})});
   drinks.forEach((k,i)=>{if(k)sell(potions[k][0],[50,75,100][potions[k][2]],()=>{run.potions.push(k);drinks[i]=has("TheCourier")?pick(commonPotions):null;render()},"",run.potions.length<slots())});
   const fee=shopPrice(run.removal);
-  opts.push(["移除一张牌 · "+fee+" 金币",run.gold>=fee&&run.deck.length>1?()=>menu("移除卡牌","选择一张移除。",[...run.deck.flatMap((k,i)=>plain(k)==="Greed"?[]:[[cn(k),()=>{run.deck.splice(i,1);run.gold-=fee;run.removal+=25;render()}]]),["取消",render]]):null],["离开商店",finish,"secondary"]);
+  opts.push(["移除一张牌 · "+fee+" 金币",run.gold>=fee&&run.deck.length>1?()=>menu("移除卡牌","选择一张移除。",[...run.deck.flatMap((k,i)=>plain(k)==="Greed"?[]:[[cn(k),()=>{run.deck.splice(i,1);run.gold-=fee;if(fee&&has("MawBank"))run.bankBroken=true;run.removal+=25;render()}]]),["取消",render]]):null],["离开商店",finish,"secondary"]);
   menu("商人 · "+run.gold+" 金币","遗物、卡牌与药水",opts)
  }render()
 }
@@ -192,7 +195,7 @@ function camp(){
  option("smith","强化卡牌",run.deck.some(canUpgrade)?smith:null);
  if(has("Girya")&&run.lifts<3)option("lift","举重 · 永久增加 1 力量",()=>{run.lifts++;campDone("lift")});
  if(has("Shovel"))option("dig","挖掘遗物",()=>relicLoot(1,()=>campDone("dig")));
- option("rest","休息 · 回复 "+healAmount+" 点生命",()=>{heal(healAmount);if(has("TinyMailbox"))gainPotions(2);if(has("StoneHumidifier"))gainMax(5);campDone("rest")});
+ option("rest","休息 · 回复 "+healAmount+" 点生命",()=>{heal(healAmount);if(has("TinyMailbox"))gainPotions(2);if(has("StoneHumidifier"))gainMax(5);if(has("DreamCatcher"))return offer("捕梦网",drops("Monster"),()=>campDone("rest"));campDone("rest")});
  if(has("MiniatureTent"))opts.push(["离开",finish]);
  menu("休息处","生命 "+run.hp+"/"+run.max,opts)
 }

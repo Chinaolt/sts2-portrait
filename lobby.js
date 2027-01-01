@@ -1,3 +1,13 @@
+let firstAct="forest";
+function chooseFirstAct(box){
+ const row=document.createElement("div");row.className="firstAct";row.setAttribute("role","group");row.setAttribute("aria-label","选择第一幕");
+ const label=document.createElement("small");label.textContent="第一幕";row.append(label);
+ for(const [id,title] of [["forest","密林"],["underdocks","暗港"]]){
+  const b=button(row,title,()=>{firstAct=id;for(const item of row.querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===b))});
+  b.dataset.act=id;b.setAttribute("aria-pressed",String(firstAct===id))
+ }
+ box.append(row)
+}
 let originalEnabled=false;
 try{originalEnabled=(location.hostname==="portrait.invalid"?localStorage.getItem("original"):desktopSlot(undefined,"/original"))==="1"}catch{}
 function contentOption(box){
@@ -23,22 +33,22 @@ function front(screen=0,index=0,level=0){
  const box=document.createElement("section");panel.append(box);
  const add=(text,fn,style="")=>{const b=button(box,text,fn,style);b.disabled=!fn;return b};
  if(screen===0){
-  box.innerHTML='<small>'+(originalEnabled?"密林　／　巢穴　／　荣耀　＋　原创":"密林　／　巢穴　／　荣耀")+'</small><h1>杀戮尖塔 <em>Ⅱ</em></h1>';
+  box.innerHTML='<small>'+(originalEnabled?"密林或暗港　／　巢穴　／　荣耀　＋　原创":"密林或暗港　／　巢穴　／　荣耀")+'</small><h1>杀戮尖塔 <em>Ⅱ</em></h1>';
   if(checkpoint)add(JSON.parse(checkpoint).mapOnly?(JSON.parse(checkpoint).run.act===3?"继续第三幕":"继续第二幕"):"继续战斗",quickSL,"primary");
   add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.1";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.2";box.append(v);return
  }
  if(screen===3){
   box.innerHTML="<h2>开局设置</h2>";
   contentOption(box);
-  const info=document.createElement("p");info.textContent="默认前往巢穴。开启后，密林通关也可选择原创第二幕「潮汐铸城」。仅对新开局生效。";box.append(info);
+  const info=document.createElement("p");info.textContent="默认前往巢穴。开启后，第一幕通关也可选择原创第二幕「潮汐铸城」。仅对新开局生效。";box.append(info);
   add("返回",()=>front(),"primary");return
  }
  if(screen===1){
   box.innerHTML="<h2>选择模式</h2>";
-  add("单人模式",()=>front(2),"primary");add("自定义模式",null);contentOption(box);add("返回",()=>front());return
+  chooseFirstAct(box);add("单人模式",()=>front(2),"primary");add("自定义模式",null);contentOption(box);add("返回",()=>front());return
  }
  const [name,icon,color,hp,relic,desc]=roster[index];
  box.innerHTML='<h2>选择角色</h2><div class="seal"><span>'+icon+'</span></div><h1>'+name+'</h1><p>'+(hp?"♥　"+hp:"暂未开放")+'</p><div class="lore"><b>'+(relic||"未解锁")+'</b><br>'+(desc||"当前版本仅开放铁甲战士")+'</div><div id="portraits"></div><div id="ascent"></div>';
@@ -50,7 +60,7 @@ function front(screen=0,index=0,level=0){
  const a=el("ascent");button(a,"‹",()=>front(2,index,level-1)).disabled=!level;
  const n=document.createElement("b");n.textContent="进阶　A"+level;a.append(n);
  button(a,"›",()=>front(2,index,level+1)).disabled=level===10;
- add(index||level?"暂未开放":"出发",index||level?null:()=>{panel.hidden=true;fresh()},"primary");
+ add(index||level?"暂未开放":firstAct==="underdocks"?"出发 · 暗港":"出发 · 密林",index||level?null:()=>{panel.hidden=true;fresh()},"primary");
  add("返回",()=>front(1))
 }
 function inspectBox(title,text,opts){
@@ -62,7 +72,7 @@ function inspectBox(title,text,opts){
 function belt(){
  const row=el("belt");row.replaceChildren();
  el("fight").style.setProperty("--holsters",Math.min(row.clientWidth*.63,slots()*(row.clientHeight+4))+"px");
- const colors={block:"#6eccef",StrengthPower:"#ed6241",DexterityPower:"#86d45c",energy:"#ffd551",ArtifactPower:"#d780ff",Ambergris:"#e2c288",PotionShapedRock:"#bbb7b0"};
+ const colors={GlowwaterPotion:"#7fe7fe",block:"#6eccef",StrengthPower:"#ed6241",DexterityPower:"#86d45c",energy:"#ffd551",ArtifactPower:"#d780ff",Ambergris:"#e2c288",PotionShapedRock:"#bbb7b0"};
  for(let i=0;i<slots();i++){
   const k=run.potions[i],label=k?potions[k][0]:"空药水槽";
   const b=button(row,"",()=>{if(!busy&&k)inspectPotion(i)});
@@ -73,6 +83,6 @@ function belt(){
 function inspectPotion(i){
  const k=run.potions[i];if(!k)return;
  const use=!sandbox&&!el("fight").hidden&&result==="play"&&!el("choice").open;
- const desc={Ambergris:"回复 50% 最大生命并获得额外回合",PotionShapedRock:"对指定敌人造成 15 点伤害",block:"获得 12 点格挡",energy:"获得 2 点能量",StrengthPower:"获得 2 点力量",DexterityPower:"获得 2 点敏捷",ArtifactPower:"获得 1 层人工制品"}[k];
+ const desc={GlowwaterPotion:"消耗所有手牌，抽10张牌。",Ambergris:"回复 50% 最大生命并获得额外回合",PotionShapedRock:"对指定敌人造成 15 点伤害",block:"获得 12 点格挡",energy:"获得 2 点能量",StrengthPower:"获得 2 点力量",DexterityPower:"获得 2 点敏捷",ArtifactPower:"获得 1 层人工制品"}[k];
  inspectBox(potions[k][0],desc,[[use?"使用":"仅战斗中可用",use?()=>drink(i):null,"primary"],["丢弃",sandbox?null:()=>{run.potions.splice(i,1);belt();if(!el("choice").open&&el("fight").hidden)save()}],back])
 }

@@ -1,0 +1,72 @@
+Runtime 9.0.17
+BEGIN Assembly
+6672e056-6803-48b0-bd60-8036a84e7fbd
+PASS Assembly
+BEGIN TestMode
+PASS TestMode
+BEGIN VanillaMods
+Mod state=Skipped; external types=0
+PASS VanillaMods
+BEGIN ModelDb.Init
+Registered models=1868
+PASS ModelDb.Init
+BEGIN ModelIdSerializationCache.Init
+PASS ModelIdSerializationCache.Init
+BEGIN ModelDb.InitIds
+PASS ModelDb.InitIds
+3
+AllWeakEncounters|CorpseSlugsWeak|ENCOUNTER.CORPSE_SLUGS_WEAK
+AllWeakEncounters|SeapunkWeak|ENCOUNTER.SEAPUNK_WEAK
+AllWeakEncounters|SludgeSpinnerWeak|ENCOUNTER.SLUDGE_SPINNER_WEAK
+AllWeakEncounters|ToadpolesWeak|ENCOUNTER.TOADPOLES_WEAK
+AllRegularEncounters|CorpseSlugsNormal|ENCOUNTER.CORPSE_SLUGS_NORMAL
+AllRegularEncounters|CultistsNormal|ENCOUNTER.CULTISTS_NORMAL
+AllRegularEncounters|FossilStalkerNormal|ENCOUNTER.FOSSIL_STALKER_NORMAL
+AllRegularEncounters|GremlinMercNormal|ENCOUNTER.GREMLIN_MERC_NORMAL
+AllRegularEncounters|HauntedShipNormal|ENCOUNTER.HAUNTED_SHIP_NORMAL
+AllRegularEncounters|LivingFogNormal|ENCOUNTER.LIVING_FOG_NORMAL
+AllRegularEncounters|PunchConstructNormal|ENCOUNTER.PUNCH_CONSTRUCT_NORMAL
+AllRegularEncounters|SeapunkNormal|ENCOUNTER.SEAPUNK_NORMAL
+AllRegularEncounters|SewerClamNormal|ENCOUNTER.SEWER_CLAM_NORMAL
+AllRegularEncounters|TwoTailedRatsNormal|ENCOUNTER.TWO_TAILED_RATS_NORMAL
+AllEliteEncounters|PhantasmalGardenersElite|ENCOUNTER.PHANTASMAL_GARDENERS_ELITE
+AllEliteEncounters|SkulkingColonyElite|ENCOUNTER.SKULKING_COLONY_ELITE
+AllEliteEncounters|TerrorEelElite|ENCOUNTER.TERROR_EEL_ELITE
+AllBossEncounters|LagavulinMatriarchBoss|ENCOUNTER.LAGAVULIN_MATRIARCH_BOSS
+AllBossEncounters|SoulFyshBoss|ENCOUNTER.SOUL_FYSH_BOSS
+AllBossEncounters|WaterfallGiantBoss|ENCOUNTER.WATERFALL_GIANT_BOSS
+AllMonsters|CorpseSlug|MONSTER.CORPSE_SLUG
+AllMonsters|CalcifiedCultist|MONSTER.CALCIFIED_CULTIST
+AllMonsters|DampCultist|MONSTER.DAMP_CULTIST
+AllMonsters|FossilStalker|MONSTER.FOSSIL_STALKER
+AllMonsters|GremlinMerc|MONSTER.GREMLIN_MERC
+AllMonsters|FatGremlin|MONSTER.FAT_GREMLIN
+AllMonsters|SneakyGremlin|MONSTER.SNEAKY_GREMLIN
+AllMonsters|HauntedShip|MONSTER.HAUNTED_SHIP
+AllMonsters|LagavulinMatriarch|MONSTER.LAGAVULIN_MATRIARCH
+AllMonsters|LivingFog|MONSTER.LIVING_FOG
+AllMonsters|GasBomb|MONSTER.GAS_BOMB
+AllMonsters|PhantasmalGardener|MONSTER.PHANTASMAL_GARDENER
+AllMonsters|PunchConstruct|MONSTER.PUNCH_CONSTRUCT
+AllMonsters|Seapunk|MONSTER.SEAPUNK
+AllMonsters|SewerClam|MONSTER.SEWER_CLAM
+AllMonsters|SkulkingColony|MONSTER.SKULKING_COLONY
+AllMonsters|SludgeSpinner|MONSTER.SLUDGE_SPINNER
+AllMonsters|SoulFysh|MONSTER.SOUL_FYSH
+AllMonsters|TerrorEel|MONSTER.TERROR_EEL
+AllMonsters|Toadpole|MONSTER.TOADPOLE
+AllMonsters|TwoTailedRat|MONSTER.TWO_TAILED_RAT
+AllMonsters|WaterfallGiant|MONSTER.WATERFALL_GIANT
+AllAncients|Neow|EVENT.NEOW
+AllEvents|AbyssalBaths|EVENT.ABYSSAL_BATHS|MaxHp=2;Damage=3;Heal=10
+AllEvents|DrowningBeacon|EVENT.DROWNING_BEACON|HpLoss=13;Potion=0;Relic=0
+AllEvents|EndlessConveyor|EVENT.ENDLESS_CONVEYOR|Gold=40;GoldenFyshGold=75;ClamRollHeal=10;CaviarMaxHp=4;CurrentDishTitle=0;LastDishTitle=0
+AllEvents|PunchOff|EVENT.PUNCH_OFF|Gold=0
+AllEvents|SpiralingWhirlpool|EVENT.SPIRALING_WHIRLPOOL|Heal=0
+AllEvents|SunkenStatue|EVENT.SUNKEN_STATUE|Relic=0;Gold=111;HpLoss=7
+AllEvents|SunkenTreasury|EVENT.SUNKEN_TREASURY|SmallChestGold=60;LargeChestGold=333
+AllEvents|DoorsOfLightAndDark|EVENT.DOORS_OF_LIGHT_AND_DARK|
+AllEvents|TrashHeap|EVENT.TRASH_HEAP|HpLoss=8;Gold=100
+AllEvents|WaterfallOfObviousSecrets|EVENT.WATERFALL_OF_OBVIOUS_SECRETS|NegotiateCostKey=70;BeatUpCurseCount=2
+AllEvents|WaterloggedScriptorium|EVENT.WATERLOGGED_SCRIPTORIUM|MaxHp=6;Gold=55;PricklySpongeGold=120;Cards=2
+AllEvents|WuppyInTrouble|EVENT.WUPPY_IN_TROUBLE|ImmediateWuppyHp=60;CautiousWuppyHp=30;HpLoss=0

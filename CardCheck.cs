@@ -309,7 +309,10 @@ class CardCheck {
    var relic=Do(model,"ToMutable");
    Do(player,"AddRelicInternal",relic,-1,true);
    relics.Add(relic);
-   if(kv.Length==2){
+   if(kv[0]=="Wuppy"&&kv.Length==2){
+    int wh=int.Parse(kv[1]);Do(relic,"set_MaxHp",wh<=30?30:60);Do(relic,"set_CurrentHp",wh);
+    tracked[relic]=relic.GetType().GetField("_currentHp",flags);
+   }else if(kv.Length==2){
     var fieldX=relic.GetType().GetFields(flags).First(f=>new[]{"_turnsSeen","_attacksPlayed","_cardsExhausted","_skillsPlayed"}.Contains(f.Name));
     fieldX.SetValue(relic,Convert.ChangeType(kv[1],fieldX.FieldType));tracked[relic]=fieldX;
    }
@@ -419,7 +422,10 @@ class CardCheck {
     }
     if(action.StartsWith("potion,")){
      var argsP=action.Split(',');
-     if(argsP[1]=="PotionShapedRock"){
+     if(argsP[1]=="GlowwaterPotion"){
+      var water=Do(Method(T("Models.ModelDb"),"Potion",0).MakeGenericMethod(T("Models.Potions.GlowwaterPotion")).Invoke(null,null),"ToMutable");
+      Do(water,"set_Owner",player);Do(water,"OnUse",choice,player.GetType().GetProperty("Creature",flags).GetValue(player,null));
+     }else if(argsP[1]=="PotionShapedRock"){
       var obj=Do(Method(T("Models.ModelDb"),"Potion",0).MakeGenericMethod(T("Models.Potions.PotionShapedRock")).Invoke(null,null),"ToMutable");
       Do(obj,"set_Owner",player);
       Do(obj,"OnUse",choice,foes[int.Parse(argsP[2])]);
@@ -453,9 +459,9 @@ class CardCheck {
      capture();
      cards=Items(hand,"Cards");
      foreach(var c in cards){
-      if(new[]{"Infection","Burn","Wither","BadLuck","Shame","Regret","Doubt","Decay","Toxic"}.Contains(c.GetType().Name))Do(c,"OnTurnEndInHandWrapper",choice);
+      if(new[]{"Infection","Beckon","Burn","Wither","BadLuck","Shame","Regret","Doubt","Decay","Toxic"}.Contains(c.GetType().Name))Do(c,"OnTurnEndInHandWrapper",choice);
       if(Dead(hero))break;
-      if(c.GetType().Name=="PoorSleep"||Key(c).Contains("@RoyallyApproved"))continue;
+      if(Key(c).Contains("@Steady")||c.GetType().Name=="PoorSleep"||Key(c).Contains("@RoyallyApproved"))continue;
       if(relics.Any(o=>o.GetType().Name=="GhostSeed")&&new[]{"StrikeIronclad","DefendIronclad"}.Contains(c.GetType().Name)){trace.Add("burn:"+token(c));Do(Get(pcs,"ExhaustPile"),"AddInternal",Remove(hand,c),-1,true);continue;}
       if(j==1&&relics.Any(o=>o.GetType().Name=="RingingTriangle")&&c.GetType().Name!="Clumsy"&&c.GetType().Name!="Dazed")continue;
       if(c.GetType().Name=="Dazed"||c.GetType().Name=="Clumsy"){trace.Add("burn:"+token(c));Do(Get(pcs,"ExhaustPile"),"AddInternal",Remove(hand,c),-1,true);continue;}
@@ -534,9 +540,9 @@ class CardCheck {
   var coord=node.GetType().GetField("coord",flags).GetValue(node);
   return coord.GetType().GetField("col",flags).GetValue(coord)+"_"+coord.GetType().GetField("row",flags).GetValue(coord);
  }
- static bool hiveMap,gloryMap;
+ static bool hiveMap,gloryMap,docksMap;
  static void Map(){
-  var act=Do(Method(T("Models.ModelDb"),"Act",0).MakeGenericMethod(T(gloryMap?"Models.Acts.Glory":hiveMap?"Models.Acts.Hive":"Models.Acts.Overgrowth")).Invoke(null,null),"ToMutable");
+  var act=Do(Method(T("Models.ModelDb"),"Act",0).MakeGenericMethod(T(docksMap?"Models.Acts.Underdocks":gloryMap?"Models.Acts.Glory":hiveMap?"Models.Acts.Hive":"Models.Acts.Overgrowth")).Invoke(null,null),"ToMutable");
   ulong seed=(ulong)DateTime.UtcNow.Ticks;
   var rng=Activator.CreateInstance(T("Random.Rng"),new object[]{seed});
   var map=Activator.CreateInstance(T("Map.StandardActMap"),flags,null,new object[]{rng,act,false,false,false,null,true},null);
@@ -576,7 +582,7 @@ class CardCheck {
   if(db)db=Step("ModelIdSerializationCache.Init",delegate{Call("Multiplayer.Serialization.ModelIdSerializationCache","Init");});
   if(db)db=Step("ModelDb.InitIds",delegate{Call("Models.ModelDb","InitIds");});
   string mode=db?" + upgrade":" base only";
-  if(args.Length>1)return Step("Map",delegate{hiveMap=args[1]=="hive";gloryMap=args[1]=="glory";Map();})?0:22;
+  if(args.Length>1)return Step("Map",delegate{hiveMap=args[1]=="hive";gloryMap=args[1]=="glory";docksMap=args[1]=="underdocks";Map();})?0:22;
   bool ok=Step("Battle",delegate{var m=Method(T("Runs.RunState"),"CreateForTest",7);Battle(NewBattle(m,Console.ReadLine()));});
   return ok?0:19;
  }

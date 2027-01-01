@@ -4,14 +4,20 @@ function gloryTrials(){
  menu("荣耀 · 遭遇测试","不影响正式进度。",[...groups.flatMap(([tag,g])=>Object.entries(g).map(([k,v])=>[tag+" · "+v,()=>fight(k,true,shuffle(run.deck))])),back])
 }
 const isGlory=()=>chapterKey(run)==="glory";
-const hiveEncounters={...glory.WeakEncounters,...glory.RegularEncounters,...glory.EliteEncounters,...glory.BossEncounters,...hive.WeakEncounters,...hive.RegularEncounters,...hive.EliteEncounters,...hive.BossEncounters,MysteriousKnightEventEncounter:"神秘骑士"};
+const isDocks=()=>chapterKey(run)==="underdocks";
+const dockEncounters={...underdocks.WeakEncounters,...underdocks.RegularEncounters,...underdocks.EliteEncounters,...underdocks.BossEncounters,PunchOffEventEncounter:"重拳出击"};
+function docksTrials(){
+ const groups=[["弱敌",underdocks.WeakEncounters],["普通",underdocks.RegularEncounters],["精英",underdocks.EliteEncounters],["首领",underdocks.BossEncounters],["事件",{PunchOffEventEncounter:"重拳出击"}]];
+ menu("暗港 · 遭遇测试","试验不影响正式路线。",[...groups.flatMap(([tag,g])=>Object.entries(g).map(([k,v])=>[tag+" · "+v,()=>fight(k,true,shuffle(run.deck))])),back])
+}
+const hiveEncounters={...dockEncounters,...glory.WeakEncounters,...glory.RegularEncounters,...glory.EliteEncounters,...glory.BossEncounters,...hive.WeakEncounters,...hive.RegularEncounters,...hive.EliteEncounters,...hive.BossEncounters,MysteriousKnightEventEncounter:"神秘骑士"};
 const isHive=()=>chapterKey(run)==="hive";
-function normalGroup(){return isHive()?Object.keys(hive.RegularEncounters):isGlory()?Object.keys(glory.RegularEncounters):isPort()?tidePool.slice(3,12):pool.slice(4,16)}
-function eliteGroup(){return isHive()?Object.keys(hive.EliteEncounters):isGlory()?Object.keys(glory.EliteEncounters):isPort()?tidePool.slice(12,15):pool.slice(16,19)}
+function normalGroup(){return isDocks()?Object.keys(underdocks.RegularEncounters):isHive()?Object.keys(hive.RegularEncounters):isGlory()?Object.keys(glory.RegularEncounters):isPort()?tidePool.slice(3,12):pool.slice(4,16)}
+function eliteGroup(){return isDocks()?Object.keys(underdocks.EliteEncounters):isHive()?Object.keys(hive.EliteEncounters):isGlory()?Object.keys(glory.EliteEncounters):isPort()?tidePool.slice(12,15):pool.slice(16,19)}
 function nextChapter(){
  const options=[["前往巢穴",beginHive,"primary"]];
  if(run.original)options.push(["前往潮汐铸城（原创）",beginPort]);
- menu("密林通关 · A0","前往巢穴，进入先古房间时回复全部生命。",options)
+ menu((isDocks()?"暗港":"密林")+"通关 · A0","前往巢穴，进入先古房间时回复全部生命。",options)
 }
 function beginHive(){return beginAct(false)}
 function beginGlory(){return beginAct(true)}
@@ -62,7 +68,7 @@ function glassEye(i,next){
 }
 function hiveEvent(){
  const shared=["BrainLeech","RoomFullOfCheese","SelfHelpBook","SlipperyBridge","TeaMaster","TheFutureOfPotions","TheLegendsWereTrue","ThisOrThat"];
- const possible=[...isGlory()?gloryEvents:Object.keys(hive.Events),...shared].filter(k=>eligible(k));
+ const possible=[...isDocks()?Object.keys(underdocks.Events):isGlory()?gloryEvents:Object.keys(hive.Events),...shared].filter(k=>eligible(k));
  const key=pick(possible.filter(k=>!run.seen.includes(k)))||pick(possible);
  startEvent(key)
 }

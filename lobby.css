@@ -56,3 +56,14 @@ main.tide{background:radial-gradient(ellipse at 75% 10%,#51433b,transparent 48%)
 .tide #paper button[data-type=Boss]{box-shadow:0 0 16px #f69a5955}
 .tide #route button{background:#efbc80}
 .tide #heading b{font-size:17px}
+
+.firstAct{display:grid;grid-template-columns:1fr 1fr;width:74%;gap:6px;text-align:center;margin:10px 0}
+#lobby .firstAct small{grid-column:1/-1;justify-self:center;letter-spacing:3px;color:#ffe5ab;background:#101e2de6;border-radius:6px;padding:4px 11px;font:bold 14px system-ui}
+.firstAct button{border-radius:10px;min-height:46px;color:#cedbe1;background:#142337;border:1px solid #6b7884;font:bold 17px system-ui}
+.firstAct button[aria-pressed=true]{background:#245949;border-color:#f6cf8e;color:#fff2c9;box-shadow:inset 0 0 0 2px #112937}
+.firstAct button[data-act=underdocks][aria-pressed=true]{background:#23597a}
+#lobby .firstAct button[aria-pressed=true]:before{content:'✓ ';font-size:14px}
+main.underdocks{background:radial-gradient(ellipse at 5% 0,#23445e,transparent 65%),linear-gradient(#152038,#0b1c2d)}
+.underdocks #trail{background:linear-gradient(165deg,#13243c,#0c2332);border-color:#477288}
+.underdocks #paper button:not(.visited,.next,.here){background:#172f46;border-color:#538199;color:#c0e5f8}
+.underdocks #paper button[data-type=Boss]{color:#efa47a}

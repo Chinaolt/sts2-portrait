@@ -11,22 +11,22 @@ let choices,finished;
 function menu(t,b,c){choices=c}
 function gameRandom(){return .2}
 function finish(){finished++}
-function fight(k){assert.ok(k==="MysteriousKnightEventEncounter"||k.startsWith("BattlewornDummyEvent"));finish()}
+function fight(k){assert.ok(k==="PunchOffEventEncounter"||k==="MysteriousKnightEventEncounter"||k.startsWith("BattlewornDummyEvent"));finish()}
 function deckView(d,t,o){o.pick(Array.from({length:o.max},(_,i)=>i))}
 function relicLoot(n,fn){fn()}
 function offer(t,list,fn){assert.equal(list.length,3);fn()}
 function reset(){
- run={chapter:"hive",act:2,deck:[...basic],seen:[],owned:[],gold:500,hp:70,max:80,potions:[],relics:[],path:[]};
+ run={chapter:"hive",act:2,deck:[...basic],counts:{},seen:[],owned:[],gold:500,hp:70,max:80,potions:[],relics:[],path:[]};
  finished=0;choices=[]
 }
-for(const k of [...Object.keys(hive.Events),...gloryEvents]){
+for(const k of [...Object.keys(hive.Events),...gloryEvents,...Object.keys(underdocks.Events)]){
  reset();startEvent(k);
  const length=choices.length;
  for(let i=0;i<length;i++){
   reset();startEvent(k);
   if(!choices[i][1])continue;
   choices[i][1]();
-  for(let j=0;!finished&&j<8;j++)choices.find(c=>c[1])[1]();
+  for(let j=0;!finished&&j<8;j++)(k==="AbyssalBaths"||k==="EndlessConveyor"?choices.at(-1):choices.find(c=>c[1]))[1]();
   assert.equal(finished,1,k+i);
  }
  console.log('PASS',k,length)
