@@ -88,15 +88,22 @@ header{letter-spacing:0;padding-bottom:5px;gap:6px}header span{font-size:12px;co
 <path d="M46 98L79 66L123 55L115 95L79 108Z" fill="#b0acc0"/><circle cx="110" cy="56" r="23" fill="#7b7e99"/><circle cx="110" cy="56" r="14" fill="#d39e99"/>
 <path d="M133 110Q127 68 171 72Q198 85 181 117H120Z" fill="#646a86"/><circle cx="78" cy="83" r="5" fill="#2b1e2b"/><circle cx="77" cy="82" r="2" fill="#f8d783"/><circle cx="45" cy="98" r="5" fill="#efb8ac"/><path d="M60 99L22 87M63 102L18 106M61 105L30 118" stroke="#e8d6ce" fill="none"/></svg>
 <h2>双尾鼠</h2><meter id="hp"></meter><span id="health"></span></button>
-<button id="status" disabled><span>敌 <i id="foeBuff">—</i></span><span>我 <i id="myBuff">—</i></span><strong>查看状态 ›</strong></button><div id="message" role="status">正在加载本地程序集…</div>
+<button id="status" disabled><span>敌 <i id="foeBuff">—</i></span><span>我 <i id="myBuff">—</i></span><strong>查看状态 ›</strong></button><div id="actionBar"><div id="message" role="status">正在加载本地程序集…</div><button id="exhaust">消耗堆 <b>0</b></button></div>
 <button class="row" id="self" disabled><span id="hero"></span><span id="shield"></span><span id="energy"></span></button>
 <div id="cards"></div>
 <div id="cycle"></div>
 <footer><button class="pile" id="draw" disabled></button><button id="end" disabled>结束回合</button><button class="pile" id="discard" disabled></button></footer></main>
-<dialog id="pile"><h3></h3><p></p><div id="list"></div><button onclick="this.parentNode.close()">返回战斗</button></dialog>
+<dialog id="pile" aria-labelledby="pileTitle">
+<section class="pileHead"><div class="bar"><strong id="pileTitle"></strong><button id="closePile">返回</button></div>
+<div id="sortBar"></div><input id="findCard" type="search" placeholder="搜索牌名或效果" aria-label="搜索牌名或效果">
+<p id="pileHint"></p></section>
+<div id="list"></div><button id="pickCards">确认选择</button></dialog>
 <dialog id="effects"><div class="bar"><b>敌我状态</b><button onclick="el('effects').close()">返回战斗</button></div><div id="details"></div></dialog>
+
 <dialog id="book"><div class="bar"><b>卡牌图鉴 · 16</b><button onclick="el('book').close()">返回战斗</button></div><p>原版 v0.115.0 · 未升级。点牌查看效果和模型名。</p><div id="samples"></div></dialog>
-<dialog id="focus"><div id="large"></div><p id="caption"></p><p id="description"></p><button onclick="el('focus').close()">返回图鉴</button></dialog>
+<dialog id="focus"><div id="large"></div><p id="caption"></p>
+<label id="compare"><input type="checkbox" id="upPreview"> 查看升级后</label>
+<p id="description"></p><p id="enchantInfo"></p><button onclick="el('focus').close()">返回</button></dialog>
 <script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 
@@ -113,8 +120,8 @@ const samples=[
  ["能力",1,"恶魔形态",3,"你的每个回合开始时，获得 3 点力量。","DemonForm"],
  ["能力",1,"壁垒",3,"你的回合开始时保留格挡。","Barricade"],
  ["能力",2,"燃烧",1,"获得 2 点力量。","Inflame"],
- ["事件",null,"交锋",0,"手牌全部为攻击牌时才能打出。造成 14 点伤害。","Clash","攻击"],
- ["任务",null,"藏宝图","—","不能打出。下一阶段的地图会标出一个额外提供 600 金币的地点。","SpoilsMap"],
+ ["事件",null,"交锋",0,"只有在手牌中每一张牌都是攻击牌时才能被打出。造成 14 点伤害。","Clash","攻击"],
+ ["任务",null,"藏宝图","—","在下一阶段的地图上，标记一个有600额外金币的地点。不能打出。","SpoilsMap"],
  ["无色",1,"战略大师",0,"抽 3 张牌。消耗。","MasterOfStrategy","技能"],
  ["无色",2,"亮剑",0,"造成 5 点伤害，抽 1 张牌。","FlashOfSteel","攻击"],
  ["状态",null,"伤口","—","不能打出。","Wound"],
@@ -131,6 +138,7 @@ function frame(node,data,label){
  const level=tiers[tier]||kind;
  node.setAttribute("aria-label",[name,kind,tiers[tier],label,cost==="—"?"":cost+" 费"].filter(Boolean).join(" "));
  node.innerHTML='<span class="cap"><em>'+cost+'</em>'+kind+'</span><span class="art" aria-label="原画占位"></span><b>'+name+'</b><small>'+(label||level)+'</small>';
+ if(data[5].includes("@"))markEnchantment(node,data[5]);
  return [kind,tiers[tier],data[6],data[5]].filter(Boolean).join(" · ");
 }
 for(const [i,data] of samples.entries()){
@@ -140,10 +148,7 @@ for(const [i,data] of samples.entries()){
   const gap=document.createElement("div");gap.className="vacant";gap.textContent="普通能力牌 · 此版本暂无正式卡牌";el("samples").append(gap)
  }
  const b=document.createElement("button");frame(b,data);
- b.onclick=()=>{
-  const card=document.createElement("div");set("caption",frame(card,data));el("large").replaceChildren(card);
-  set("description",data[4]+(changes[data[5]]?"\n强化后 · "+changes[data[5]][0]+" 费　"+changes[data[5]][1]:""));el("focus").showModal()
- };el("samples").append(b)
+ b.onclick=()=>detail(data[5]);longPress(b,data[5]);el("samples").append(b)
 }
 el("openBook").onclick=()=>el("book").showModal();
 el("status").onclick=()=>el("effects").showModal();

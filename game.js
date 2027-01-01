@@ -5,9 +5,9 @@ const extras=[
  ["攻击",0,"打击",1,"造成 6 点伤害。","StrikeIronclad"],
  ["技能",0,"防御",1,"获得 5 点格挡。","DefendIronclad"],
  ["攻击",0,"痛击",2,"造成 8 点伤害，施加 2 层易伤。","Bash"],
- ["状态",null,"晕眩","—","无法打出，回合结束时消耗。","Dazed"],
- ["状态",null,"感染","—","回合结束时仍在手中，受到 3 点伤害。","Infection"],
- ["状态",null,"黏液",1,"消耗。","Slimed"]
+ ["状态",null,"晕眩","—","不能打出。虚无。","Dazed"],
+ ["状态",null,"感染","—","在你的回合结束时，如果这张牌在你的手牌中，你受到3点伤害。不能打出。","Infection"],
+ ["状态",null,"黏液",1,"抽1张牌。消耗。","Slimed"]
 ];
 const db=Object.fromEntries([...extras,...samples].map(v=>[v[5],v]));
 const plain=k=>k.replace("+","").split("@")[0];
@@ -15,8 +15,8 @@ const enchantNames={Adroit:"伶俐",Momentum:"动量 5",Sharp3:"锋利 3",Royall
 function card(k){
  if(k.includes("@")){
   const d=card(plain(k)+(k.endsWith("+")?"+":"")).slice();
-  const tag=enchantNames[k.replace("+","").split("@")[1]];
-  d[2]+="·"+tag;d[5]=k;return d
+  
+  d[5]=k;return d
  }
  return upgraded(k)||db[k]||["状态",null,k,"—","未收录",k]
 }
@@ -50,17 +50,6 @@ function menu(title,body,opts){
 }
 el("choice").oncancel=e=>e.preventDefault();
 const back=["返回",()=>{},"secondary"];
-function deckView(list,title){
- const d=el("pile");d.querySelector("h3").textContent=title+" · "+list.length+" 张";
- d.querySelector("p").textContent="点选卡名查看说明";el("list").replaceChildren();
- for(const key of new Set(list)){
-  button(el("list"),cn(key)+" × "+list.filter(k=>k===key).length,()=>{
-   const b=document.createElement("div");set("caption",frame(b,card(key)));el("large").replaceChildren(b);
-   set("description",card(key)[4]);el("focus").querySelector("button").textContent="返回";el("focus").showModal()
-  }).style.marginBottom="5px"
- }
- if(!list.length)set("list","当前为空");d.showModal()
-}
 el("deck").onclick=()=>deckView(sandbox?battleStart.deck:run.deck,"牌组");
 async function post(data){
  const resp=await fetch(location.href,{method:"POST",body:data,signal:AbortSignal.timeout(18000)});
@@ -180,15 +169,13 @@ function launch(){act([currentMob,battleStart.deck.join(","),battleStart.hp,batt
 let discardKeys=[];
 function play(action){
  const [i]=action.split(",").map(Number),key=hand[i],id=plain(key);
- if(id==="NeowsFury"&&discardKeys.length){
-  const selected=new Set(),limit=key.endsWith("+")?3:2;
-  function choose(){
-   menu(cn(key),"选择至多 "+limit+" 张牌。",[["取回所选 · "+selected.size,selected.size?()=>act(action+","+[...selected].join(",")):null],...discardKeys.map((k,i)=>[(selected.has(i)?"✓ ":"")+cn(k),()=>{if(selected.has(i))selected.delete(i);else if(selected.size<limit)selected.add(i);choose()}]),back])
-  }return choose()
+ if(discardKeys.length&&["NeowsFury","Headbutt"].includes(id)){
+  const limit=id==="Headbutt"?1:key.endsWith("+")?3:2;
+  return deckView(discardKeys,"弃牌堆 · "+cn(key),{max:limit,hint:id==="Headbutt"?"选择放回抽牌堆顶的牌":"选择至多 "+limit+" 张牌取回",pick:ids=>act(action+","+ids.join(","))})
  }
- if(id==="Headbutt"||["Armaments","Brand","BurningPact","TrueGrit+"].includes(key.replace(/@\w+/,""))){
-  const list=id==="Headbutt"?discardKeys:hand.filter((k,n)=>i!==n&&(id!=="Armaments"||canUpgrade(k)));
-  if(list.length>1)return menu(cn(key),id==="Headbutt"?"选择放回抽牌堆顶的牌":id==="Armaments"?"选择强化一张手牌":"选择消耗一张手牌",[...list.map((k,n)=>[(n+1)+" · "+cn(k)+"　"+card(k)[4],()=>act(action+","+n)]),back])
+ if(["Armaments","Brand","BurningPact","TrueGrit+"].includes(key.replace(/@\w+/,""))){
+  const list=hand.filter((k,n)=>i!==n&&(id!=="Armaments"||canUpgrade(k)));
+  if(list.length)return deckView(list,"手牌 · "+cn(key),{hint:id==="Armaments"?"选择强化一张手牌":"选择消耗一张手牌",pick:ids=>act(action+","+ids[0])})
  }
  act(action)
 }
@@ -209,7 +196,7 @@ el("end").onclick=()=>chosen>=0?select(-1):act("end");
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))select(-1)});
 function render(raw){
  const [j,out,h,m,b,e,p,keys,draw,discard,exhaust,cycles,recycled,topUp,enemy,last,permitted,previews,cap]=raw.split("|");
- foeIds=split(raw.split("|")[22]);recordRelics(raw.split("|"));
+ handIds=split(raw.split("|")[26]);foeIds=split(raw.split("|")[22]);recordRelics(raw.split("|"));
  const costs=split(raw.split("|")[20]);discardKeys=split(discard);
  stats=split(previews);playerState=[+h,+m,+b,+e,p];result=out;chosen=-1;allowed=split(permitted);hand=split(keys);frail=p.includes("FrailPower");
  el("world").hidden=true;el("fight").hidden=false;
@@ -230,12 +217,16 @@ function render(raw){
  const btn=el(id);btn.disabled=false;btn.innerHTML=title+"<b>"+split(list).length+"</b>";btn.onclick=()=>deckView(split(list),title)
  }
  set("cycle",+recycled?"洗回 "+recycled+" · 补抽 "+topUp:"洗牌 "+cycles+" 次");
- button(el("cycle"),"消耗 "+split(exhaust).length,()=>deckView(split(exhaust),"消耗堆"));
+ el("exhaust").querySelector("b").textContent=split(exhaust).length;el("exhaust").onclick=()=>deckView(split(exhaust),"消耗堆");
  button(el("cycle"),"开发者",developer,"devopen");
  if(!sandbox&&run.potions.length)button(el("cycle"),"药水 "+run.potions.length,usePotion);
  if(sandbox)button(el("cycle"),"退出试验",world);
  const [used,damage]=last.split(":");
- notice=used==="EDIT"?"已更新战斗数据":used==="START"?"拖动卡牌指向目标，或点牌后再点目标":used==="REPLY"?"敌方行动 · 损失 "+damage+" 生命":cn(used)+" 已结算"+(+damage>0?" · 造成 "+damage+" 点生命损失":"");
+ notice=used==="AUTO"?"惊逃 · 自动出牌":used==="EDIT"?"已更新战斗数据":used==="START"?"拖动卡牌指向目标，或点牌后再点目标":used==="REPLY"?"敌方行动 · 损失 "+damage+" 生命":cn(used)+" 已结算"+(+damage>0?" · 造成 "+damage+" 点生命损失":"");
+ if(used==="REPLY"&&p.includes("StampedePower")){
+  const auto=split(raw.split("|")[24],"/").find(x=>x.startsWith("play:"));
+  notice=(auto?"惊逃打出 "+cn(auto.split(":")[1]):"惊逃未打出攻击牌")+" · "+notice
+ }
  if(hand.length>5)notice+=" · 左右滑动手牌";
  if(p.includes("RingingPower"))notice+=" · 昏眩：本回合限一张牌";
  if(p.includes("ConstrictPower"))notice+=" · 紧缠 "+p.match(/ConstrictPower:(\d+)/)[1]+" 点回合末伤害";
@@ -247,7 +238,7 @@ function render(raw){
  const txt={Pyre:"能量 +"+(plus?2:1),MasterOfStrategy:"抽 "+(plus?4:3),BattleTrance:"抽 "+(plus?4:3),Inflame:"力量 "+(plus?3:2),DemonForm:"力量 "+(plus?4:3),Barricade:"留格挡"};
  if(d[3]!=="—"&&costs[i])d[3]=costs[i];
  frame(btn,d,txt[id]||(d[3]==="—"?"不可打出":d[7]||tiers[d[1]]||d[0]));
- bindDrag(btn,i);btn.classList.toggle("plus",key.endsWith("+"));
+ longPress(btn,key);bindDrag(btn,i);btn.classList.toggle("plus",key.endsWith("+"));
  if(d[2].length>3)btn.querySelector("b").style.fontSize="clamp(10px,20cqw,14px)";
  if(allowed[i]!=="1")btn.style.opacity=".58";
  });
@@ -262,7 +253,7 @@ function render(raw){
 }
 async function act(action){
  if(busy)return;busy=true;el("end").disabled=true;el("route").style.pointerEvents="none";
- set("message","正在结算…");
+ set("message","正在结算…");el("fight").inert=true;
  if(action.includes("|"))set("floor","进入战斗…");
  try{
  let frame=await post(action);
@@ -275,7 +266,7 @@ async function act(action){
  }
  busy=false;render(frame);if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
  }catch(err){busy=false;console.error(err);menu("战斗未能继续","上个房间的进度已保留。可以重试本场战斗。",[["重试",launch],["返回地图",world]])}
- finally{busy=false;el("end").disabled=false;el("route").style.pointerEvents=""}
+ finally{el("fight").inert=false;busy=false;el("end").disabled=false;el("route").style.pointerEvents=""}
 }
 try{
  const saved=JSON.parse(sessionStorage.getItem("forest5"));

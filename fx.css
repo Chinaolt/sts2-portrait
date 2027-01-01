@@ -3,7 +3,7 @@
 .intent{display:inline-flex;align-items:center;gap:1px;border-radius:5px;font:700 14px/1.25 "Segoe UI Symbol",system-ui;padding:1px 4px;background:#111d2c;color:#ffe7b2}
 .intent.Attack{color:#ffad97}.intent.Buff,.intent.Defend{color:#80ceff}
 .intent.Debuff,.intent.DebuffStrong,.intent.CardDebuff{color:#d6a6ff}
-.intent.StatusCard{color:#f5cc78}
+.intent.StatusCard{color:#d99aff;background:#301950}
 #foes:has(:nth-child(4)) .intent{font-size:12px;padding:1px 2px}
 #foes .foe .powerArrow,#self .powerArrow{pointer-events:none;position:absolute;z-index:5;top:50%;left:50%;font:900 40px/1 "Segoe UI Symbol",system-ui;transform:translate(-50%,-50%);text-shadow:0 2px 4px #07152b;animation:rise .52s ease-out forwards;color:#25a7ff;-webkit-text-stroke:1px #bcf1ff}
 #foes .foe .powerArrow.down,#self .powerArrow.down{animation-name:fall;color:#30074d;-webkit-text-stroke:1.5px #ce8eff;text-shadow:0 0 8px #b764fd}

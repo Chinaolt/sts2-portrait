@@ -40,7 +40,7 @@ try:
   print(report);assert not report["errors"]
   page.evaluate("""() => {run.owned.push("PetrifiedToad","GamblingChip","ReptileTrinket","BeltBuckle");current=Object.keys(nodes).find(k=>nodes[k].type==="Monster");fight("NibbitsWeak",false,[...run.deck])}""")
   page.wait_for_function("!busy")
-  tap("#options button:nth-child(2)");tap("#options button")
+  tap("#list button");tap("#pickCards")
   assert page.evaluate("hand.length===5")
   hp=page.evaluate("Number(foes[0][1])")
   page.evaluate("usePotion()")

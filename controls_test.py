@@ -21,7 +21,7 @@ try:
   tap("#openBook")
   assert page.locator("#samples .frame").count()==106
   tap("#samples .frame:nth-of-type(2)")
-  assert "强化后" in page.locator("#description").inner_text()
+  assert page.locator("#compare").is_visible();tap("#upPreview");assert page.locator("#upPreview").is_checked()
   tap("#focus button");page.screenshot(path="../gallery.png");tap("#book .bar button")
   tap("#route button")
   page.locator(".card").first.wait_for()
@@ -44,12 +44,12 @@ try:
    page.locator("#dev").wait_for()
   prop(0,"StrengthPower",2);prop(1,"VulnerablePower",2)
   page.screenshot(path="../developer.png")
-  tap("#editCards");page.select_option("#editKey","2");tap("#up")
+  tap("#editCards");tap("#browseEdit");tap('#list [data-pos="2"]');tap("#pickCards");tap("#up")
   assert page.evaluate("hand[2]")== "PommelStrike+"
   tap("#down");assert page.evaluate("hand[2]")== "PommelStrike"
-  page.select_option("#printKey","Anger");tap("#printCard")
+  tap("#printCard");tap('#list [aria-label*="愤怒"]');tap("#pickCards")
   assert page.evaluate("hand.length")==6
-  page.select_option("#editKey","5");tap("#delete");assert page.evaluate("hand.length")==5
+  tap("#delete");tap('#list [data-pos="5"]');tap("#pickCards");assert page.evaluate("hand.length")==5
   tap("#dev .bar button")
   def center(sel):
    rect=page.locator(sel).first.bounding_box()

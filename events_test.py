@@ -47,7 +47,7 @@ try:
   print("PASS event branches and rewards",checks)
   page.evaluate("fight('NibbitsWeak',true,['Armaments','Anger','DefendIronclad','StrikeIronclad','Bash'])")
   page.wait_for_function("!busy")
-  tap(".card");tap("#self");tap("#options button:nth-child(2)")
+  tap(".card");tap("#self");tap("#list button:nth-child(2)");tap("#pickCards")
   assert page.evaluate("hand[1]==='DefendIronclad+'")
   print("PASS targeted upgrade")
   browser.close()

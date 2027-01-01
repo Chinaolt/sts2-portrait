@@ -13,7 +13,7 @@ function upgraded(k){
  const id=k.slice(0,-1),d=card(id),v=changes[plain(id)];if(!v||!d)return;
  return [d[0],d[1],d[2]+"+",v[0],v[1],k,d[6],d[7]]
 }
-const canUpgrade=k=>!k.endsWith("+")&&!!changes[plain(k)];
+const canUpgrade=k=>!!k&&!k.endsWith("+")&&!!changes[plain(k)];
 function smith(){
  const options=run.deck.map((k,i)=>[k,i]).filter(([k])=>canUpgrade(k)).map(([k,i])=>[
   (i+1)+" · "+cn(k)+" → "+cn(k+"+")+"　"+card(k+"+")[3]+" 费\n"+card(k+"+")[4],
@@ -58,12 +58,13 @@ function bindDrag(btn,index){
   el("curve").setAttribute("d","M"+start.sx+" "+start.sy+" Q"+start.sx+" "+(e.clientY+start.sy)*.5+" "+e.clientX+" "+e.clientY)
  }
  btn.onpointermove=e=>{
-  if(!start||!e.isPrimary)return;
+  if(!start||!e.isPrimary||btn.held)return;
   if(!drag&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<9)return;
   if(!drag){if(chosen!==index)select(index);drag=true}
   point(e)
  };
  function end(e,cancel){
+  if(btn.held){start=null;return}
   if(!start)return;
   if(drag){
    if(!cancel)point(e);ignore=performance.now()+330;
@@ -75,10 +76,12 @@ function bindDrag(btn,index){
  btn.onpointerup=e=>end(e,false);btn.onpointercancel=e=>end(e,true);btn.onlostpointercapture=e=>end(e,true)
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function replay(sequence,previous){
+async function replay(sequence,previous,log){
  if(!sequence)return;
- const enemies=[...document.querySelectorAll(".foe")],targets=[el("self"),...enemies];
- const state=previous||[playerState, ...foes.map(f=>[+f[1],+f[2],+f[3],0,f[4]])].map(x=>x.slice());
+ const originals=[...document.querySelectorAll(".foe")];
+ const order=log.order.map(id=>foeIds.indexOf(id));
+ const enemies=order.map(i=>originals[i]),targets=[el("self"),...enemies];
+ const state=[previous[0],...order.map(i=>previous[i+1])];
  const prior=el("fight").inert;el("fight").inert=true;
  try{
  for(const item of split(sequence,"/")){
@@ -89,10 +92,12 @@ async function replay(sequence,previous){
    impact(el("self"),hp<old[0]||block<old[2],old[4],steps.split("~")[2]);old[0]=hp;old[2]=block;old[4]=steps.split("~")[2];await wait(820);el("self").classList.remove("hitNow");continue
   }
   if(!source)continue;
-  const who=String.fromCharCode(65+(+actor))+" "+source.querySelector("strong").textContent;
+  const who=String.fromCharCode(65+order[+actor])+" "+source.querySelector("strong").textContent;
   source.classList.add("acting");set("message",who+" · "+intentText(intent));
   await wait(300);
-  let hit=false;
+  const events=log.actors[actor]||[];
+  await animateEvents(events,previous,log);
+  let hit=events.some(a=>a[0]==="hit");
   for(const diff of split(steps)){
    const [id,raw]=diff.split("="),t=targets[id];if(!t)continue;
    const [hp,block,power]=raw.split("~"),old=state[id];
@@ -102,7 +107,7 @@ async function replay(sequence,previous){
    else{t.querySelector("meter").value=hp;t.querySelector("small").textContent=hp+" / "+old[1]+(+block?"　格挡 "+block:"")}
    if(power!==old[4]||+block>old[2])t.classList.add("spellNow");
    impact(t,damaged,old[4],power);
-   state[id]=[+hp,old[1],+block,0,power]
+   Object.assign(old,[+hp,old[1],+block,0,power])
   }
   if(!hit&&intent.includes("Attack"))el("self").classList.add("hitNow");
   if(!steps&&!intent.includes("Attack"))source.classList.add("spellNow");
@@ -120,14 +125,16 @@ function listOptions(id,values,prefer){
 const val=id=>el(id).value;
 function inFight(){return !el("fight").hidden}
 function holder(){return val("zone")==="hand"?hand:run.deck}
+let editIndex=0;
 function editList(){
- const list=holder();listOptions("editKey",list.map((k,i)=>[i,(i+1)+" · "+cn(k)]),val("editKey"));
+ const list=holder();editIndex=Math.max(0,Math.min(list.length-1,editIndex));
  el("printCard").disabled=list.length>=(val("zone")==="hand"?10:70);
  editButtons()
 }
 function editButtons(){
- const list=holder(),k=list[+val("editKey")];
+ const list=holder(),k=list[editIndex];
  el("up").disabled=!canUpgrade(k);el("down").disabled=!k?.endsWith("+");
+ el("browseEdit").disabled=!k;set("browseEdit",k?"选择已有卡牌 · "+cn(k):"暂无卡牌");
  el("delete").disabled=!k||val("zone")==="deck"&&list.length<=1;
  set("devInfo",(val("zone")==="hand"?"手牌变动仅限本场，手牌上限 10 张。":"牌组变动永久保存，从下场战斗生效。")+"\n"+(k?card(k)[4]:""))
 }
@@ -152,21 +159,25 @@ function developer(reopen=false){
  if(busy||!run)return;
  const fighting=inFight();
  listOptions("zone",fighting?[["hand","当前手牌"],...sandbox?[]:[["deck","永久牌组"]]]:[["deck","永久牌组"]],reopen===true?val("zone"):undefined);
- listOptions("printKey",Object.keys(db).map(k=>[k,cn(k)+" · "+db[k][0]]),val("printKey"));
+
  listOptions("subject",[[0,"我方 · 铁甲战士"],...(fighting?foes.map((f,i)=>[i+1,String.fromCharCode(65+i)+" · "+monsterNames[f[0]]]):[])],reopen===true?val("subject"):0);
  el("practice").hidden=fighting;showDevTab(reopen===true&&!el("devStats").hidden);
  if(!el("dev").open)el("dev").showModal()
 }
 el("editCards").onclick=()=>showDevTab(false);el("editStats").onclick=()=>showDevTab(true);
 el("subject").onchange=propList;el("prop").onchange=readProp;
-el("editKey").onchange=editButtons;el("zone").onchange=editList;
+el("zone").onchange=editList;
 el("practice").onclick=()=>{el("dev").close();trials()};
 async function devCommand(cmd){
  el("dev").close();await act("dev,"+cmd);
  if(!el("choice").open&&result==="play")developer(true)
 }
-for(const op of ["add","up","down","delete"])el(op==="add"?"printCard":op).onclick=()=>{
- const i=+val("editKey"),list=holder(),key=val("printKey");
+el("printCard").onclick=()=>deckView(Object.keys(db),"开发者 · 印卡",{hint:"选择要添加的牌",pick:([i])=>{modifyCard("add",Object.keys(db)[i])}});
+el("browseEdit").onclick=()=>deckView(holder(),"开发者 · 选择卡牌",{pick:([i])=>{editIndex=i;editButtons()}});
+el("delete").onclick=()=>deckView(holder(),"开发者 · 删除卡牌",{hint:"选择要删除的牌",confirm:"确认删除",pick:([i])=>{editIndex=i;modifyCard("delete")}});
+for(const op of ["up","down"])el(op).onclick=()=>modifyCard(op);
+function modifyCard(op,key){
+ const i=editIndex,list=holder();
  if(val("zone")==="hand")return devCommand(op+","+(op==="add"?key:i));
  if(op==="add")list.push(key);
  if(op==="up")list[i]+="+";

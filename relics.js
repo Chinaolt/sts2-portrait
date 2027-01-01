@@ -31,7 +31,7 @@ function relicBook(){
  function gallery(rank){
   menu("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- menu("我的遗物 · "+run.owned.length,"v0.5.3　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ menu("我的遗物 · "+run.owned.length,"v0.5.4　密林 A0\n"+run.owned.map(k=>relicLabel(k)+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -164,8 +164,5 @@ function camp(){
 
 
 function replacements(){
- const selected=new Set();
- function choose(){
-  menu("赌博筹码","选择要丢弃的手牌，随后抽取相同数量。",[["确认换牌 · "+selected.size,()=>{if(selected.size)act("replace,"+[...selected].join(""))},"primary"],...hand.map((k,i)=>[(selected.has(i)?"✓ ":"")+(i+1)+" · "+cn(k),()=>{if(selected.has(i))selected.delete(i);else selected.add(i);choose()}])])
- }choose()
+ deckView(hand,"赌博筹码",{max:hand.length,hint:"选择要丢弃的手牌，返回则不换牌",confirm:"确认换牌",pick:ids=>act("replace,"+ids.join(""))})
 }
