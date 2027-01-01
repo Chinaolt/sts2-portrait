@@ -40,7 +40,7 @@ body="""
    return c.natural&&prepareOffer([c]).keys[0].endsWith("+")
   }finally{gameRandom=rand;run.rare=-5;run.act=1}
  }''')
- e("shop()");assert e("el('options').children.length===15")
+ e("shop()");assert e("el('options').querySelectorAll('.ware').length===14&&el('options').children.length===2")
  e("el('choice').close();run.potions=['EnergyPotion','FirePotion']")
  tap("#route button")
  assert e("result==='play'"),e("lastFault")

@@ -127,3 +127,21 @@ dialog{max-width:min(96vw,460px);overflow-wrap:anywhere}
 .market .frame.mixedFee .cap em{font-size:9px}
 @media(max-width:365px){.market .frame.mixedFee .cap{font-size:0}.market .frame .art{height:16%}.market .frame small{-webkit-line-clamp:3}.market .frame{--rim:2px;padding:2px}}
 .market .purgeSeal{max-width:78px}
+
+#profession:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;margin:2px 0}
+#profession button,#profession span{font:700 13px/1.15 system-ui;min-height:25px;min-width:30px;border-radius:16px;padding:4px 9px;background:#14212d;color:#bfe3ff;border:1px solid #51788e}
+#profession .petHp{background:#30253e;color:#f2c2ff;border-color:#9b6ba7}
+#profession .arrowCount{background:#322c23;color:#ffdb93;border-color:#b5995a}
+#profession small{white-space:nowrap;color:#92c6e5}
+#profession>div{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none}
+#profession>div>*{flex:none;text-align:center}
+#profession span{border-style:dashed;color:#638899}
+#profession .LightningOrb{color:#ffdb72;border-color:#cf9f37}
+#profession .DarkOrb{color:#edbcff;background:#35204e;border-color:#c485de}
+#profession .FrostOrb{color:#aeeeff;background:#1b3e5f}
+#profession .PlasmaOrb{color:#ffaf79;background:#58221d}
+#profession .GlassOrb{color:#afffe4;background:#164e42}
+
+#profession .melody{display:flex;gap:11px;background:#291f31;border-color:#785d81}
+.melody i{font-style:normal;color:#94889b}
+.melody i.sung{color:#ffda82;text-shadow:0 0 6px #e09342}

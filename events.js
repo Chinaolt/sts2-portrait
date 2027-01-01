@@ -3,7 +3,7 @@ const events={...underdocks.Events,...glory.Events,...hive.Events,
  BrainLeech:"脑蛭",RoomFullOfCheese:"满屋芝士",SelfHelpBook:"自助指南",SlipperyBridge:"滑脚木桥",TeaMaster:"茶艺大师",TheFutureOfPotions:"药水的未来？",TheLegendsWereTrue:"传说是真的",ThisOrThat:"这个还是那个？"
 };
 const potions={StrengthPower:["力量药水",2,0],block:["格挡药水",12,0],DexterityPower:["敏捷药水",2,1],energy:["能量药水",2,1],ArtifactPower:["远古药水",1,2]};
-Object.assign(potions,potionPool);
+Object.assign(potions,potionPool,morePots);
 let commonPotions=Object.keys(potionPool);
 Object.assign(potions,{
  StarPotion:["星星药水",0,0,"获得3★。","AnyPlayer"],
@@ -82,7 +82,7 @@ function eligible(id){
  if(id==="ColossalFlower"&&has("PollinousCore")||id==="LostWisp"&&has("LostWisp"))return false;
  return ({ByrdonisNest:!d.includes("ByrdonisEgg")&&!r.relics.includes("异鸟宝宝"),LuminousChoir:r.gold>=149&&d.length>=3,MorphicGrove:r.gold>=100&&d.filter(changeable).length>=2,UnrestSite:r.hp<=r.max*.7,WhisperingHollow:r.gold>=44,WoodCarvings:d.some(isBasic),TeaMaster:r.gold>=150,TheFutureOfPotions:r.potions.length>=2,TheLegendsWereTrue:r.hp>=10,SlipperyBridge:r.path.length>=6&&d.length>1})[id]??true
 }
-function isBasic(k){return (isRegent()?regentBasic:isSilent()?hunterBasic:basic).includes(plain(k))}
+function isBasic(k){return startDeck().includes(plain(k))}
 function changeable(k){return !["任务","诅咒","状态"].includes(card(k)[0])}
 function startEvent(id){
  const r=run,d=r.deck,available=Object.keys(events).filter(k=>!dockEvents[k]&&(!underdocks.Events[k]||k==="SunkenStatue")&&(!hive.Events[k]||k==="SunkenStatue")&&!glory.Events[k]&&eligible(k));
@@ -190,7 +190,7 @@ function startEvent(id){
  case "Bugslayer":return show(["Exterminate","Squash"].map(k=>[cn(k)+" · "+card(k)[4],()=>add(k)]));
  case "ColorfulPhilosophers":{
   const choose=rank=>rank===3?done():offer("色彩哲学家 · "+tiers[rank]+"（"+(rank+1)+"/3）",shuffle(rewards.filter(c=>c[1]===rank)).slice(0,3),()=>choose(rank+1));
-  return show([[(isRegent()?"橙色":isSilent()?"绿色":"红色")+" · "+roleName(),()=>choose(0)]],"依次选择普通、罕见、稀有奖励。每组可选一张或跳过。")
+  return show([[job().color+" · "+roleName(),()=>choose(0)]],"依次选择普通、罕见、稀有奖励。每组可选一张或跳过。")
  }
  case "ColossalFlower":return flower(0);
  case "FieldOfManSizedHoles":return show([enchant("PerfectFit","洗牌时放到抽牌堆顶",()=>true),["移除2张牌，获得凡庸",removeCards(2,0,"Normality")]]);

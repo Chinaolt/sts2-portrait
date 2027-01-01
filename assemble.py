@@ -6,7 +6,7 @@ def splice(a,b,t):
  global s
  s=s[:s.index(a)]+t+s[s.index(b,s.index(a)):]
 s=s.replace('<title>', '<link rel="icon" href="data:,"><title>')
-s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v0.9.8').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+'</style>')
+s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v0.9.9').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+'</style>')
 splice('<header>','<button id="status"',read('world.html'))
 s=s.replace('</footer></main>','</footer></section></main>\n<dialog id="choice"><h3 id="title"></h3><p id="body"></p><div id="options"></div></dialog>').replace('返回战斗','返回')
 s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
@@ -22,9 +22,12 @@ from hive_data import extend,hive,relics_into
 extend(rows,ups,aims)
 hunterRows,hunterUp,hunterAims,hunterKeys,relicRoles,newRelics=json.loads(read("silent096.json"))
 regRows,regUp,regAim,regentKeys,regRoles,regRelics,starCosts=json.loads(read("regent097.json"))
+moreRows,moreUp,moreAim,moreKeys,moreRoles,moreRelics,moreStars,morePots=json.loads(read("roles099.json"))
+regRows.extend(moreRows);regUp.update(moreUp);regAim.update(moreAim);regRoles.update(moreRoles);regRelics.update(moreRelics);starCosts.update(moreStars)
 existing={v[5] for v in values+rows+hunterRows}
 for v in regRows:
  if v[5] in existing:continue
+ existing.add(v[5])
  rows.append(v);aims[v[5]]=regAim[v[5]]
  if v[5] in regUp:ups[v[5]]=regUp[v[5]]
 relicRoles.update(regRoles);newRelics.update(regRelics)
@@ -48,7 +51,7 @@ for key,name,desc,*_ in list(csv.reader(read('状态文案.csv').splitlines(keep
 if not set(powers)<=powerText.keys():raise ValueError('状态ID缺失')
 relics_into(relics)
 relics.update(newRelics)
-s=s.replace('const samples=', 'const [hunterKeys,relicRoles,regentKeys,starCosts]='+js([hunterKeys,relicRoles,regentKeys,starCosts])+';const samples=') 
+s=s.replace('const samples=', 'const [hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots]='+js([hunterKeys,relicRoles,regentKeys,starCosts,moreKeys,morePots])+';const samples=') 
 config+='const underdocks='+read('underdocks.json')+';'
 config+='const glory='+read('glory.json')+';'
 config+='const hive='+js(hive)+';'

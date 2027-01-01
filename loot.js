@@ -2,7 +2,7 @@ const glyphs=["✦","☾","✿","⚔","◆","⚗","♜","☀","✧","⚙","♠",
 function relicIcon(k){
  const index=Object.keys(relicData).indexOf(k),name=relicData[k]?.[0]||k;
  const icon=document.createElement("span");icon.className="relicIcon";
- const symbol=({DivineRight:"♛",FencingManual:"⚔",GalacticDust:"✦",LunarPastry:"☽",MiniRegent:"♟",Regalite:"◆",OrangeDough:"●",VitruvianMinion:"✣",BurningBlood:"♨",Anchor:"⚓",SilverCrucible:"♜",Vajra:"⚡",WingedBoots:"➴",Strawberry:"♥",Whetstone:"⚔",HappyFlower:"✿",OldCoin:"◎",BagOfMarbles:"⁙"})[k]||glyphs[(index+16)%16];
+ const symbol=({SongBow:"➶",CrackedCore:"ϟ",BoundPhylactery:"✥",DivineRight:"♛",FencingManual:"⚔",GalacticDust:"✦",LunarPastry:"☽",MiniRegent:"♟",Regalite:"◆",OrangeDough:"●",VitruvianMinion:"✣",BurningBlood:"♨",Anchor:"⚓",SilverCrucible:"♜",Vajra:"⚡",WingedBoots:"➴",Strawberry:"♥",Whetstone:"⚔",HappyFlower:"✿",OldCoin:"◎",BagOfMarbles:"⁙"})[k]||glyphs[(index+16)%16];
  icon.style.setProperty("--h",k==="BurningBlood"?12:((index+3)*137)%360);
  icon.textContent=symbol;
  const tag=document.createElement("small");tag.textContent=name.slice(0,2);icon.append(tag);

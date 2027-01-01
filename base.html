@@ -89,7 +89,7 @@ header{letter-spacing:0;padding-bottom:5px;gap:6px}header span{font-size:12px;co
 <path d="M133 110Q127 68 171 72Q198 85 181 117H120Z" fill="#646a86"/><circle cx="78" cy="83" r="5" fill="#2b1e2b"/><circle cx="77" cy="82" r="2" fill="#f8d783"/><circle cx="45" cy="98" r="5" fill="#efb8ac"/><path d="M60 99L22 87M63 102L18 106M61 105L30 118" stroke="#e8d6ce" fill="none"/></svg>
 <h2>双尾鼠</h2><meter id="hp"></meter><span id="health"></span></button>
 <button id="status" disabled><span>敌 <i id="foeBuff">—</i></span><span>我 <i id="myBuff">—</i></span><strong>查看状态 ›</strong></button><div id="actionBar"><div id="message" role="status">正在加载本地程序集…</div><button id="exhaust">消耗堆 <b>0</b></button></div>
-<button class="row" id="self" disabled><span id="hero"></span><span id="shield"></span><span id="stars" hidden></span><span id="energy"></span></button>
+<div id="profession" hidden></div><button class="row" id="self" disabled><span id="hero"></span><span id="shield"></span><span id="stars" hidden></span><span id="energy"></span></button>
 <div id="cards"></div>
 <div id="cycle"></div>
 <footer><button class="pile" id="draw" disabled></button><button id="end" disabled>结束回合</button><button class="pile" id="discard" disabled></button></footer></main>
@@ -132,10 +132,10 @@ const live={StrikeIronclad:["攻击",0,"打击",1],DefendIronclad:["技能",0,"�
 const types={StrikeIronclad:["打击",1,"伤害 6"],DefendIronclad:["防御",1,"格挡 5"],Anger:["愤怒",0,"伤害 6"]};
 function frame(node,data,label){
  const [kind,tier,name,cost]=data;
- const code=data[5].split("@")[0].replace("+",""),star=data[8]??starCosts[code+(data[5].endsWith("+")?"+":"")];
+ const code=data[5].split("@")[0].replace("+","").replace(/~\d+/,""),star=data[8]??starCosts[code+(data[5].endsWith("+")?"+":"")];
  const fee=star==null?cost:(Number(cost)===0?"":cost+"·")+"★"+star;
  const [outer,inner]=borders[kind]||[kind==="无色"?"黑灰":"战士红",["黑灰","青蓝","金"][tier]];
- node.style.setProperty("--outer",typeof hunterKeys!=="undefined"&&hunterKeys.includes(data[5].split("@")[0].replace("+",""))?"#338556":regentKeys.includes(code)?"#cc702a":palette[outer]);node.style.setProperty("--inner",palette[inner]);
+ node.style.setProperty("--outer",typeof hunterKeys!=="undefined"&&hunterKeys.includes(data[5].split("@")[0].replace("+",""))?"#338556":regentKeys.includes(code)?"#cc702a":({Necrobinder:"#9954ae",Defect:"#267aaf",Fool:"#ba9149"})[moreKeys[code]]||palette[outer]);node.style.setProperty("--inner",palette[inner]);
  node.classList.add("frame");
  const level=tiers[tier]||kind;
  node.setAttribute("aria-label",[name,kind,tiers[tier],label,cost==="—"?"":cost+" 费"].filter(Boolean).join(" "));

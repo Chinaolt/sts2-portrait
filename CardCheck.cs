@@ -178,9 +178,20 @@ class CardCheck {
   if(name=="Sharp"&&Convert.ToInt32(Get(enc,"Amount"))==3)name="Sharp3";
   if(name=="Swift"&&Convert.ToInt32(Get(enc,"Amount"))==1)name="Swift1";
   return c.GetType().Name+(enc==null?"":"@"+name)+((bool)Get(c,"IsUpgraded")?"+":"");}
+ static int Growth(object c){
+  switch(c.GetType().Name){
+   case "GeneticAlgorithm":return Convert.ToInt32(Get(c,"IncreasedBlock"));
+   case "TheScythe":return Convert.ToInt32(Get(c,"IncreasedDamage"));
+   case "ShowOff":return Convert.ToInt32(Get(c,"IncreasedAim"));
+   default:return 0;
+  }
+ }
  static object Make(object state,object player,string key){
+  var gain=System.Text.RegularExpressions.Regex.Match(key,@"~[0-9]+");
+  if(gain.Success)key=key.Replace(gain.Value,"");
   var c=Method(state.GetType(),"CreateCard",1).MakeGenericMethod(T("Models.Cards."+key.TrimEnd('+').Split('@')[0])).Invoke(state,new object[]{player});
   if(key.EndsWith("+"))Upgrade(c);
+  if(gain.Success)Do(c,c.GetType().Name=="ShowOff"?"IncreaseAim":"BuffFromPlay",int.Parse(gain.Value.Substring(1)));
   if(key.Contains("@")){
    var name=key.TrimEnd('+').Split('@')[1];
    var level=name=="Sharp3"?3m:name=="Momentum"?5m:name=="Sharp"||name=="Nimble"||name=="Swift"?2m:1m;
@@ -296,11 +307,14 @@ class CardCheck {
   field.SetValue(mock,prefs);
   Do(sm,"MockInstanceForTesting",mock);
   string[] config=opening;
-  bool regent=config.Length>8&&config[8]=="Regent";
+  var role=config.Length>8?config[8]:"Ironclad";
+  if(!new[]{"Ironclad","Silent","Regent","Defect","Necrobinder","Fool"}.Contains(role))throw new Exception("Unknown role");
+  bool interactiveRole=role!="Ironclad"&&role!="Silent";
   bool silent=config.Length>8&&config[8]=="Silent";
   var player=Items(run,"Players").First();
-  player.GetType().GetField("<Character>k__BackingField",flags).SetValue(player,Method(T("Models.ModelDb"),"Character",0).MakeGenericMethod(T(regent?"Models.Characters.Regent":silent?"Models.Characters.Silent":"Models.Characters.Ironclad")).Invoke(null,null));
+  player.GetType().GetField("<Character>k__BackingField",flags).SetValue(player,Method(T("Models.ModelDb"),"Character",0).MakeGenericMethod(T("Models.Characters."+role)).Invoke(null,null));
   player.GetType().GetField("<UnlockState>k__BackingField",flags).SetValue(player,T("Unlocks.UnlockState").GetField("all",flags).GetValue(null));
+  Do(player,"set_BaseOrbSlotCount",Get(Get(player,"Character"),"BaseOrbSlotCount"));
   var rm=Call("Runs.RunManager","get_Instance");
   Do(rm,"set_CardSelectorStack",Activator.CreateInstance(T("CardSelection.CardSelectorStack"),flags,null,new object[]{run},null));
   var selector=Activator.CreateInstance(T("TestSupport.TestCardSelector"));
@@ -335,7 +349,17 @@ class CardCheck {
   Do(cm.GetType().GetField("_turnState",flags).GetValue(cm),"set_IsInProgress",true);
   var choice=Activator.CreateInstance(T("GameActions.Multiplayer.ThrowingPlayerChoiceContext"));
   var draw=Get(pcs,"DrawPile");var hand=Get(pcs,"Hand");var discard=Get(pcs,"DiscardPile");
+  var orbs=Get(pcs,"OrbQueue");
   var hero=Get(player,"Creature");
+  Func<string> mechanics=delegate{
+   if(role=="Necrobinder"){
+    var pet=Get(player,"Osty");
+    return "Osty:"+(pet==null?"0":Get(pet,"CurrentHp").ToString());
+   }
+   if(role=="Defect")return "Orbs:"+Get(orbs,"Capacity")+":"+string.Join(",",Items(orbs,"Orbs").Select(o=>o.GetType().Name+"~"+Get(o,"PassiveVal")+"~"+Get(o,"EvokeVal")));
+   if(role=="Fool")return "Arrows:"+Get(pcs,"AvailableArrowCount")+":"+Items(pcs,"Arrows").Length+":"+string.Join(",",new[]{"Wah","Cho","Ki"}.Where(k=>(bool)Do(T("Commands.MelodyCmd"),"Has"+k+"Melody",player)));
+   return "";
+  };
   int sealGold=config.Length>9?int.Parse(config[9]):-1;
   int fairyCount=config.Length>7?int.Parse(config[7]):0;
   Func<string,object> bottle=k=>Do(Method(T("Models.ModelDb"),"Potion",0).MakeGenericMethod(T("Models.Potions."+k)).Invoke(null,null),"ToMutable");
@@ -353,8 +377,12 @@ class CardCheck {
     Do(f,"SetMaxHpInternal",decimal.Parse(parts[0]));Do(f,"SetCurrentHpInternal",decimal.Parse(parts[0]));
    }
   }
+  var growingCards=new Dictionary<int,object>();
+  int deckIndex=0;
   foreach(string k in config[1].Split(',')){
    var c=Make(state,player,k);
+   if(new[]{"TheScythe","ShowOff","GeneticAlgorithm"}.Contains(c.GetType().Name))growingCards.Add(deckIndex,c);
+   deckIndex++;
    Do(draw,"AddInternal",c,-1,true);
   }
   var hook=T("Hooks.Hook");
@@ -447,6 +475,7 @@ class CardCheck {
    Do(hero,"AfterTurnStart",Get(hero,"Side"));
    if(relics.Count>0)Do(hook,"AfterBlockCleared",state,hero);
    Do(hook,"AfterSideTurnStart",state,Get(hero,"Side"),Get(state,"PlayerCreatures"));
+   if(Items(orbs,"Orbs").Length>0)Do(orbs,"AfterTurnStart",choice);
    foreach(var f in Enemies(state)){
     Method(T("Models.MonsterModel"),"set_SpawnedThisTurn",1).Invoke(Get(f,"Monster"),new object[]{false});
     Do(f,"PrepareForNextTurn",Get(state,"PlayerCreatures"),true);
@@ -454,8 +483,8 @@ class CardCheck {
    capture();
    trace.Add("turn:"+Get(pcs,"Energy")+":"+Get(hero,"Block")+":"+j);
    int drawCount=5;
-   if(relics.Count>0||silent||regent||Items(hero,"Powers").Any(p=>p.GetType().Name=="ClarityPower"||p.GetType().Name=="MindRotPower")){
-    if(regent){
+   if(relics.Count>0||silent||interactiveRole||Items(hero,"Powers").Any(p=>p.GetType().Name=="ClarityPower"||p.GetType().Name=="MindRotPower")){
+    if(interactiveRole){
      var interactive=new PortraitChoice();
      selection.Dispose();
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",interactive);
@@ -481,7 +510,7 @@ class CardCheck {
     Do(cardsCmd,"Draw",choice,1m,player,true);
    }
    var toolsPower=Items(hero,"Powers").FirstOrDefault(p=>p.GetType().Name=="ToolsOfTheTradePower");
-   if(regent){
+   if(interactiveRole){
      var interactive=new PortraitChoice();
      selection.Dispose();
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",interactive);
@@ -528,7 +557,7 @@ class CardCheck {
     var foes=last=="DEVWIN"?new object[0]:Enemies(state);
     string result=Dead(hero)?"loss":trainingExpired?"timeout":foes.Length==0?"win":"play";
     capture();
-    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString()))}));
+    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token)),Items(player,"Potions").Count(x=>x!=null&&x.GetType().Name=="FairyInABottle"),sealGold,Get(pcs,"Stars"),string.Join(",",cards.Select(c=>(bool)Get(c,"HasStarCostX")?"X":Do(c,"GetStarCostWithModifiers").ToString())),mechanics(),string.Join(",",growingCards.Select(pair=>pair.Key+":"+Growth(pair.Value)))}));
     trace.Clear();
     moves.Clear();
     Console.Out.Flush();
@@ -572,7 +601,7 @@ class CardCheck {
      }else if(argsP[1]=="Ambergris"){
       extra=true;
       Do(hero,"SetCurrentHpInternal",Math.Min((decimal)(int)Get(hero,"MaxHp"),(int)Get(hero,"CurrentHp")+Math.Floor((int)Get(hero,"MaxHp")*.5m)));
-     }else if((" StarPotion CosmicConcoction KingsCourage PoisonPotion GhostInAJar CunningPotion BloodPotion SoldiersStew Ashwater AttackPotion BeetleJuice BlessingOfTheForge BlockPotion BottledPotential Clarity ColorlessPotion CureAll DexterityPotion DistilledChaos DropletOfPrecognition Duplicator EnergyPotion EntropicBrew ExplosiveAmpoule FairyInABottle FirePotion FlexPotion Fortifier FruitJuice FyshOil GamblersBrew GigantificationPotion HeartOfIron LiquidBronze LiquidMemories LuckyTonic MazalethsGift OrobicAcid PotionOfBinding PowderedDemise PowerPotion RadiantTincture RegenPotion ShacklingPotion ShipInABottle SkillPotion SneckoOil SpeedPotion StableSerum StrengthPotion SwiftPotion TouchOfInsanity VulnerablePotion WeakPotion ").Contains(" "+argsP[1]+" ")){
+     }else if((" FocusPotion EssenceOfDarkness PotionOfCapacity PrecisionPotion BottledSong CrystallineEuphoria PotionOfDoom PotOfGhouls BoneBrew StarPotion CosmicConcoction KingsCourage PoisonPotion GhostInAJar CunningPotion BloodPotion SoldiersStew Ashwater AttackPotion BeetleJuice BlessingOfTheForge BlockPotion BottledPotential Clarity ColorlessPotion CureAll DexterityPotion DistilledChaos DropletOfPrecognition Duplicator EnergyPotion EntropicBrew ExplosiveAmpoule FairyInABottle FirePotion FlexPotion Fortifier FruitJuice FyshOil GamblersBrew GigantificationPotion HeartOfIron LiquidBronze LiquidMemories LuckyTonic MazalethsGift OrobicAcid PotionOfBinding PowderedDemise PowerPotion RadiantTincture RegenPotion ShacklingPotion ShipInABottle SkillPotion SneckoOil SpeedPotion StableSerum StrengthPotion SwiftPotion TouchOfInsanity VulnerablePotion WeakPotion ").Contains(" "+argsP[1]+" ")){
       var potion=bottle(argsP[1]);Do(potion,"set_Owner",player);
       if(new[]{"Ashwater","GamblersBrew","TouchOfInsanity"}.Contains(argsP[1])){
        selection.Dispose();selector=Activator.CreateInstance(T("TestSupport.TestCardSelector"));
@@ -596,7 +625,7 @@ class CardCheck {
     if(action.StartsWith("dev,")){Edit(action,state,player,pcs,choice,hero,foes,hand);last="EDIT";continue;}
     finishPlayerTurn:
     if(action=="end"){
-     foreach(var power in Items(hero,"Powers").Where(x=>x.GetType().Name=="StampedePower")){
+     foreach(var power in Items(hero,"Powers").Where(x=>x.GetType().Name=="StampedePower"||x.GetType().Name=="SimpletonPower")){
       Do(power,"AfterAutoPostPlayPhaseEntered",choice,player);
      }
      foreach(var howl in Items(Get(pcs,"ExhaustPile"),"Cards").Where(c=>c.GetType().Name=="HowlFromBeyond")){
@@ -608,6 +637,8 @@ class CardCheck {
       var st=Items(hero,"Powers").FirstOrDefault(x=>x.GetType().Name=="StrengthPower");
       Edit("dev,StrengthPower,0,"+((st==null?0:Convert.ToInt32(Get(st,"Amount")))-temporary),state,player,pcs,choice,hero,foes,hand);
      }
+     if(Items(orbs,"Orbs").Length>0)Do(orbs,"BeforeTurnEnd",choice);
+     if(Dead(hero)||Enemies(state).Length==0){last="AUTO:0";continue;}
      Do(hook,"BeforeSideTurnEnd",state,Get(hero,"Side"),Get(state,"PlayerCreatures"),(Action)delegate{});
      capture();
      cards=Items(hand,"Cards");
@@ -618,7 +649,7 @@ class CardCheck {
        Do(T("Commands.CardCmd"),"Exhaust",choice,c,true,true);capture();continue;
       }
       if(Key(c).Contains("@Steady")||c.GetType().Name=="PoorSleep"||Key(c).Contains("@RoyallyApproved"))continue;
-      if(relics.Any(o=>o.GetType().Name=="GhostSeed")&&new[]{"StrikeIronclad","DefendIronclad","StrikeSilent","DefendSilent","StrikeRegent","DefendRegent"}.Contains(c.GetType().Name)){trace.Add("burn:"+token(c));Do(Get(pcs,"ExhaustPile"),"AddInternal",Remove(hand,c),-1,true);continue;}
+      if(relics.Any(o=>o.GetType().Name=="GhostSeed")&&new[]{"StrikeIronclad","DefendIronclad","StrikeSilent","DefendSilent","StrikeRegent","DefendRegent","StrikeNecrobinder","DefendNecrobinder","StrikeDefect","DefendDefect","StrikeFool","DefendFool"}.Contains(c.GetType().Name)){trace.Add("burn:"+token(c));Do(Get(pcs,"ExhaustPile"),"AddInternal",Remove(hand,c),-1,true);continue;}
       if(j==1&&relics.Any(o=>o.GetType().Name=="RingingTriangle")&&c.GetType().Name!="Clumsy"&&c.GetType().Name!="Dazed")continue;
       if(Items(c,"Keywords").Any(w=>w.ToString()=="Retain")||Items(hero,"Powers").Any(p=>p.GetType().Name=="RetainHandPower"||p.GetType().Name=="WellLaidPlansPower"))continue;
       trace.Add("drop:"+token(c));Do(discard,"AddInternal",Remove(hand,c),-1,true);
@@ -656,7 +687,7 @@ class CardCheck {
       foreach(var slot in fields.Skip(2))choose.Invoke(selector,new object[]{new int[]{int.Parse(slot)}});
      }else choose.Invoke(selector,new object[]{fields.Length>2?fields.Skip(2).Select(int.Parse).ToArray():new int[]{0}});
     }
-    if(regent&&fields.Length==2){
+    if(interactiveRole&&fields.Length==2){
      var interactive=new PortraitChoice();
      selection.Dispose();
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",interactive);
@@ -807,7 +838,6 @@ class CardCheck {
   return ok?0:19;
  }
 }
-
 
 
 

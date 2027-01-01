@@ -3,7 +3,7 @@ let changeTail=Promise.resolve(),combatInventory=new Map();
 function watchDeck(deck){
  let pending;
  function changed(a,b){
-  if(a===b)return;
+  if(a===b||a&&b&&untrained(a)===untrained(b))return;
   if(!pending){
    const batch=pending=[];
    queueMicrotask(()=>pending=null);

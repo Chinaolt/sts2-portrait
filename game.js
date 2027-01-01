@@ -15,9 +15,14 @@ const extras=[
  ["状态",null,"黏液",1,"抽1张牌。消耗。","Slimed"]
 ];
 const db=Object.fromEntries([...extras,...samples].map(v=>[v[5],v]));
-const plain=k=>k.replace("+","").split("@")[0];
+const untrained=k=>k.replace(/~\d+/,"");
+const plain=k=>untrained(k).replace("+","").split("@")[0];
 const enchantNames={Steady:"稳定",Spiral:"涡旋",PerfectFit:"完美契合",Adroit:"伶俐",Momentum:"动量 5",Sharp3:"锋利 3",RoyallyApproved:"王室认证",Swift1:"迅捷 1",Glam:"华彩",Sharp:"锋利 2",Nimble:"灵巧 2",Swift:"迅速 2",Sown:"播种",Slither:"蛇行"};
 function card(k){
+ if(k.includes("~")){
+  const d=card(untrained(k)).slice(),gain=Number(k.match(/~(\d+)/)[1]);
+  d[4]=d[4].replace(/\d+/,n=>String(Number(n)+gain));d[5]=k;return d
+ }
  if(k.includes("@")){
   const d=card(plain(k)+(k.endsWith("+")?"+":"")).slice();
   
@@ -27,13 +32,14 @@ function card(k){
 }
 const cn=k=>card(k)[2],attack=k=>plain(k)==="SovereignBlade"&&playerState[4]?.includes("SeekingEdgePower")?false:aims[plain(k)]??(card(k)[0]==="攻击"||card(k)[6]==="攻击");
 let selectedRole="Ironclad",rewards;
-const isSilent=()=>selectedRole==="Silent",isRegent=()=>selectedRole==="Regent",roleName=()=>isRegent()?"储君":isSilent()?"静默猎手":"铁甲战士";
-const starterCards=()=>isRegent()?["StrikeRegent","DefendRegent"]:isSilent()?["StrikeSilent","DefendSilent"]:["StrikeIronclad","DefendIronclad"];
+const job=()=>jobs.find(j=>j.id===selectedRole),roleName=()=>job().name,startDeck=()=>job().deck;
+const isSilent=()=>selectedRole==="Silent",isRegent=()=>selectedRole==="Regent";
+const starterCards=()=>["Strike"+selectedRole,"Defend"+selectedRole];
+const roleOf=k=>moreKeys[k]||(hunterKeys.includes(k)?"Silent":regentKeys.includes(k)?"Regent":"Ironclad");
 function setRole(role){
- selectedRole=["Regent","Silent"].includes(role)?role:"Ironclad";
- rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]&&hunterKeys.includes(d[5])===isSilent()&&regentKeys.includes(d[5])===isRegent());
- commonPotions=Object.keys(potionPool);
- if(isRegent()||isSilent())commonPotions=commonPotions.filter(k=>!["BloodPotion","SoldiersStew","Ashwater"].includes(k)).concat(isRegent()?["StarPotion","KingsCourage","CosmicConcoction"]:["PoisonPotion","GhostInAJar","CunningPotion"]);
+ selectedRole=jobs.some(j=>j.id===role)?role:"Ironclad";
+ rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]&&roleOf(d[5])===selectedRole);
+ commonPotions=Object.keys(potionPool).filter(k=>!jobs[0].brews.includes(k)).concat(job().brews);
 }
 setRole("Ironclad");
 let selectedAsc=0,testAsc=false;
@@ -57,9 +63,6 @@ function drops(room,count=3,shopType=null){
 }
 const split=(s,sep=",")=>s?s.split(sep):[],pick=a=>a[Math.floor(gameRandom()*a.length)];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(gameRandom()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const regentBasic=[...Array(4).fill("StrikeRegent"),...Array(4).fill("DefendRegent"),"FallingStar","Venerate"];
-const hunterBasic=[...Array(5).fill("StrikeSilent"),...Array(5).fill("DefendSilent"),"Neutralize","Survivor"];
-const basic=[...Array(5).fill("StrikeIronclad"),...Array(4).fill("DefendIronclad"),"Bash"];
 const roomText={Ancient:"涅奥",Monster:"普通战斗",Unknown:"问号事件",Treasure:"宝箱",RestSite:"休息处",Shop:"商人",Elite:"精英",Boss:"首领"};
 const symbols={Ancient:"✦",Monster:"⚔",Unknown:"？",Treasure:"▣",RestSite:"♨",Shop:"＄",Elite:"★",Boss:"♛"};
 let run,nodes={},busy=false,chosen=-1,hand=[],foes=[],notice="",result="",sandbox=false,current="",currentMob="",battleStart,allowed=[],frail=false;
@@ -107,8 +110,8 @@ async function fresh(){
   const [id,type,links]=line.split("|"),[x,y]=id.split("_").map(Number);
   nodes[id]={id,type,x,y,links:split(links)}
  }
- const initial=isRegent()?regentBasic:isSilent()?hunterBasic:basic,hp=isRegent()?75:isSilent()?70:80;
- run={role:selectedRole,ascension:selectedAsc,practice:testAsc,potionOdds:40,chapter:firstAct,firstAct,act:1,original:originalEnabled,owned:[isRegent()?"DivineRight":isSilent()?"RingOfTheSnake":"BurningBlood"],counts:{},lifts:0,books:0,hp,max:hp,gold:99,deck:watchDeck(selectedAsc>=5?[...initial,"AscendersBane"]:[...initial]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:selectedAsc>=6?100:75,finished:false};
+ const initial=startDeck(),hp=job().hp;
+ run={role:selectedRole,ascension:selectedAsc,practice:testAsc,potionOdds:40,chapter:firstAct,firstAct,act:1,original:originalEnabled,owned:[job().starter],counts:{},lifts:0,books:0,hp,max:hp,gold:99,deck:watchDeck(selectedAsc>=5?[...initial,"AscendersBane"]:[...initial]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:selectedAsc>=6?100:75,finished:false};
  if(docks)Object.assign(run,{weak:shuffle(Object.keys(underdocks.WeakEncounters)).slice(0,3),normal:shuffle(normalGroup()),elites:shuffle(eliteGroup()),boss:pick(Object.keys(underdocks.BossEncounters))});
  busy=false;save();world()
  }catch{busy=false;menu("无法生成地图","请重试。电脑版请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
@@ -196,6 +199,25 @@ function enter(n,jump=false){
  if(isDocks()||isHive()||isGlory())return hiveEvent();
  startEvent()
 }
+function victoryExtras(raw){
+ const used=new Set();
+ for(const pair of split(raw.split("|")[34])){
+  const [pos,value]=pair.split(":").map(Number),key=battleStart.deck[pos];
+  if(!key)continue;
+  const i=run.deck.findIndex((k,j)=>!used.has(j)&&k.replace("+","")===key.replace("+",""));
+  if(i<0)continue;
+  used.add(i);
+  if(value>0)run.deck[i]=untrained(run.deck[i]).replace(/^\w+/,name=>name+"~"+value)
+ }
+ function grimoire(count){
+  const choices=run.deck.map((k,i)=>[k,i]).filter(([k])=>!["Greed","AscendersBane","Folly","ForbiddenGrimoire"].includes(plain(k)));
+  if(!count||!choices.length||run.deck.length<=1)return reward();
+  deckView(choices.map(a=>a[0]),cn("ForbiddenGrimoire")+" · 可移除一张牌",{confirm:"移除",hint:"关闭可跳过",cancel:reward,pick:([i])=>{
+   run.deck.splice(choices[i][1],1);grimoire(count-1)
+  }})
+ }
+ grimoire(Number(playerState[4].match(/ForbiddenGrimoirePower:(\d+)/)?.[1]||0))
+}
 function reward(){
  const room=nodes[current].type;
  if(room==="Elite"&&has("WarHammer"))randomUpgrade(()=>true,4);
@@ -230,7 +252,7 @@ function reward(){
 }
 el("new").onclick=()=>menu("重新开始？","这会替换当前冒险进度。",[["返回主菜单",()=>{storeStart(null);sessionStorage.removeItem("forest5");front()}],back]);
 el("lab").onclick=developer;
-const trials=()=>menu("独立试验 · A"+asc(),"试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill(starterCards()[0]):isRegent()?regentBasic:isSilent()?hunterBasic:basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第一幕 · 暗港",docksTrials],["第二幕 · 巢穴",hiveTrials],["第三幕 · 荣耀",gloryTrials],...((run.original||isPort())?[["第二幕 · 潮汐铸城",dockTrials]]:[]),back]);
+const trials=()=>menu("独立试验 · A"+asc(),"试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill(starterCards()[0]):startDeck())])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第一幕 · 暗港",docksTrials],["第二幕 · 巢穴",hiveTrials],["第三幕 · 荣耀",gloryTrials],...((run.original||isPort())?[["第二幕 · 潮汐铸城",dockTrials]]:[]),back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
 function intentText(value){return split(value,";").map(s=>{const [k,n,r]=s.split(":");return (intentNames[k]||k)+(r>1?" "+n/r+"×"+r:n?" "+n:"")}).join(" · ")||"待机"}
 function fight(mob,trial=false,deck=shuffle(run.deck)){
@@ -303,6 +325,38 @@ function select(i){
 }
 el("end").onclick=()=>chosen>=0?select(-1):act("end");
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))select(-1)});
+function professionBar(raw){
+ const box=el("profession");box.replaceChildren();box.hidden=!raw;
+ if(!raw)return;
+ const [kind,n,content,melody]=raw.split(":");
+ box.dataset.kind=kind;
+ const info=(label,text,desc,style)=>{
+  const b=button(box,text,()=>{if(!busy)inspectBox(label,desc,[back])},style);
+  b.setAttribute("aria-label",label+" · "+desc);return b
+ };
+ if(kind==="Osty"){
+  info("奥斯提","✥ 奥斯提　♥ "+n,"当前生命 "+n+"。奥斯提替你承受格挡后剩余的攻击伤害。召唤会增加它的生命。","petHp")
+ }else if(kind==="Arrows"){
+  info("箭矢","➶ 箭矢　"+n+" / "+content,"可用 "+n+" 支，共 "+content+" 支。射中敌人后，继续命中该敌人 3 次可使箭矢松脱。没有可用箭矢时，发射效果不会造成伤害。","arrowCount")
+  const names={Wah:"哇",Cho:"啾",Ki:"叽"};
+  const active=split(melody||"");
+  const notes=info("旋律","", "当前旋律　"+(active.map(k=>names[k]).join("、")||"无")+"。打出对应字段的牌可获得旋律，亮起的字表示已获得。","melody");
+  for(const [k,title] of Object.entries(names)){
+   const note=document.createElement("i");note.textContent=title;note.classList.toggle("sung",active.includes(k));notes.append(note)
+  }
+ }else if(kind==="Orbs"){
+  const types={LightningOrb:["闪电","ϟ","随机敌人受到伤害"],DarkOrb:["黑暗","☾","被动累积伤害，激发时攻击生命最低的敌人"],FrostOrb:["冰霜","❄","获得格挡"],PlasmaOrb:["等离子","✦","获得能量"],GlassOrb:["玻璃","◇","伤害所有敌人，数值逐回合减少"]};
+  const balls=content?content.split(","):[];
+  const label=document.createElement("small");label.textContent="球位 "+balls.length+"/"+n;box.append(label);
+  const rack=document.createElement("div");box.append(rack);
+  for(let i=Number(n)-1;i>=0;i--){
+   if(!balls[i]){const slot=document.createElement("span");slot.textContent="·";rack.append(slot);continue}
+   const [key,p,v]=balls[i].split("~"),[title,symbol,desc]=types[key]||[key,"○",""];
+   const b=info(title,symbol+" "+(key==="DarkOrb"?v:p),desc+"。被动 "+p+"，激发 "+v+"。最右侧优先激发。",key);rack.append(b)
+  }
+  rack.scrollLeft=rack.scrollWidth
+ }
+}
 function render(raw){
  const [j,out,h,m,b,e,p,keys,draw,discard,exhaust,,,,enemy,last,permitted,previews,cap]=raw.split("|");
  handIds=split(raw.split("|")[26]);foeIds=split(raw.split("|")[22]);recordRelics(raw.split("|"));relicStrip();
@@ -318,6 +372,7 @@ function render(raw){
  stats=split(previews);playerState=[+h,+m,+b,+e,p,Number(raw.split("|")[31]||0)];result=out;chosen=-1;allowed=split(permitted);hand=split(keys);frail=p.includes("FrailPower");
  el("world").hidden=true;el("fight").hidden=false;
  set("turn",(sandbox?"试验":(nodes[current].y+1)+" 层")+" · 回合 "+j);
+ professionBar(raw.split("|")[33]);
  const stars=Number(raw.split("|")[31]||0);
  el("stars").hidden=!(isRegent()||stars);set("stars","★ "+stars);
  heroBar(h,m,b);set("energy","能量 "+e+"/"+cap);
@@ -362,7 +417,7 @@ function render(raw){
   if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改冒险进度。",[["返回地图",world],["重试",quickSL]]);
   run.hp=+h;run.max=+m;
   if(out==="timeout"){run.teaReady=false;return menu("训练结束","三回合内未击败训练假人，未获得奖励。",[["继续",finish]])}
-  if(out==="win")return reward();
+  if(out==="win")return victoryExtras(raw);
   storeStart(null);run.finished=true;run.hp=0;menu("本局结束","你倒在了"+tideName(currentMob)+"的遭遇战中。",[["返回地图",finish],["重新出发",fresh]])
  }
 }
@@ -384,7 +439,7 @@ async function act(action){
   }
   const [,source,amount,keys,limit]=frame.split("|"),n=Number(amount),max=Number(limit??amount);
   const answer=await new Promise(resolve=>{
-   const hints={Tyranny:"消耗",ForegoneConclusion:"放入手牌",CosmicIndifference:"弃牌放回牌顶",Glimmer:"放回牌顶",PhotonCut:"放回牌顶",Begone:"变化",Charge:"变化",Guards:"变化",HeirloomHammer:"复制",DecisionsDecisions:"打出",Quasar:"加入手牌"};
+   const hints={Hologram:"从弃牌堆取回",Tyranny:"消耗",ForegoneConclusion:"放入手牌",CosmicIndifference:"弃牌放回牌顶",Glimmer:"放回牌顶",PhotonCut:"放回牌顶",Begone:"变化",Charge:"变化",Guards:"变化",HeirloomHammer:"复制",DecisionsDecisions:"打出",Quasar:"加入手牌"};
    const title=cn(source)+(limit?" · "+(hints[source]||"选择")+(n===max?n:n+"～"+max)+" 张":source==="Nightmare"?" · 选择复制目标":" · 选择丢弃 "+n+" 张");
    deckView(split(keys),title,{forced:true,min:n,max,pick:ids=>resolve(["pick",...ids].join(","))});
    el("closePile").hidden=true;el("closePile").disabled=true;el("pile").oncancel=e=>e.preventDefault()

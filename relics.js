@@ -35,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.9.8　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.9.9　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -126,7 +126,7 @@ const negative="NeowsSacrifice CursedPearl PrecariousShears LargeCapsule HeftyTa
 const positive=Object.keys(relicData).filter(k=>relicData[k][1]==="Neow"&&!negative.includes(k));
 function neow(){
  const ids=[...shuffle(positive).slice(0,2),pick(negative)];
- menu("涅奥 · 第一幕","初始遗物　"+(isRegent()?"天赋君权 · 开局获得 3★。":isSilent()?"蛇之戒指 · 首回合额外抽 2 张牌。":"燃烧之血 · 战斗胜利回复 6 点生命。")+"\n选择一件涅奥遗物。首领为"+tideName(run.boss)+"。",[...ids.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),[isDocks()?"直接进入暗港":"直接进入密林",finish]])
+ menu("涅奥 · 第一幕","初始遗物　"+(relicData[job().starter][0]+" · "+relicData[job().starter][2])+"\n选择一件涅奥遗物。首领为"+tideName(run.boss)+"。",[...ids.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),[isDocks()?"直接进入暗港":"直接进入密林",finish]])
 }
 function attach(k,tag){return plain(k)+"@"+tag+(k.endsWith("+")?"+":"")}
 function prepareOffer(list){
