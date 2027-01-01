@@ -4,7 +4,12 @@ const events={...underdocks.Events,...glory.Events,...hive.Events,
 };
 const potions={StrengthPower:["力量药水",2,0],block:["格挡药水",12,0],DexterityPower:["敏捷药水",2,1],energy:["能量药水",2,1],ArtifactPower:["远古药水",1,2]};
 Object.assign(potions,potionPool);
-const commonPotions=Object.keys(potionPool);
+let commonPotions=Object.keys(potionPool);
+Object.assign(potions,{
+ PoisonPotion:["毒药水",0,0,"给予6层中毒。","AnyEnemy"],
+ GhostInAJar:["罐装幽灵",0,2,"获得1层无实体。","AnyPlayer"],
+ CunningPotion:["狡诈药水",0,1,"将3张小刀+加入你的手牌。","AnyPlayer"]
+});
 function rollPotion(exclude=[]){
  const roll=gameRandom(),rank=roll<.65?0:roll<.90?1:2;
  return pick(commonPotions.filter(k=>potions[k][2]===rank&&!exclude.includes(k)))
@@ -69,7 +74,7 @@ function eligible(id){
  if(id==="DrowningBeacon")return !has("FresnelLens")&&r.max>13;
  if(id==="EndlessConveyor")return r.gold>=120;
  if(id==="WaterloggedScriptorium")return r.gold>=55;
- if(id==="Amalgamator")return ["StrikeIronclad","DefendIronclad"].some(k=>d.filter(c=>plain(c)===k).length>=2);
+ if(id==="Amalgamator")return starterCards().some(k=>d.filter(c=>plain(c)===k).length>=2);
  if(id==="ZenWeaver")return r.gold>=25;
  if(id==="ColossalFlower"&&has("PollinousCore")||id==="LostWisp"&&has("LostWisp"))return false;
  return ({ByrdonisNest:!d.includes("ByrdonisEgg")&&!r.relics.includes("异鸟宝宝"),LuminousChoir:r.gold>=149&&d.length>=3,MorphicGrove:r.gold>=100&&d.filter(changeable).length>=2,UnrestSite:r.hp<=r.max*.7,WhisperingHollow:r.gold>=44,WoodCarvings:d.some(isBasic),TeaMaster:r.gold>=150,TheFutureOfPotions:r.potions.length>=2,TheLegendsWereTrue:r.hp>=10,SlipperyBridge:r.path.length>=6&&d.length>1})[id]??true
@@ -128,7 +133,7 @@ function startEvent(id){
     ["失去 "+hp+" 生命 · "+(i===2?"获得花粉核心":"继续深入"),pay(hp,()=>i===2?grant("PollinousCore",done):flower(i+1))]])
  }
  function removeCards(n,price,curse){
-  const valid=k=>!["Greed","AscendersBane"].includes(plain(k));
+  const valid=k=>!["Greed","AscendersBane","Folly"].includes(plain(k));
   if(r.gold<price||d.filter(valid).length<=n)return null;
   const positions=d.flatMap((k,i)=>valid(k)?[i]:[]);
   return ()=>deckView(positions.map(i=>d[i]),"选择移除 "+n+" 张牌",{min:n,max:n,confirm:"确认移除",cancel:()=>{r.seen.pop();startEvent(id)},pick:selection=>{
@@ -152,7 +157,7 @@ function startEvent(id){
   return serve()
  }
  case "PunchOff":return show([["战斗 · 获取遗物和药水",()=>fight("PunchOffEventEncounter")],["获得受伤和随机遗物",()=>{addCard("Injury");relic()}]]);
- case "SpiralingWhirlpool":return show([["回复"+Math.floor(r.max*.33)+"生命",()=>{heal(Math.floor(r.max*.33));done()}],enchant("Spiral","重放1",k=>["StrikeIronclad","DefendIronclad"].includes(plain(k))),["获得苦恼和随机遗物",()=>{addCard("Writhe");relic()}]]);
+ case "SpiralingWhirlpool":return show([["回复"+Math.floor(r.max*.33)+"生命",()=>{heal(Math.floor(r.max*.33));done()}],enchant("Spiral","重放1",k=>starterCards().includes(plain(k))),["获得苦恼和随机遗物",()=>{addCard("Writhe");relic()}]]);
  case "SunkenTreasury":return show([["小宝箱 · 60金币",()=>{coins(60);done()}],["大宝箱 · 333金币和贪婪",()=>{coins(333);add("Greed")}]]);
  case "DoorsOfLightAndDark":return show([["移除一张牌",removeCards(1,0)],["升级一张牌",d.some(canUpgrade)?upgrade:null]]);
  case "TrashHeap":return show([["失去8生命 · 获得旧日遗物",pay(8,()=>grant(pick(["MawBank","TheBoot","HandDrill","DreamCatcher","DarkstonePeriapt"].filter(k=>!has(k))),done))],["100金币 · 获得旧日卡牌",()=>{coins(100);add(pick(["Clash","Entrench","DualWield"].filter(k=>db[k])))}]]);
@@ -175,14 +180,14 @@ function startEvent(id){
  case "ShrineOfTheWarlord":return show([["获得强悍护盾",()=>add("MightyShield")],["获得强悍武器",()=>add("MightyWeapon")],["获得笨拙和强悍翅膀",()=>{addCard("Clumsy");grant("MightyWings",done)}]]);
  case "ThermaeNonupeipe":return show([["支付88金币，获得浴巾",r.gold>=88?()=>{r.gold-=88;grant("BathTowel",done)}:null],["失去全部金币，获得浴袍",()=>{r.gold=0;grant("BathRobes",done)}]]);
  case "Trial":return show([["判决有罪 · 获得悔恨和2件遗物",()=>{addCard("Regret");relicLoot(2,done)}],["判决无罪 · 获得羞耻并升级2张牌",()=>{addCard("Shame");randomUpgrade(()=>true,2);done()}]]);
- case "Amalgamator":return show([["StrikeIronclad","UltimateStrike"],["DefendIronclad","UltimateDefend"]].map(([k,target])=>{
+ case "Amalgamator":return show([[starterCards()[0],"UltimateStrike"],[starterCards()[1],"UltimateDefend"]].map(([k,target])=>{
   const indices=d.flatMap((c,i)=>plain(c)===k?[i]:[]).sort((a,b)=>Number(d[a].endsWith("+"))-Number(d[b].endsWith("+"))).slice(0,2);
   return ["融合两张"+cn(k)+" → "+cn(target)+" · "+card(target)[4],indices.length===2?()=>{indices.sort((a,b)=>b-a).forEach(i=>d.splice(i,1));add(target)}:null]
  }));
  case "Bugslayer":return show(["Exterminate","Squash"].map(k=>[cn(k)+" · "+card(k)[4],()=>add(k)]));
  case "ColorfulPhilosophers":{
   const choose=rank=>rank===3?done():offer("色彩哲学家 · "+tiers[rank]+"（"+(rank+1)+"/3）",shuffle(rewards.filter(c=>c[1]===rank)).slice(0,3),()=>choose(rank+1));
-  return show([["红色 · 铁甲战士",()=>choose(0)]],"依次选择普通、罕见、稀有奖励。每组可选一张或跳过。")
+  return show([[(isSilent()?"绿色":"红色")+" · "+roleName(),()=>choose(0)]],"依次选择普通、罕见、稀有奖励。每组可选一张或跳过。")
  }
  case "ColossalFlower":return flower(0);
  case "FieldOfManSizedHoles":return show([enchant("PerfectFit","洗牌时放到抽牌堆顶",()=>true),["移除2张牌，获得凡庸",removeCards(2,0,"Normality")]]);

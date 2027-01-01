@@ -41,6 +41,8 @@ public class MainActivity extends Activity {
     return new WebResourceResponse("text/plain","UTF-8",404,"Missing",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
    }
   });
+  web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+  web.setHorizontalScrollBarEnabled(false);
   settings.setSupportZoom(false);
   settings.setBuiltInZoomControls(false);
   settings.setDisplayZoomControls(false);

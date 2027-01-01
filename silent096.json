@@ -1,0 +1,1685 @@
+[
+ [
+  [
+   "能力",
+   2,
+   "磨蚀",
+   3,
+   "获得1点敏捷。获得4点荆棘。奇巧。",
+   "Abrasive",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   1,
+   "触媒",
+   1,
+   "中毒会额外触发1次。",
+   "Accelerant",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   1,
+   "精准",
+   1,
+   "小刀额外造成4 点伤害。",
+   "Accuracy",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "杂技",
+   1,
+   "抽3张牌。丢弃1张牌。",
+   "Acrobatics",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "肾上腺素",
+   0,
+   "获得1 点能量。抽2张牌。消耗。",
+   "Adrenaline",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "余像",
+   1,
+   "你每打出一张牌，就获得1 点格挡。",
+   "Afterimage",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "预判",
+   0,
+   "在本回合获得2点敏捷。",
+   "Anticipate",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   2,
+   "刺杀",
+   0,
+   "造成10 点伤害。给予1层易伤。消耗。固有。",
+   "Assassinate",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "后空翻",
+   1,
+   "获得5 点格挡。抽2张牌。",
+   "Backflip",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "背刺",
+   0,
+   "造成11 点伤害。消耗。固有。",
+   "Backstab",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "墨之刃",
+   1,
+   "添加2张墨影小刀到你的手牌。",
+   "BladeOfInk",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "刀刃之舞",
+   1,
+   "添加3张小刀到你的手牌。消耗。",
+   "BladeDance",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "残影",
+   1,
+   "获得5 点格挡。你的下一回合开始时格挡不会消失。",
+   "Blur",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "弹跳药瓶",
+   2,
+   "随机给予敌人3层中毒3次。",
+   "BouncingFlask",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "咕嘟冒泡",
+   1,
+   "如果敌方拥有中毒，则给予9层中毒。",
+   "BubbleBubble",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "子弹时间",
+   3,
+   "你在本回合内不能再抽牌。你手牌中的所有牌在本回合免费打出。",
+   "BulletTime",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "爆发",
+   1,
+   "在这个回合，你打出的下1张技能牌会被额外打出一次。",
+   "Burst",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "计算下注",
+   0,
+   "丢弃你的所有手牌,然后抽相同数量的牌。消耗。",
+   "CalculatedGamble",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "斗篷与匕首",
+   1,
+   "获得6 点格挡。将1张小刀添加到你的手牌。",
+   "CloakAndDagger",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "腐蚀波",
+   1,
+   "打出此牌后，你在本回合每抽到一张牌，就给予所有敌人2层中毒。",
+   "CorrosiveWave",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "匕首雨",
+   1,
+   "对所有敌人造成4 点伤害2次。",
+   "DaggerSpray",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "投掷匕首",
+   1,
+   "造成9 点伤害。抽1张牌。丢弃1张牌。",
+   "DaggerThrow",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "冲刺",
+   2,
+   "获得10 点格挡。造成10 点伤害。",
+   "Dash",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "致命毒药",
+   1,
+   "给予5层中毒。",
+   "DeadlyPoison",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "防御",
+   1,
+   "获得5 点格挡。",
+   "DefendSilent",
+   "",
+   "初始"
+  ],
+  [
+   "技能",
+   0,
+   "偏折",
+   0,
+   "获得4 点格挡。",
+   "Deflect",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "闪躲翻滚",
+   1,
+   "获得4 点格挡。在下个回合，获得4 点格挡。",
+   "DodgeAndRoll",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "回响斩击",
+   1,
+   "对所有敌人造成10 点伤害。每有一名敌人被击杀，就重复此效果。",
+   "EchoingSlash",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "涂毒",
+   2,
+   "每有一次攻击造成未被格挡的伤害，就给予1层中毒。",
+   "Envenom",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "逃脱计划",
+   0,
+   "抽1张牌。如果抽到的是技能牌，则获得3 点格挡。",
+   "EscapePlan",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "独门技术",
+   1,
+   "抽2张牌。在本回合保留你的手牌。",
+   "Expertise",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "暴露",
+   0,
+   "去除敌人身上的所有格挡值和人工制品。并给予2层易伤。消耗。",
+   "Expose",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "刀扇",
+   2,
+   "小刀现在会攻击所有敌人。将4张小刀添加到你的手牌。",
+   "FanOfKnives",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "终结技",
+   1,
+   "在这个回合内每打出过一张攻击牌，就造成6 点伤害一次。",
+   "Finisher",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "飞镖",
+   1,
+   "手牌中每有一张技能牌，造成5 点伤害。",
+   "Flechettes",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "翻越撑击",
+   1,
+   "对所有敌人造成7 点伤害。奇巧。",
+   "FlickFlack",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "侧步",
+   0,
+   "下回合，获得1 点能量。",
+   "Sidestep",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   1,
+   "灵动步法",
+   1,
+   "获得2点敏捷。",
+   "Footwork",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   2,
+   "华丽收场",
+   0,
+   "只有当你的抽牌堆中没有牌时才能打出。对所有敌人造成60 点伤害。",
+   "GrandFinale",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "手上技法",
+   1,
+   "获得7 点格挡。在本回合给你手牌中的一张技能牌添加奇巧。",
+   "HandTrick",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "迷雾",
+   2,
+   "给予所有敌人4层中毒和1层虚弱。",
+   "Haze",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "隐秘匕首",
+   0,
+   "丢弃2张牌。将2张小刀加入你的手牌。",
+   "HiddenDaggers",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   1,
+   "无尽刀刃",
+   1,
+   "在你的回合开始时，在你的手牌中加入1张小刀。",
+   "InfiniteBlades",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "刀刃陷阱",
+   2,
+   "将你消耗牌堆中的所有小刀对一名敌人打出。",
+   "KnifeTrap",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "先制打击",
+   1,
+   "造成3 点伤害。将2张小刀加入你的手牌。",
+   "LeadingStrike",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "扫腿",
+   2,
+   "给予2层虚弱。获得11 点格挡。",
+   "LegSweep",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "萎靡",
+   "X",
+   "敌人失去X点力量。给予X层虚弱。消耗。",
+   "Malaise",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "谋划专家",
+   2,
+   "当你打出技能牌时，该牌获得奇巧。",
+   "MasterPlanner",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "铭记死亡",
+   3,
+   "对生命值最低的敌人造成19 点伤害。奇巧。",
+   "MementoMori",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "蜃景",
+   1,
+   "获得等量于所有敌人中毒层数总和的格挡。消耗。",
+   "Mirage",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   2,
+   "谋杀",
+   3,
+   "造成1 点伤害。你在本场战斗中每抽过一张牌，此牌就额外造成1 点伤害。",
+   "Murder",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "中和",
+   0,
+   "造成3 点伤害。给予1层虚弱。",
+   "Neutralize",
+   "",
+   "初始"
+  ],
+  [
+   "技能",
+   2,
+   "夜魇",
+   3,
+   "选择一张牌。在下个回合将这张牌的3张复制品加入你的手牌。消耗。",
+   "Nightmare",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   1,
+   "毒雾",
+   1,
+   "在你的回合开始时，给予所有敌人2层中毒。",
+   "NoxiousFumes",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "毒性爆发",
+   3,
+   "给予所有敌人9层中毒。立即触发中毒。",
+   "Outbreak",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   1,
+   "幻影之刃",
+   1,
+   "小刀获得保留。你在每回合打出的第一张小刀额外造成8 点伤害。",
+   "PhantomBlades",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "尖啸",
+   1,
+   "所有敌人在本回合失去6点力量。消耗。",
+   "PiercingWail",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "精密瞄准",
+   3,
+   "造成15 点伤害。你在本回合中每打出过一张技能牌，其耗能减少1 点能量。",
+   "Pinpoint",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "带毒刺击",
+   1,
+   "造成6 点伤害。给予3层中毒。",
+   "PoisonedStab",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "猛扑",
+   2,
+   "造成14 点伤害。你的下一张技能牌耗能变为0 点能量。",
+   "Pounce",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "精确切击",
+   0,
+   "造成13 点伤害。你的手牌中每有一张牌，此牌的伤害就降低2点。",
+   "PreciseCut",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "猎杀者",
+   2,
+   "造成15 点伤害。在下个回合抽2张牌。",
+   "Predator",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "早有准备",
+   0,
+   "抽1张牌。丢弃1张牌。",
+   "Prepared",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "本能反应",
+   3,
+   "抽2张牌。奇巧。",
+   "Reflex",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "连续反弹",
+   2,
+   "随机对敌人造成3 点伤害4次。奇巧。",
+   "Ricochet",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "群蛇形态",
+   3,
+   "你每打出一张牌，就对随机一名敌人造成4 点伤害。",
+   "SerpentForm",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "暗影步",
+   1,
+   "丢弃所有手牌。在下个回合，你所有的攻击伤害翻倍。",
+   "ShadowStep",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "融入暗影",
+   1,
+   "本回合你获得的格挡值翻倍。",
+   "Shadowmeld",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "串刺",
+   "X",
+   "造成8 点伤害X次。",
+   "Skewer",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "切割",
+   0,
+   "造成6 点伤害。",
+   "Slice",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "蛇咬",
+   2,
+   "给予7层中毒。保留。",
+   "Snakebite",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   1,
+   "速行者",
+   2,
+   "每当你在回合进行中抽到一张牌时，对所有敌人造成3 点伤害。",
+   "Speedster",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   2,
+   "钢铁风暴",
+   1,
+   "丢弃所有手牌。每丢弃一张牌，就将一张小刀添加到你的手牌。",
+   "StormOfSteel",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   1,
+   "紧勒",
+   1,
+   "造成8 点伤害。你在这个回合内每出一张牌，该名敌人都会失去2点生命。",
+   "Strangle",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   0,
+   "打击",
+   1,
+   "造成6 点伤害。",
+   "StrikeSilent",
+   "",
+   "初始"
+  ],
+  [
+   "攻击",
+   0,
+   "突然一拳",
+   1,
+   "造成8 点伤害。给予1层虚弱。",
+   "SuckerPunch",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   2,
+   "压制",
+   0,
+   "造成11 点伤害。给予3层虚弱。固有。",
+   "Suppress",
+   "",
+   "远古"
+  ],
+  [
+   "技能",
+   0,
+   "生存者",
+   1,
+   "获得8 点格挡。丢弃1张牌。",
+   "Survivor",
+   "",
+   "初始"
+  ],
+  [
+   "技能",
+   1,
+   "战术大师",
+   3,
+   "获得1 点能量。奇巧。",
+   "Tactician",
+   "",
+   ""
+  ],
+  [
+   "攻击",
+   2,
+   "狩猎",
+   1,
+   "造成10 点伤害。斩杀时，额外获得一次卡牌奖励。消耗。",
+   "TheHunt",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "必备工具",
+   1,
+   "在你的回合开始时，抽1张牌，丢弃1张牌。",
+   "ToolsOfTheTrade",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "跟踪",
+   2,
+   "处于虚弱状态的敌人从你的攻击中受到的伤害增加50%。",
+   "Tracking",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   0,
+   "触不可及",
+   2,
+   "获得6 点格挡。奇巧。",
+   "Untouchable",
+   "",
+   ""
+  ],
+  [
+   "技能",
+   1,
+   "袖里乾坤",
+   2,
+   "将3张小刀加入你的手牌。这张牌的耗能减少1。",
+   "UpMySleeve",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "计划妥当",
+   2,
+   "在你的回合结束时，你不再丢弃你的手牌。",
+   "WellLaidPlans",
+   "",
+   ""
+  ],
+  [
+   "能力",
+   2,
+   "幽魂形态",
+   3,
+   "获得2无实体。在你的回合开始时，失去1点敏捷。",
+   "WraithForm",
+   "",
+   "远古"
+  ],
+  [
+   "诅咒",
+   null,
+   "愚行",
+   "—",
+   "不能打出。永恒。固有。虚无。",
+   "Folly",
+   "",
+   ""
+  ],
+  [
+   "状态",
+   null,
+   "煤灰",
+   "—",
+   "不能打出。",
+   "Soot",
+   "",
+   ""
+  ],
+  [
+   "衍生",
+   null,
+   "冷光",
+   0,
+   "获得2 点能量。消耗。保留。",
+   "Luminesce",
+   "技能",
+   ""
+  ],
+  [
+   "攻击",
+   2,
+   "吹哨",
+   2,
+   "造成33 点伤害。击晕该敌人。消耗。",
+   "Whistle",
+   "",
+   "远古"
+  ],
+  [
+   "技能",
+   2,
+   "神化",
+   2,
+   "升级你的全部卡牌。消耗。固有。",
+   "Apotheosis",
+   "",
+   "远古"
+  ],
+  [
+   "技能",
+   2,
+   "灵体",
+   1,
+   "获得1层无实体。消耗。虚无。",
+   "Apparition",
+   "",
+   "远古"
+  ],
+  [
+   "攻击",
+   2,
+   "撕咬",
+   1,
+   "造成5 点伤害2次。在这场战斗中，将所有“撕咬”牌的伤害增加2。",
+   "Maul",
+   "",
+   "远古"
+  ]
+ ],
+ {
+  "Abrasive": [
+   3,
+   "获得1点敏捷。获得6点荆棘。奇巧。"
+  ],
+  "Accelerant": [
+   1,
+   "中毒会额外触发2次。"
+  ],
+  "Accuracy": [
+   1,
+   "小刀额外造成6 点伤害。"
+  ],
+  "Acrobatics": [
+   1,
+   "抽4张牌。丢弃1张牌。"
+  ],
+  "Adrenaline": [
+   0,
+   "获得2 点能量。抽2张牌。消耗。"
+  ],
+  "Afterimage": [
+   1,
+   "你每打出一张牌，就获得1 点格挡。固有。"
+  ],
+  "Anticipate": [
+   0,
+   "在本回合获得4点敏捷。"
+  ],
+  "Assassinate": [
+   0,
+   "造成13 点伤害。给予2层易伤。消耗。固有。"
+  ],
+  "Backflip": [
+   1,
+   "获得8 点格挡。抽2张牌。"
+  ],
+  "Backstab": [
+   0,
+   "造成15 点伤害。消耗。固有。"
+  ],
+  "BladeOfInk": [
+   1,
+   "添加3张墨影小刀到你的手牌。"
+  ],
+  "BladeDance": [
+   1,
+   "添加4张小刀到你的手牌。消耗。"
+  ],
+  "Blur": [
+   1,
+   "获得8 点格挡。你的下一回合开始时格挡不会消失。"
+  ],
+  "BouncingFlask": [
+   2,
+   "随机给予敌人3层中毒4次。"
+  ],
+  "BubbleBubble": [
+   1,
+   "如果敌方拥有中毒，则给予12层中毒。"
+  ],
+  "BulletTime": [
+   2,
+   "你在本回合内不能再抽牌。你手牌中的所有牌在本回合免费打出。"
+  ],
+  "Burst": [
+   1,
+   "在这个回合，你打出的下2张技能牌会被额外打出一次。"
+  ],
+  "CalculatedGamble": [
+   0,
+   "丢弃你的所有手牌,然后抽相同数量的牌。消耗。保留。"
+  ],
+  "CloakAndDagger": [
+   1,
+   "获得6 点格挡。将2张小刀添加到你的手牌。"
+  ],
+  "CorrosiveWave": [
+   1,
+   "打出此牌后，你在本回合每抽到一张牌，就给予所有敌人3层中毒。"
+  ],
+  "DaggerSpray": [
+   1,
+   "对所有敌人造成6 点伤害2次。"
+  ],
+  "DaggerThrow": [
+   1,
+   "造成12 点伤害。抽1张牌。丢弃1张牌。"
+  ],
+  "Dash": [
+   2,
+   "获得13 点格挡。造成13 点伤害。"
+  ],
+  "DeadlyPoison": [
+   1,
+   "给予7层中毒。"
+  ],
+  "DefendSilent": [
+   1,
+   "获得8 点格挡。"
+  ],
+  "Deflect": [
+   0,
+   "获得7 点格挡。"
+  ],
+  "DodgeAndRoll": [
+   1,
+   "获得6 点格挡。在下个回合，获得6 点格挡。"
+  ],
+  "EchoingSlash": [
+   1,
+   "对所有敌人造成13 点伤害。每有一名敌人被击杀，就重复此效果。"
+  ],
+  "Envenom": [
+   2,
+   "每有一次攻击造成未被格挡的伤害，就给予2层中毒。"
+  ],
+  "EscapePlan": [
+   0,
+   "抽1张牌。如果抽到的是技能牌，则获得5 点格挡。"
+  ],
+  "Expertise": [
+   1,
+   "抽3张牌。在本回合保留你的手牌。"
+  ],
+  "Expose": [
+   0,
+   "去除敌人身上的所有格挡值和人工制品。并给予3层易伤。消耗。"
+  ],
+  "FanOfKnives": [
+   2,
+   "小刀现在会攻击所有敌人。将5张小刀添加到你的手牌。"
+  ],
+  "Finisher": [
+   1,
+   "在这个回合内每打出过一张攻击牌，就造成8 点伤害一次。"
+  ],
+  "Flechettes": [
+   1,
+   "手牌中每有一张技能牌，造成7 点伤害。"
+  ],
+  "FlickFlack": [
+   1,
+   "对所有敌人造成9 点伤害。奇巧。"
+  ],
+  "Sidestep": [
+   0,
+   "下回合，获得2 点能量。"
+  ],
+  "Footwork": [
+   1,
+   "获得3点敏捷。"
+  ],
+  "GrandFinale": [
+   0,
+   "只有当你的抽牌堆中没有牌时才能打出。对所有敌人造成75 点伤害。"
+  ],
+  "HandTrick": [
+   1,
+   "获得10 点格挡。在本回合给你手牌中的一张技能牌添加奇巧。"
+  ],
+  "Haze": [
+   2,
+   "给予所有敌人6层中毒和2层虚弱。"
+  ],
+  "HiddenDaggers": [
+   0,
+   "丢弃2张牌。将2张小刀+加入你的手牌。"
+  ],
+  "InfiniteBlades": [
+   1,
+   "在你的回合开始时，在你的手牌中加入1张小刀。固有。"
+  ],
+  "KnifeTrap": [
+   2,
+   "将你消耗牌堆中的所有小刀升级然后对一名敌人打出。"
+  ],
+  "LeadingStrike": [
+   1,
+   "造成6 点伤害。将2张小刀加入你的手牌。"
+  ],
+  "LegSweep": [
+   2,
+   "给予3层虚弱。获得14 点格挡。"
+  ],
+  "Malaise": [
+   "X",
+   "敌人失去X+1点力量。给予X+1层虚弱。消耗。"
+  ],
+  "MasterPlanner": [
+   1,
+   "当你打出技能牌时，该牌获得奇巧。"
+  ],
+  "MementoMori": [
+   3,
+   "对生命值最低的敌人造成23 点伤害。奇巧。"
+  ],
+  "Mirage": [
+   1,
+   "获得等量于所有敌人中毒层数总和的格挡。"
+  ],
+  "Murder": [
+   2,
+   "造成1 点伤害。你在本场战斗中每抽过一张牌，此牌就额外造成1 点伤害。"
+  ],
+  "Neutralize": [
+   0,
+   "造成4 点伤害。给予2层虚弱。"
+  ],
+  "Nightmare": [
+   2,
+   "选择一张牌。在下个回合将这张牌的3张复制品加入你的手牌。消耗。"
+  ],
+  "NoxiousFumes": [
+   1,
+   "在你的回合开始时，给予所有敌人3层中毒。"
+  ],
+  "Outbreak": [
+   3,
+   "给予所有敌人12层中毒。立即触发中毒。"
+  ],
+  "PhantomBlades": [
+   1,
+   "小刀获得保留。你在每回合打出的第一张小刀额外造成11 点伤害。"
+  ],
+  "PiercingWail": [
+   1,
+   "所有敌人在本回合失去8点力量。消耗。"
+  ],
+  "Pinpoint": [
+   3,
+   "造成19 点伤害。你在本回合中每打出过一张技能牌，其耗能减少1 点能量。"
+  ],
+  "PoisonedStab": [
+   1,
+   "造成8 点伤害。给予4层中毒。"
+  ],
+  "Pounce": [
+   2,
+   "造成20 点伤害。你的下一张技能牌耗能变为0 点能量。"
+  ],
+  "PreciseCut": [
+   0,
+   "造成16 点伤害。你的手牌中每有一张牌，此牌的伤害就降低2点。"
+  ],
+  "Predator": [
+   2,
+   "造成20 点伤害。在下个回合抽2张牌。"
+  ],
+  "Prepared": [
+   0,
+   "抽2张牌。丢弃2张牌。"
+  ],
+  "Reflex": [
+   3,
+   "抽3张牌。奇巧。"
+  ],
+  "Ricochet": [
+   2,
+   "随机对敌人造成3 点伤害5次。奇巧。"
+  ],
+  "SerpentForm": [
+   3,
+   "你每打出一张牌，就对随机一名敌人造成6 点伤害。"
+  ],
+  "ShadowStep": [
+   0,
+   "丢弃所有手牌。在下个回合，你所有的攻击伤害翻倍。"
+  ],
+  "Shadowmeld": [
+   0,
+   "本回合你获得的格挡值翻倍。"
+  ],
+  "Skewer": [
+   "X",
+   "造成11 点伤害X次。"
+  ],
+  "Slice": [
+   0,
+   "造成9 点伤害。"
+  ],
+  "Snakebite": [
+   2,
+   "给予10层中毒。保留。"
+  ],
+  "Speedster": [
+   2,
+   "每当你在回合进行中抽到一张牌时，对所有敌人造成3 点伤害。固有。"
+  ],
+  "StormOfSteel": [
+   1,
+   "丢弃所有手牌。每丢弃一张牌，就将一张小刀+添加到你的手牌。"
+  ],
+  "Strangle": [
+   1,
+   "造成10 点伤害。你在这个回合内每出一张牌，该名敌人都会失去3点生命。"
+  ],
+  "StrikeSilent": [
+   1,
+   "造成9 点伤害。"
+  ],
+  "SuckerPunch": [
+   1,
+   "造成10 点伤害。给予2层虚弱。"
+  ],
+  "Suppress": [
+   0,
+   "造成17 点伤害。给予5层虚弱。固有。"
+  ],
+  "Survivor": [
+   1,
+   "获得11 点格挡。丢弃1张牌。"
+  ],
+  "Tactician": [
+   3,
+   "获得2 点能量。奇巧。"
+  ],
+  "TheHunt": [
+   1,
+   "造成15 点伤害。斩杀时，额外获得一次卡牌奖励。消耗。"
+  ],
+  "ToolsOfTheTrade": [
+   0,
+   "在你的回合开始时，抽1张牌，丢弃1张牌。"
+  ],
+  "Tracking": [
+   1,
+   "处于虚弱状态的敌人从你的攻击中受到的伤害增加50%。"
+  ],
+  "Untouchable": [
+   2,
+   "获得9 点格挡。奇巧。"
+  ],
+  "UpMySleeve": [
+   2,
+   "将4张小刀加入你的手牌。这张牌的耗能减少1。"
+  ],
+  "WellLaidPlans": [
+   1,
+   "在你的回合结束时，你不再丢弃你的手牌。"
+  ],
+  "WraithForm": [
+   3,
+   "获得3无实体。在你的回合开始时，失去1点敏捷。"
+  ],
+  "Luminesce": [
+   0,
+   "获得3 点能量。消耗。保留。"
+  ],
+  "Whistle": [
+   2,
+   "造成44 点伤害。击晕该敌人。消耗。"
+  ],
+  "Apotheosis": [
+   1,
+   "升级你的全部卡牌。消耗。固有。"
+  ],
+  "Apparition": [
+   1,
+   "获得1层无实体。消耗。"
+  ],
+  "Maul": [
+   1,
+   "造成6 点伤害2次。在这场战斗中，将所有“撕咬”牌的伤害增加3。"
+  ]
+ },
+ {
+  "Abrasive": false,
+  "Accelerant": false,
+  "Accuracy": false,
+  "Acrobatics": false,
+  "Adrenaline": false,
+  "Afterimage": false,
+  "Anticipate": false,
+  "Assassinate": true,
+  "Backflip": false,
+  "Backstab": true,
+  "BladeOfInk": false,
+  "BladeDance": false,
+  "Blur": false,
+  "BouncingFlask": false,
+  "BubbleBubble": true,
+  "BulletTime": false,
+  "Burst": false,
+  "CalculatedGamble": false,
+  "CloakAndDagger": false,
+  "CorrosiveWave": false,
+  "DaggerSpray": false,
+  "DaggerThrow": true,
+  "Dash": true,
+  "DeadlyPoison": true,
+  "DefendSilent": false,
+  "Deflect": false,
+  "DodgeAndRoll": false,
+  "EchoingSlash": false,
+  "Envenom": false,
+  "EscapePlan": false,
+  "Expertise": false,
+  "Expose": true,
+  "FanOfKnives": false,
+  "Finisher": true,
+  "Flechettes": true,
+  "FlickFlack": false,
+  "Sidestep": false,
+  "Footwork": false,
+  "GrandFinale": false,
+  "HandTrick": false,
+  "Haze": false,
+  "HiddenDaggers": false,
+  "InfiniteBlades": false,
+  "KnifeTrap": true,
+  "LeadingStrike": true,
+  "LegSweep": true,
+  "Malaise": true,
+  "MasterPlanner": false,
+  "MementoMori": false,
+  "Mirage": false,
+  "Murder": true,
+  "Neutralize": true,
+  "Nightmare": false,
+  "NoxiousFumes": false,
+  "Outbreak": false,
+  "PhantomBlades": false,
+  "PiercingWail": false,
+  "Pinpoint": true,
+  "PoisonedStab": true,
+  "Pounce": true,
+  "PreciseCut": true,
+  "Predator": true,
+  "Prepared": false,
+  "Reflex": false,
+  "Ricochet": false,
+  "SerpentForm": false,
+  "ShadowStep": false,
+  "Shadowmeld": false,
+  "Skewer": true,
+  "Slice": true,
+  "Snakebite": true,
+  "Speedster": false,
+  "StormOfSteel": false,
+  "Strangle": true,
+  "StrikeSilent": true,
+  "SuckerPunch": true,
+  "Suppress": true,
+  "Survivor": false,
+  "Tactician": false,
+  "TheHunt": true,
+  "ToolsOfTheTrade": false,
+  "Tracking": false,
+  "Untouchable": false,
+  "UpMySleeve": false,
+  "WellLaidPlans": false,
+  "WraithForm": false,
+  "Folly": false,
+  "Soot": false,
+  "Luminesce": false,
+  "Whistle": true,
+  "Apotheosis": false,
+  "Apparition": false,
+  "Maul": true
+ },
+ [
+  "Abrasive",
+  "Accelerant",
+  "Accuracy",
+  "Acrobatics",
+  "Adrenaline",
+  "Afterimage",
+  "Anticipate",
+  "Assassinate",
+  "Backflip",
+  "Backstab",
+  "BladeOfInk",
+  "BladeDance",
+  "Blur",
+  "BouncingFlask",
+  "BubbleBubble",
+  "BulletTime",
+  "Burst",
+  "CalculatedGamble",
+  "CloakAndDagger",
+  "CorrosiveWave",
+  "DaggerSpray",
+  "DaggerThrow",
+  "Dash",
+  "DeadlyPoison",
+  "DefendSilent",
+  "Deflect",
+  "DodgeAndRoll",
+  "EchoingSlash",
+  "Envenom",
+  "EscapePlan",
+  "Expertise",
+  "Expose",
+  "FanOfKnives",
+  "Finisher",
+  "Flechettes",
+  "FlickFlack",
+  "Sidestep",
+  "Footwork",
+  "GrandFinale",
+  "HandTrick",
+  "Haze",
+  "HiddenDaggers",
+  "InfiniteBlades",
+  "KnifeTrap",
+  "LeadingStrike",
+  "LegSweep",
+  "Malaise",
+  "MasterPlanner",
+  "MementoMori",
+  "Mirage",
+  "Murder",
+  "Neutralize",
+  "Nightmare",
+  "NoxiousFumes",
+  "Outbreak",
+  "PhantomBlades",
+  "PiercingWail",
+  "Pinpoint",
+  "PoisonedStab",
+  "Pounce",
+  "PreciseCut",
+  "Predator",
+  "Prepared",
+  "Reflex",
+  "Ricochet",
+  "SerpentForm",
+  "ShadowStep",
+  "Shadowmeld",
+  "Skewer",
+  "Slice",
+  "Snakebite",
+  "Speedster",
+  "StormOfSteel",
+  "Strangle",
+  "StrikeSilent",
+  "SuckerPunch",
+  "Suppress",
+  "Survivor",
+  "Tactician",
+  "TheHunt",
+  "ToolsOfTheTrade",
+  "Tracking",
+  "Untouchable",
+  "UpMySleeve",
+  "WellLaidPlans",
+  "WraithForm"
+ ],
+ {
+  "Brimstone": "Ironclad",
+  "BurningBlood": "Ironclad",
+  "CharonsAshes": "Ironclad",
+  "DemonTongue": "Ironclad",
+  "HelicalDart": "Silent",
+  "NinjaScroll": "Silent",
+  "PaperKrane": "Silent",
+  "PaperPhrog": "Ironclad",
+  "RedSkull": "Ironclad",
+  "RingOfTheSnake": "Silent",
+  "RuinedHelmet": "Ironclad",
+  "SelfFormingClay": "Ironclad",
+  "SneckoSkull": "Silent",
+  "Tingsha": "Silent",
+  "ToughBandages": "Silent",
+  "TwistedFunnel": "Silent"
+ },
+ {
+  "BiiigHug": [
+   "大～抱抱",
+   "Ancient",
+   "拾起时，从你的牌组中移除4张牌。每当你的抽牌堆打乱洗牌时，将一张煤灰加入你的抽牌堆。",
+   true,
+   false
+  ],
+  "BlessedAntler": [
+   "赐福鹿角",
+   "Ancient",
+   "在每回合开始时获得1点能量。在战斗开始时，将3张晕眩放入你的抽牌堆。",
+   true,
+   false
+  ],
+  "BrilliantScarf": [
+   "艳丽围巾",
+   "Ancient",
+   "你每回合从你的手牌打出的第6张牌可以被免费打出。",
+   true,
+   false
+  ],
+  "Claws": [
+   "利爪",
+   "Ancient",
+   "拾起时，将至多6张牌变化为撕咬。",
+   false,
+   false
+  ],
+  "Crossbow": [
+   "十字弓",
+   "Ancient",
+   "在你的回合开始时，将一张随机攻击牌加入你的手牌。这张牌在本回合可以免费打出。",
+   true,
+   false
+  ],
+  "DiamondDiadem": [
+   "钻石头冠",
+   "Ancient",
+   "战斗开始时获得20点格挡。你的格挡不会在你的第2回合开始前被移除。",
+   true,
+   false
+  ],
+  "DistinguishedCape": [
+   "卓越斗篷",
+   "Ancient",
+   "拾起时，将2张随机诅咒牌和3张灵体加入你的牌组。",
+   false,
+   false
+  ],
+  "Driftwood": [
+   "浮木",
+   "Ancient",
+   "你可以在每一个卡牌奖励中重掷一次。",
+   false,
+   false
+  ],
+  "Fiddle": [
+   "小提琴",
+   "Ancient",
+   "在每个回合开始时，额外抽2张牌。你在回合进行中不再能抽任何牌。",
+   true,
+   false
+  ],
+  "HelicalDart": [
+   "螺线飞镖",
+   "Rare",
+   "你每打出一张小刀，就在本回合获得1点敏捷。",
+   true,
+   true
+  ],
+  "JewelryBox": [
+   "珠宝盒",
+   "Ancient",
+   "拾起时，将1张神化加入你的牌组。",
+   false,
+   false
+  ],
+  "NinjaScroll": [
+   "忍术卷轴",
+   "Shop",
+   "每场战斗开始时，将3张小刀加入你的手牌。",
+   true,
+   true
+  ],
+  "PaelsLegion": [
+   "佩尔的士兵",
+   "Ancient",
+   "将你从一张卡牌中获得的格挡翻倍，然后此遗物会休眠2回合。",
+   true,
+   false
+  ],
+  "PaperKrane": [
+   "纸鹤",
+   "Rare",
+   "有虚弱状态的敌人造成的伤害降低40%而非25%。",
+   true,
+   true
+  ],
+  "PreservedFog": [
+   "腌制活雾",
+   "Ancient",
+   "拾起时，从你的牌组中移除3张牌。将一张愚行加入你的牌组。",
+   false,
+   false
+  ],
+  "RadiantPearl": [
+   "发光珍珠",
+   "Ancient",
+   "在每场战斗开始时，将1张冷光加入你的手牌。",
+   true,
+   false
+  ],
+  "RingOfTheSnake": [
+   "蛇之戒指",
+   "Starter",
+   "在每场战斗开始时，额外抽2张牌。",
+   true,
+   true
+  ],
+  "Sai": [
+   "钗",
+   "Ancient",
+   "在你的回合开始时，获得7点格挡。",
+   true,
+   false
+  ],
+  "SealOfGold": [
+   "黄金印",
+   "Ancient",
+   "在你的回合开始时，花费3金币来获得1点能量。",
+   false,
+   false
+  ],
+  "SignetRing": [
+   "图章戒指",
+   "Ancient",
+   "拾起时，获得888金币。",
+   false,
+   false
+  ],
+  "SneckoSkull": [
+   "异蛇头骨",
+   "Common",
+   "每当你给予敌人中毒时，所给予的中毒层数增加1层。",
+   true,
+   true
+  ],
+  "SpikedGauntlets": [
+   "带刺手甲",
+   "Ancient",
+   "在每回合开始时获得1点能量。能力牌的耗能增加1点能量。",
+   true,
+   false
+  ],
+  "TanxsWhistle": [
+   "坦克斯的哨子",
+   "Ancient",
+   "拾起时，将1张吹哨加入你的牌组。",
+   false,
+   false
+  ],
+  "Tingsha": [
+   "铜钹",
+   "Uncommon",
+   "你每在你的回合丢弃一张牌，就对一名随机敌人造成3点伤害。",
+   true,
+   true
+  ],
+  "ToughBandages": [
+   "结实绷带",
+   "Rare",
+   "你每在你的回合丢弃一张牌，就获得3点格挡。",
+   true,
+   true
+  ],
+  "TwistedFunnel": [
+   "扭曲漏斗",
+   "Uncommon",
+   "在每场战斗开始时，给予所有敌人4层中毒。",
+   true,
+   true
+  ]
+ }
+]

@@ -1,0 +1,7 @@
+DATA|Folly|CARD.FOLLY|None|Curse|Curse|None|False|0|Unplayable,Eternal,Innate,Ethereal|
+DATA|Soot|CARD.SOOT|None|Status|Status|None|False|0|Unplayable|
+DATA|Luminesce|CARD.LUMINESCE|None|Skill|Token|Self|False|0|Exhaust,Retain|Energy=2;|0|Exhaust,Retain|Energy=3;
+DATA|Whistle|CARD.WHISTLE|None|Attack|Ancient|AnyEnemy|False|2|Exhaust|Damage=33;|2|Exhaust|Damage=44;
+DATA|Apotheosis|CARD.APOTHEOSIS|None|Skill|Ancient|Self|False|2|Exhaust,Innate||1|Exhaust,Innate|
+DATA|Apparition|CARD.APPARITION|None|Skill|Ancient|Self|False|1|Ethereal,Exhaust|IntangiblePower=1;|1|Exhaust|IntangiblePower=1;
+DATA|Maul|CARD.MAUL|None|Attack|Ancient|AnyEnemy|False|1||Damage=5;HitCount=2;Increase=2;|1||Damage=6;HitCount=2;Increase=3;

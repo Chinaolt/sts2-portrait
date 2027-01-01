@@ -27,10 +27,10 @@ function longPress(node,key){
  const stop=()=>clearTimeout(timer);
  node.addEventListener("pointerdown",e=>{
   stop();node.held=false;
-  if(!e.isPrimary||e.button!==0||busy)return;
+  if(!e.isPrimary||e.button!==0||busy&&!node.closest("#pile[open]"))return;
   x=e.clientX;y=e.clientY;
   timer=setTimeout(()=>{
-   if(!node.isConnected||busy)return;
+   if(!node.isConnected||busy&&!node.closest("#pile[open]"))return;
    node.held=true;typeof key==="function"?key():detail(key,!!node.querySelector(".hexTag"))
   },460)
  });
@@ -40,7 +40,7 @@ function longPress(node,key){
  node.addEventListener("click",e=>{if(node.held){e.preventDefault();e.stopImmediatePropagation();node.held=false}},true)
 }
 function deckView(list,title,options={}){
- if(busy)return;
+ if(busy&&!options.forced)return;
  const dialog=el("pile"),max=options.max||1,chosen=new Set(),search=el("findCard"),confirm=el("pickCards");
  const source=list.map((key,i)=>({key,i,d:card(key)})),collator=new Intl.Collator("zh-Hans-u-co-pinyin");
  const cost=d=>d[3]==="X"?10:d[3]==="—"?11:Number(d[3]);

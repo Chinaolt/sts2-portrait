@@ -71,3 +71,13 @@ main.underdocks{background:radial-gradient(ellipse at 5% 0,#23445e,transparent 6
 #lobby .ascNote{font-size:14px;color:#f8da98;line-height:1.45;margin:4px 0}#lobby.page2{overflow-y:auto}
 
 #belt button{position:relative}#belt .bottleName{position:absolute;left:0;right:0;bottom:0;font:bold 10px system-ui;color:#fff;text-align:center;text-shadow:0 1px 3px black;background:#0a1629d9;border-radius:4px;pointer-events:none}
+
+html,body{margin:0;width:100%;max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
+body{grid-template-columns:minmax(0,1fr)}
+main{width:min(100%,460px);min-width:0;max-width:100%;overflow-x:clip}
+main>*,#world,#fight,#lobby,#lobby section,#heading,#foes,.foe,#cards,#options,.rewardRow{min-width:0;max-width:100%}
+#lobby,#world,#fight,dialog,#trail,#list,.routeScroll{overflow-x:hidden;overscroll-behavior-x:none}
+dialog{max-width:min(96vw,460px);overflow-wrap:anywhere}
+#portraits{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#portraits button{width:100%;min-width:0;padding-inline:0}
+#trinkets,#belt,#pending{overscroll-behavior-inline:contain}

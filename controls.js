@@ -136,7 +136,7 @@ function developer(reopen=false){
  const fighting=inFight();
  listOptions("zone",fighting?[["hand","当前手牌"],...sandbox?[]:[["deck","永久牌组"]]]:[["deck","永久牌组"]],reopen===true?val("zone"):undefined);
 
- listOptions("subject",[[0,"我方 · 铁甲战士"],...(fighting?foes.map((f,i)=>[i+1,String.fromCharCode(65+i)+" · "+monsterNames[f[0]]]):[])],reopen===true?val("subject"):0);
+ listOptions("subject",[[0,"我方 · "+roleName()],...(fighting?foes.map((f,i)=>[i+1,String.fromCharCode(65+i)+" · "+monsterNames[f[0]]]):[])],reopen===true?val("subject"):0);
  el("killAll").hidden=!fighting;
  el("jumpRoom").hidden=fighting||run.hp<=0;
  el("jumpGlory").hidden=fighting||run.act>=3||run.hp<=0;

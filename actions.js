@@ -118,7 +118,7 @@ function showStatus(item,units,log){
  if(amount)powers.set(key,amount);else powers.delete(key);
  const raw=[...powers].map(pair=>pair.join(":")).join(",");
  impact(node,false,old[4],raw);old[4]=raw;
- const row=statusRow(raw,i?"敌方 · "+node.querySelector("strong").textContent:"我方 · 铁甲战士");
+ const row=statusRow(raw,i?"敌方 · "+node.querySelector("strong").textContent:"我方 · "+roleName());
  if(i)node.querySelector(".statusRow")?.replaceWith(row);
  else{row.id="heroPowers";el("heroPowers")?.replaceWith(row)}
 }

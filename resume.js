@@ -6,7 +6,15 @@ function gameRandom(){
 }
 let highestAsc=0;
 try{highestAsc=Number(androidGame?localStorage.ascUnlocked:desktopSlot(undefined,"/asc"))||0}catch{}
+let silentHighest=0;
+try{silentHighest=Number(androidGame?localStorage.silentAsc:desktopSlot(undefined,"/silentAsc"))||0}catch{}
 function unlockAsc(){
+ if(isSilent()){
+  if(run.practice||asc()<silentHighest)return;
+  silentHighest=Math.min(10,asc()+1);
+  try{if(androidGame)localStorage.silentAsc=silentHighest;else desktopSlot(String(silentHighest),"/silentAsc")}catch(e){console.error(e)}
+  return
+ }
  if(run.practice||asc()<highestAsc)return;
  highestAsc=Math.min(10,asc()+1);
  try{if(androidGame)localStorage.ascUnlocked=highestAsc;else desktopSlot(String(highestAsc),"/asc")}catch(e){console.error(e)}
@@ -33,13 +41,13 @@ function storeStart(data){
 function restartRoom(start){
  const s=JSON.parse(start);
  if(!s.mapOnly&&!["forest","port","hive","glory","underdocks"].includes(chapterKey(s.run)))return unavailableChapter();
- run=s.run;selectedAsc=asc();testAsc=!!run.practice;firstAct=run.firstAct||"forest";run.deck=watchDeck(run.deck);nodes=s.nodes;current=s.current;currentMob=s.currentMob;
+ run=s.run;setRole(run.role);selectedAsc=asc();testAsc=!!run.practice;firstAct=run.firstAct||"forest";run.deck=watchDeck(run.deck);nodes=s.nodes;current=s.current;currentMob=s.currentMob;
  if(s.mapOnly){el("lobby").hidden=true;return world()}
  battleStart=s.battleStart;sandbox=s.sandbox;el("lobby").hidden=true;
  applyTheme();journal=[];randomState=parseInt(battleStart.seed.slice(0,8),16)||1;
  resetPending();combatInventory=new Map();
  document.querySelectorAll(".burnLayer").forEach(n=>n.style.visibility="hidden");
- return act([currentMob,battleStart.deck.join(","),battleStart.hp,battleStart.max,sandbox?"":combatKeys(),battleStart.seed,asc(),sandbox?0:run.potions.filter(k=>k==='FairyInABottle').length].join("|"))
+ return act([currentMob,battleStart.deck.join(","),battleStart.hp,battleStart.max,sandbox?"":combatKeys(),battleStart.seed,asc(),sandbox?0:run.potions.filter(k=>k==='FairyInABottle').length,selectedRole,!sandbox&&has("SealOfGold")?run.gold:-1].join("|"))
 }
 function quickSL(){
  if(busy)return;
@@ -52,7 +60,7 @@ function recordAction(cmd){
  try{localStorage.setItem("pending075",reportText("结算中断，未收到完成信号"))}catch{}
 }
 function reportText(reason){
- return JSON.stringify({version:"0.9.5",act:run?.act||1,firstAct:run?.firstAct||"forest",chapter:run?.chapter,room:current,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
+ return JSON.stringify({version:"0.9.6",act:run?.act||1,firstAct:run?.firstAct||"forest",chapter:run?.chapter,room:current,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
 }
 function logFault(err){
  lastFault=reportText(String(err)+"\n"+(err?.stack||""));

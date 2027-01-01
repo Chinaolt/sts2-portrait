@@ -133,7 +133,7 @@ const types={StrikeIronclad:["打击",1,"伤害 6"],DefendIronclad:["防御",1,"
 function frame(node,data,label){
  const [kind,tier,name,cost]=data;
  const [outer,inner]=borders[kind]||[kind==="无色"?"黑灰":"战士红",["黑灰","青蓝","金"][tier]];
- node.style.setProperty("--outer",palette[outer]);node.style.setProperty("--inner",palette[inner]);
+ node.style.setProperty("--outer",typeof hunterKeys!=="undefined"&&hunterKeys.includes(data[5].split("@")[0].replace("+",""))?"#338556":palette[outer]);node.style.setProperty("--inner",palette[inner]);
  node.classList.add("frame");
  const level=tiers[tier]||kind;
  node.setAttribute("aria-label",[name,kind,tiers[tier],label,cost==="—"?"":cost+" 费"].filter(Boolean).join(" "));

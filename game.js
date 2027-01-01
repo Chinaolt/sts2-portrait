@@ -26,7 +26,16 @@ function card(k){
  return upgraded(k)||db[k]||["状态",null,k,"—","未收录",k]
 }
 const cn=k=>card(k)[2],attack=k=>aims[plain(k)]??(card(k)[0]==="攻击"||card(k)[6]==="攻击");
-const rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]);
+let selectedRole="Ironclad",rewards;
+const isSilent=()=>selectedRole==="Silent",roleName=()=>isSilent()?"静默猎手":"铁甲战士";
+const starterCards=()=>isSilent()?["StrikeSilent","DefendSilent"]:["StrikeIronclad","DefendIronclad"];
+function setRole(role){
+ selectedRole=role==="Silent"?role:"Ironclad";
+ rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]&&hunterKeys.includes(d[5])===isSilent());
+ commonPotions=Object.keys(potionPool);
+ if(isSilent())commonPotions=commonPotions.filter(k=>!["BloodPotion","SoldiersStew","Ashwater"].includes(k)).concat(["PoisonPotion","GhostInAJar","CunningPotion"]);
+}
+setRole("Ironclad");
 let selectedAsc=0,testAsc=false;
 const asc=()=>run?.ascension||0;
 const ascMap=(name,n)=>n?name+":"+n:name;
@@ -48,6 +57,7 @@ function drops(room,count=3,shopType=null){
 }
 const split=(s,sep=",")=>s?s.split(sep):[],pick=a=>a[Math.floor(gameRandom()*a.length)];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(gameRandom()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const hunterBasic=[...Array(5).fill("StrikeSilent"),...Array(5).fill("DefendSilent"),"Neutralize","Survivor"];
 const basic=[...Array(5).fill("StrikeIronclad"),...Array(4).fill("DefendIronclad"),"Bash"];
 const roomText={Ancient:"涅奥",Monster:"普通战斗",Unknown:"问号事件",Treasure:"宝箱",RestSite:"休息处",Shop:"商人",Elite:"精英",Boss:"首领"};
 const symbols={Ancient:"✦",Monster:"⚔",Unknown:"？",Treasure:"▣",RestSite:"♨",Shop:"＄",Elite:"★",Boss:"♛"};
@@ -96,7 +106,8 @@ async function fresh(){
   const [id,type,links]=line.split("|"),[x,y]=id.split("_").map(Number);
   nodes[id]={id,type,x,y,links:split(links)}
  }
- run={ascension:selectedAsc,practice:testAsc,potionOdds:40,chapter:firstAct,firstAct,act:1,original:originalEnabled,owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:watchDeck(selectedAsc>=5?[...basic,"AscendersBane"]:[...basic]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:selectedAsc>=6?100:75,finished:false};
+ const initial=isSilent()?hunterBasic:basic,hp=isSilent()?70:80;
+ run={role:selectedRole,ascension:selectedAsc,practice:testAsc,potionOdds:40,chapter:firstAct,firstAct,act:1,original:originalEnabled,owned:[isSilent()?"RingOfTheSnake":"BurningBlood"],counts:{},lifts:0,books:0,hp,max:hp,gold:99,deck:watchDeck(selectedAsc>=5?[...initial,"AscendersBane"]:[...initial]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:selectedAsc>=6?100:75,finished:false};
  if(docks)Object.assign(run,{weak:shuffle(Object.keys(underdocks.WeakEncounters)).slice(0,3),normal:shuffle(normalGroup()),elites:shuffle(eliteGroup()),boss:pick(Object.keys(underdocks.BossEncounters))});
  busy=false;save();world()
  }catch{busy=false;menu("无法生成地图","请重试。电脑版请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
@@ -295,6 +306,8 @@ function render(raw){
  handIds=split(raw.split("|")[26]);foeIds=split(raw.split("|")[22]);recordRelics(raw.split("|"));relicStrip();
  battleStart.draw=split(draw);
  if(!sandbox&&out!=="loss"){
+  const gold=Number(raw.split("|")[30]);
+  if(gold>=0)run.gold=gold;
   const left=Number(raw.split("|")[29]);
   while(run.potions.filter(k=>k==="FairyInABottle").length>left)run.potions.splice(run.potions.indexOf("FairyInABottle"),1);
   belt()
@@ -317,9 +330,9 @@ function render(raw){
  });
  oldFoes.forEach(btn=>btn.remove());
  if(foes.length>1)set("foeBuff",foes.length+" 名敌人");
- renderSide("myBuff","我方 · 铁甲战士","生命 "+h+" / "+m+"　格挡 "+b+"　能量 "+e+" / "+cap,p);
+ renderSide("myBuff","我方 · "+roleName(),"生命 "+h+" / "+m+"　格挡 "+b+"　能量 "+e+" / "+cap,p);
  el("heroPowers")?.remove();
- const row=statusRow(p,"我方 · 铁甲战士");row.id="heroPowers";el("self").after(row);
+ const row=statusRow(p,"我方 · "+roleName());row.id="heroPowers";el("self").after(row);
  el("status").disabled=false;
  for(const [id,list,title] of [["draw",draw,"抽牌堆"],["discard",discard,"弃牌堆"]]){
  const btn=el(id);btn.disabled=false;btn.innerHTML=title+"<b>"+split(list).length+"</b>";btn.onclick=()=>deckView(split(list),title)
@@ -359,6 +372,16 @@ async function act(action){
  try{
  recordAction(action);
  let frame=await post(action);
+ while(frame.startsWith("PICK|")){
+  resetPending();accepting=false;el("fight").inert=true;
+  const [,source,amount,keys]=frame.split("|"),n=Number(amount);
+  const answer=await new Promise(resolve=>{
+   const title=cn(source)+(source==="Nightmare"?" · 选择复制目标":" · 选择丢弃 "+n+" 张");
+   deckView(split(keys),title,{forced:true,min:n,max:n,pick:ids=>resolve("pick,"+ids.join(","))});
+   el("closePile").hidden=true;el("closePile").disabled=true;el("pile").oncancel=e=>e.preventDefault()
+  });
+  el("closePile").disabled=false;el("closePile").hidden=false;recordAction(answer);frame=await post(answer)
+ }
  const initial=frame;
  if(accepting)battleStart.axeUsed=true;
  if(action.includes("|")&&!sandbox){
@@ -388,7 +411,7 @@ async function act(action){
 }
 try{
  const saved=checkpoint?null:JSON.parse(sessionStorage.getItem("forest5"));
- if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};firstAct=run.firstAct||"forest";selectedAsc=asc();testAsc=!!run.practice;nodes=saved.nodes;run.deck=watchDeck(run.deck);
+ if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};setRole(run.role);firstAct=run.firstAct||"forest";selectedAsc=asc();testAsc=!!run.practice;nodes=saved.nodes;run.deck=watchDeck(run.deck);
  if(!saved.run.owned)run.relics=run.relics.filter(name=>{
   const id=Object.keys(relicData).find(k=>relicName(k)===name);
   if(id&&!has(id))run.owned.push(id);return !id

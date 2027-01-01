@@ -43,7 +43,7 @@ async function beginAct(third){
    for(const n of entries.filter(n=>n.type==="Boss"))n.boss=n.links.length?state.boss:state.secondBoss
   }
   if(maps){state.gold+=state.mapGold;state.deck=watchDeck(run.deck.filter(k=>plain(k)!=="SpoilsMap"))}
-  if(state.ancient==="Pael")state.paelChoices=[pick(["PaelsFlesh","PaelsHorn","PaelsTears"]),"PaelsWing","PaelsBlood"];
+  state.ancientChoices=rollAncient(state.ancient);
   run=state;nodes=graph;save();
  }catch(e){
   busy=false;return menu("地图加载失败",String(e),[["重新加载",third?beginGlory:beginHive],["返回",current&&!third?nextChapter:world]])
@@ -51,17 +51,22 @@ async function beginAct(third){
  busy=false;world()
 }
 const ancientGifts={
- Orobas:["GlassEye","AlchemicalCoffer","SandCastle"],
- Pael:["PaelsFlesh","PaelsWing","PaelsBlood"],
- Nonupeipe:["LoomingFruit","Glitter","DelicateFrond"],
- Tanx:["ThrowingAxe","WarHammer","IronClub"],
- Vakuu:["MusicBox","JeweledMask"],
- Tezcatara:["VeryHotCocoa","YummyCookie","Storybook"]
+ Orobas:[["GlassEye"],["AlchemicalCoffer","RadiantPearl","SandCastle","Driftwood"]],
+ Pael:[["PaelsFlesh","PaelsHorn","PaelsTears"],["PaelsWing"],["PaelsBlood","PaelsLegion"]],
+ Nonupeipe:[["LoomingFruit","Glitter","DelicateFrond","BrilliantScarf","DiamondDiadem","SignetRing","BlessedAntler","JewelryBox"]],
+ Tanx:[["ThrowingAxe","WarHammer","IronClub","Sai","Crossbow","SpikedGauntlets","TanxsWhistle","Claws"]],
+ Vakuu:[["Fiddle"],["PreservedFog","DistinguishedCape"],["MusicBox","JeweledMask"]],
+ Tezcatara:[["VeryHotCocoa","YummyCookie"],["Storybook","BiiigHug"],["SealOfGold"]]
 };
+function rollAncient(id){
+ const groups=ancientGifts[id].map(pool=>shuffle(pool.filter(k=>!has(k)&&relicData[k])));
+ const result=groups.map(pool=>pool.pop()).filter(Boolean);
+ return result.concat(shuffle(groups.flat()).slice(0,3-result.length))
+}
 function hiveEntrance(){
  const firstVisit=!run.ancientHealed;
  if(firstVisit){heal(Math.round((run.max-run.hp)*(asc()>=2?.8:1)));run.ancientHealed=true}
- const left=(run.paelChoices||ancientGifts[run.ancient]).filter(k=>!has(k));
+ const left=(run.ancientChoices??=run.paelChoices||rollAncient(run.ancient)).filter(k=>!has(k));
  menu((isGlory()?"第三幕 · "+glory.Ancients[run.ancient]:"第二幕 · "+hive.Ancients[run.ancient]),(firstVisit?"生命 "+run.hp+"/"+run.max+" · ":"")+"首领 "+tideName(run.boss)+(run.mapGold?"\n藏宝图已兑现 "+run.mapGold+" 金币。":"")+"\n选择一件遗物。",[
  ...left.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),["跳过",finish]])
 }
