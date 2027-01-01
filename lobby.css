@@ -86,3 +86,44 @@ dialog{max-width:min(96vw,460px);overflow-wrap:anywhere}
 #self:has(#stars:not([hidden])){font-size:clamp(11px,3.5vw,15px);gap:2px}
 .frame.starCard .cap em,#cards .starCard.fold .cap em{background:#3b2656;color:#ffda7d;box-shadow:0 0 0 1px #eeb55a;font-size:10px;width:auto;min-width:19px;padding:0 1px;border-radius:8px}
 .frame.mixedFee .cap em,#cards .mixedFee.fold .cap em{font-size:9px;letter-spacing:-.6px}
+#choice:has(.market){width:min(99vw,530px);max-width:100%;max-height:96dvh;padding:12px 6px;border:2px solid #b99759;background:linear-gradient(#142d2e,#102120)}
+#choice:has(.market) #title{color:#ffdb88;margin:0 6px}
+#choice:has(.market) #body{font-size:12px;margin:7px;color:#d7e6dc}
+#options:has(.market){grid-template-columns:minmax(0,1fr)}
+.market{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:auto 1fr 1fr;gap:7px 3px;padding:13px 5px 10px;background:radial-gradient(ellipse at center,#537e6f,#305850);border-radius:12px;box-shadow:inset 0 0 0 2px #1d3e39,inset 0 0 0 4px #c6b47466}
+#options .market button{position:relative;overflow:visible;min-width:0;min-height:0;padding:0;border:0;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;background:none;color:#ffefc7;line-height:1.1;box-shadow:none}
+#options .market button:active{filter:brightness(1.25)}
+#options .market button:disabled{font-size:11px;background:#15322b44;opacity:.65;border-radius:6px}
+.market .frame{--rim:3px;--trim:2px;width:100%;height:clamp(119px,34vw,161px);padding:3px;gap:2px;justify-content:flex-start;border-radius:6px;overflow:hidden}
+.market .frame .cap{font-size:10px;justify-content:space-evenly;flex:none;white-space:nowrap}
+.market .frame .cap em{width:16px;height:16px;line-height:16px;font-size:10px}
+.market .frame b{font-size:clamp(10px,3vw,14px);text-align:center;overflow-wrap:anywhere}
+.market .frame .art{width:85%;height:21%;min-height:0;flex:none;background:linear-gradient(145deg,#17212f,#354250);border:1px solid #d3b87877}
+.market .frame small{white-space:normal;font-size:clamp(10px,2.68vw,12px);line-height:1.26;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:#e6ddc4}
+.market .price{font-size:clamp(11px,3.25vw,15px);font-weight:700;text-shadow:0 1px 2px black;font-variant-numeric:tabular-nums}
+.market .price:before{content:"◉";color:#ffcd5e;margin-right:2px}
+.market .unavailable .price{color:#ffa69d}
+.market .half .price{color:#aaff7a}
+.market .half:after{content:"%";position:absolute;top:-8px;right:-2px;transform:rotate(18deg);font-size:13px;background:#b9312d;color:#fff099;padding:2px 4px;border-radius:4px;box-shadow:0 2px 4px #0006}
+.market .relicIcon{width:100%;height:40px;max-width:41px;padding:1px;font-size:18px;min-width:0}
+.market .relicIcon small,.market .stockPotion small{font-size:10px;color:#fff6d6;white-space:nowrap}
+.market .vial{width:22px;height:23px;margin-top:6px;position:relative;border:2px solid #ffebc2;border-radius:9px 9px 12px 12px;transform:rotate(17deg);background:radial-gradient(circle at 25% 43%,white 5%,transparent 12%),linear-gradient(#1a262f 20%,hsl(var(--brew) 87% 64%) 22%,hsl(var(--brew) 83% 37%));box-shadow:0 2px 3px #0007}
+.market .vial:before{content:"";position:absolute;width:9px;height:6px;top:-8px;left:3px;border:1px solid #ffe0a5;background:#b36f43}
+.market .purgeSeal{display:grid;place-items:center;width:85%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#ac7b32 0 2deg,#eabb58 2deg 12deg);box-shadow:0 2px 5px #152318}
+.purgeSeal svg{width:82%;height:auto;aspect-ratio:1;background:#e5b549;border-radius:50%;border:2px solid #765421}
+.market .purge strong{font-size:12px;color:#ffe1a1;margin:5px auto}
+.knowledge{width:min(94vw,420px);padding:20px 12px;text-align:center;background:radial-gradient(ellipse at top,#382f50,#141620);border:1px solid #ad8fce;border-radius:16px;color:#ffefca}
+.knowledge::backdrop{background:#070712bd}
+.knowledge h2{margin:4px 0 12px}.knowledge p{font-size:13px;color:#d2c2df}
+.knowledge div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.knowledge button{padding:12px 8px;display:flex;align-items:center;flex-direction:column;gap:11px;background:linear-gradient(#543144,#271c30);border:2px solid #ba756a;font-size:14px;line-height:1.5;color:#fff1de}
+.knowledge button+button{background:linear-gradient(#3f3160,#211e37);border-color:#9780cd}
+.knowledge span{font-size:32px;color:#eeb772}.knowledge b{color:#ffda9a;font-size:18px}
+
+#choice:has(.market) #title{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#choice:has(.market) #title .routeLink{width:auto;min-width:74px;margin:0;padding:5px 10px}
+.market .frame.starCard .cap em{width:auto;min-width:19px;max-width:none;height:16px;line-height:16px;padding:0 2px;font-size:10px;flex-shrink:0}
+.market .frame.mixedFee .cap{gap:2px;font-size:9px}
+.market .frame.mixedFee .cap em{font-size:9px}
+@media(max-width:365px){.market .frame.mixedFee .cap{font-size:0}.market .frame .art{height:16%}.market .frame small{-webkit-line-clamp:3}.market .frame{--rim:2px;padding:2px}}
+.market .purgeSeal{max-width:78px}

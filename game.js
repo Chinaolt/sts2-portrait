@@ -376,8 +376,12 @@ async function act(action){
  try{
  recordAction(action);
  let frame=await post(action);
- while(frame.startsWith("PICK|")){
+ while(frame.startsWith("PICK|")||frame.startsWith("CURSE|")){
   resetPending();accepting=false;el("fight").inert=true;
+  if(frame.startsWith("CURSE|")){
+   const pickCurse=await chooseKnowledge(frame.split("|").slice(1));
+   recordAction(pickCurse);frame=await post(pickCurse);continue
+  }
   const [,source,amount,keys,limit]=frame.split("|"),n=Number(amount),max=Number(limit??amount);
   const answer=await new Promise(resolve=>{
    const hints={Tyranny:"消耗",ForegoneConclusion:"放入手牌",CosmicIndifference:"弃牌放回牌顶",Glimmer:"放回牌顶",PhotonCut:"放回牌顶",Begone:"变化",Charge:"变化",Guards:"变化",HeirloomHammer:"复制",DecisionsDecisions:"打出",Quasar:"加入手牌"};

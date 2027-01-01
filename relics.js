@@ -35,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.9.7　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.9.8　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -183,25 +183,90 @@ function recordRelics(fields){
 }
 function shopPrice(n){return Math.round(n*(has("MembershipCard")?.5:1)*(has("TheCourier")?.8:1))}
 function shop(){
- const stock=drops("Shop",5).concat([1,2].map(r=>pick(samples.filter(d=>d[0]==="无色"&&d[1]===r)))),items=[],drinks=[rollPotion()];
- const sale=Math.floor(gameRandom()*5);
+ const colorless=rank=>pick(samples.filter(d=>d[0]==="无色"&&d[1]===rank));
+ const stock=drops("Shop",5).concat([1,2].map(colorless)),items=[],drinks=[rollPotion()];
+ let sale=Math.floor(gameRandom()*5);
  while(drinks.length<3)drinks.push(rollPotion(drinks));
  for(let i=0;i<3;i++)items.push(findRelic(i===2?"Shop":null,items,true));
+ function pay(price){
+  run.gold-=price;if(price&&has("MawBank"))run.bankBroken=true
+ }
  function render(){
-  const opts=[];
-  function sell(label,base,fn,style="",ok=true){
-   const p=shopPrice(base);
-   opts.push([p+" 金币　"+label,ok&&run.gold>=p?()=>{run.gold-=p;if(p&&has("MawBank"))run.bankBroken=true;fn()}:null,style])
+  menu("商人　◉ "+run.gold,"点按查看与购买 · 长按卡牌查看升级",[["离开商店",finish,"secondary"]]);
+  const mat=document.createElement("section");mat.className="market";el("options").prepend(mat);
+  function slot(kind,col,width,row,name,base,desc,buy,reason="",saleTag=false){
+   const price=shopPrice(base),blocked=reason||(price>run.gold?"金币不足":"");
+   const b=button(mat,"",()=>{
+    if(b.held||!name){b.held=false;return}
+    inspectBox(name,desc,[[blocked||"购买 · "+price+" 金币",blocked?null:()=>{
+     if(run.gold<price)return;
+     el("choice").close();pay(price);buy()
+    },"primary"],["返回商店",()=>{},"secondary"]])
+   },"ware "+kind);
+   b.style.gridColumn=col+" / span "+width;b.style.gridRow=row;
+   if(!name){b.disabled=true;b.textContent="售罄";return b}
+   b.setAttribute("aria-label",name+" · "+price+" 金币 "+blocked);
+   const tag=document.createElement("span");tag.className="price";tag.textContent=price;b.append(tag);
+   if(blocked)b.classList.add("unavailable");
+   if(saleTag){b.classList.add("half");b.setAttribute("aria-label","半价 · "+b.getAttribute("aria-label"))}
+   return b
   }
-  items.forEach((k,i)=>{if(!k)return;
-   sell(relicLabel(k),{Common:150,Uncommon:250,Rare:300,Shop:150}[relicData[k][1]],()=>grant(k,()=>{items[i]=has("TheCourier")?findRelic(i===2?"Shop":null,items,true):null;render()}),"relicChoice")
+  stock.forEach((d,i)=>{
+   const cut=i===sale;
+   const b=slot("stockCard",1+i%5*3,3,i<5?"1":"2 / 4",d?.[2],d?Math.round([50,75,150][d[1]]*(cut?.5:i>=5?1.15:1)):0,d?.[4],()=>{
+    addCard(d[5]);if(cut)sale=-1;
+    stock[i]=has("TheCourier")?(i>=5?colorless(d[1]):drops("Shop",1,d[0])[0]):null;render()
+   },"",cut);
+   if(!d)return;
+   const face=document.createElement("span");frame(face,d,d[4]);b.prepend(face);longPress(b,d[5])
   });
-  stock.forEach((d,i)=>{if(d)sell((i===sale?"半价 · ":"")+d[2]+"\n"+d[4],Math.round([50,75,150][d[1]]*(i===sale?.5:i>=5?1.15:1)),()=>{addCard(d[5]);stock[i]=has("TheCourier")?(i>=5?pick(samples.filter(c=>c[0]==="无色"&&c[1]===d[1])):drops("Shop",1,d[0])[0]):null;render()})});
-  drinks.forEach((k,i)=>{if(k)sell(potions[k][0]+" · "+tiers[potions[k][2]]+"\n"+(potions[k][3]||""),[50,75,100][potions[k][2]],()=>{run.potions.push(k);drinks[i]=has("TheCourier")?rollPotion():null;render()},"",run.potions.length<slots())});
+  items.forEach((k,i)=>{
+   const r=relicData[k];
+   const b=slot("stockRelic",7+2*i,2,"2",r?.[0],r?{Common:150,Uncommon:250,Rare:300,Shop:150}[r[1]]:0,r?.[2],()=>grant(k,()=>{
+    items[i]=has("TheCourier")?findRelic(i===2?"Shop":null,items,true):null;render()
+   }));
+   if(k)b.prepend(relicIcon(k))
+  });
+  drinks.forEach((k,i)=>{
+   const p=potions[k];
+   const b=slot("stockPotion",7+2*i,2,"3",p?.[0],p?[50,75,100][p[2]]:0,p?.[3]||"",()=>{
+    run.potions.push(k);drinks[i]=has("TheCourier")?rollPotion():null;render()
+   },run.potions.length>=slots()?"药水栏已满":"");
+   if(k){
+    const icon=document.createElement("span");icon.className="vial";icon.style.setProperty("--brew",(commonPotions.indexOf(k)*137)%360);
+    const label=document.createElement("small");label.textContent=p[0].slice(0,2);b.prepend(icon,label)
+   }
+  });
   const fee=shopPrice(run.removal);
-  opts.push(["移除一张牌 · "+fee+" 金币",run.gold>=fee&&run.deck.length>1?()=>menu("移除卡牌","选择一张移除。",[...run.deck.flatMap((k,i)=>["Greed","AscendersBane","Folly"].includes(plain(k))?[]:[[cn(k),()=>{run.deck.splice(i,1);run.gold-=fee;if(fee&&has("MawBank"))run.bankBroken=true;run.removal+=asc()>=6?50:25;render()}]]),["取消",render]]):null],["离开商店",finish,"secondary"]);
-  menu("商人 · "+run.gold+" 金币","遗物、卡牌与药水",opts)
+  const purge=slot("purge",13,3,"2 / 4","移除卡牌",run.removal,"",()=>{});
+  {
+   const available=run.deck.map((k,i)=>[k,i]).filter(([k])=>!["Greed","AscendersBane","Folly"].includes(plain(k)));
+   const seal=document.createElement("span");seal.className="purgeSeal";seal.innerHTML='<svg viewBox="0 0 60 60"><path d="M25 10H13Q9 10 9 14V46Q9 50 13 50H22L32 37L21 28L33 19ZM34 10H47Q51 10 51 14V46Q51 50 47 50H31L41 36L30 28L42 19Z" fill="#503415"/></svg>';
+   const label=document.createElement("strong");label.textContent="移除";purge.prepend(seal,label);
+   purge.onclick=()=>{
+    if(run.gold<fee||run.deck.length<=1||!available.length)return inspectBox("移除卡牌",run.gold<fee?"金币不足":"没有可移除的牌",[back]);
+    deckView(available.map(a=>a[0]),"移除一张牌",{confirm:"移除 · "+fee+" 金币",pick:([pos])=>{
+     el("choice").close();pay(fee);run.deck.splice(available[pos][1],1);run.removal+=asc()>=6?50:25;render()
+    }})
+   }
+  }
  }render()
+}
+function chooseKnowledge(offers){
+ return new Promise(resolve=>{
+  const d=document.createElement("dialog");d.className="knowledge";
+  d.innerHTML='<small>知识恶魔</small><h2>知识的诅咒</h2><p>选择一项效果，持续到本场战斗结束。</p><div></div>';
+  d.oncancel=e=>e.preventDefault();
+  offers.forEach((offer,i)=>{
+   const [id,n]=offer.split(":"),[title,text]=powerInfo(id+"Power",Number(n),"我方");
+   const b=button(d.querySelector("div"),"",()=>{d.close();d.remove();resolve("pick,"+i)});
+   b.dataset.curse=id;
+   const icon=document.createElement("span");icon.textContent=["✧","◈","⌛","◒"][["Disintegration","MindRot","Sloth","WasteAway"].indexOf(id)];
+   const head=document.createElement("b");head.textContent=title;
+   b.append(icon,head,document.createTextNode(text))
+  });
+  document.body.append(d);d.showModal()
+ })
 }
 let campUsed=[];
 function campDone(key){

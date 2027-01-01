@@ -433,7 +433,7 @@ class CardCheck {
    if(j>1)Do(pcs,"IncrementTurnNumber");
    Do(state,"set_CurrentSide",Get(hero,"Side"));
    int carry=j>1&&relics.Any(o=>o.GetType().Name=="IceCream")?(int)Get(pcs,"Energy"):0;
-   int capacity=Energy(hero)+relics.Count(r=>r.GetType().Name=="BlessedAntler"||r.GetType().Name=="SpikedGauntlets");
+   int capacity=Energy(hero)-Items(hero,"Powers").Where(p=>p.GetType().Name=="WasteAwayPower").Sum(p=>Convert.ToInt32(Get(p,"Amount")))+relics.Count(r=>r.GetType().Name=="BlessedAntler"||r.GetType().Name=="SpikedGauntlets");
    if(j>=3&&relics.Any(o=>o.GetType().Name=="PaelsFlesh"))capacity++;
    if(relics.Any(o=>o.GetType().Name=="Bread"))capacity+=j==1?0:1;
    int bonus=sealGold>=3?1:0;
@@ -454,7 +454,7 @@ class CardCheck {
    capture();
    trace.Add("turn:"+Get(pcs,"Energy")+":"+Get(hero,"Block")+":"+j);
    int drawCount=5;
-   if(relics.Count>0||silent||regent||Items(hero,"Powers").Any(p=>p.GetType().Name=="ClarityPower")){
+   if(relics.Count>0||silent||regent||Items(hero,"Powers").Any(p=>p.GetType().Name=="ClarityPower"||p.GetType().Name=="MindRotPower")){
     if(regent){
      var interactive=new PortraitChoice();
      selection.Dispose();
@@ -721,7 +721,22 @@ class CardCheck {
     var intent=Intent(f,state);
     if(Get(f,"Monster").GetType().Name=="Wriggler" && intent=="Stun")
      Method(T("Models.MonsterModel"),"set_SpawnedThisTurn",1).Invoke(Get(f,"Monster"),new object[]{false});
-    capture();trace.Add("actor:"+Array.IndexOf(order,f));if(tide.ContainsKey(f))TideAction(f,state,choice);else Do(f,"TakeTurn");
+    capture();trace.Add("actor:"+Array.IndexOf(order,f));if(tide.ContainsKey(f))TideAction(f,state,choice);else if(Get(f,"Monster").GetType().Name=="KnowledgeDemon"){
+     var dilemma=new PortraitChoice();
+     selection.Dispose();
+     selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",dilemma);
+     var enemyAction=(Task)Method(f.GetType(),"TakeTurn",0).Invoke(f,null);
+     while(!enemyAction.IsCompleted){
+      if(dilemma.Cards==null||dilemma.Cards.Length!=2)throw new Exception("Invalid knowledge choices");
+      var offers=dilemma.Cards.Select(c=>c.GetType().Name+":"+string.Join(",",Items(c,"DynamicVars").Select(v=>Get(Get(v,"Value"),"BaseValue").ToString())));
+      Console.WriteLine("FRAME "+"CURSE|"+string.Join("|",offers));
+      Console.Out.Flush();
+      var answer=Console.ReadLine();
+      if(answer!="pick,0"&&answer!="pick,1")throw new Exception("Invalid curse");
+      dilemma.Answer(answer);
+     }
+     enemyAction.GetAwaiter().GetResult();resetSelector();
+    }else Do(f,"TakeTurn");
     var updates=subjects.Select((o,k)=>prior[k]==Snapshot(o)?"":k+"="+Snapshot(o)).Where(x=>x.Length>0);
     moves.Add(Array.IndexOf(order,f)+"!"+intent+"!"+string.Join(",",updates));
    }

@@ -69,7 +69,7 @@ function recordAction(cmd){
  try{localStorage.setItem("pending075",reportText("结算中断，未收到完成信号"))}catch{}
 }
 function reportText(reason){
- return JSON.stringify({version:"0.9.7",act:run?.act||1,firstAct:run?.firstAct||"forest",chapter:run?.chapter,room:current,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
+ return JSON.stringify({version:"0.9.8",act:run?.act||1,firstAct:run?.firstAct||"forest",chapter:run?.chapter,room:current,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
 }
 function logFault(err){
  lastFault=reportText(String(err)+"\n"+(err?.stack||""));
