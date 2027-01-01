@@ -27,14 +27,22 @@ function card(k){
 }
 const cn=k=>card(k)[2],attack=k=>aims[plain(k)]??(card(k)[0]==="攻击"||card(k)[6]==="攻击");
 const rewards=samples.filter(d=>["攻击","技能","能力"].includes(d[0])&&!d[7]);
-function drops(room,count=3){
- const list=[],elite=room==="Elite";
+let selectedAsc=0,testAsc=false;
+const asc=()=>run?.ascension||0;
+const ascMap=(name,n)=>n?name+":"+n:name;
+const goldDrop=n=>asc()>=3?Math.floor(n*.75):n;
+const travelText=()=>asc()>=2?"回复已损失生命的 80%":"回复全部生命";
+function drops(room,count=3,shopType=null){
+ const list=[],elite=room==="Elite",shop=room==="Shop",scarce=asc()>=7;
  for(let i=0;i<count;i++){
-  const roll=gameRandom()*100,rare=(elite?10:3)+(run.rare??-5);
+  const roll=gameRandom()*100,rare=(elite?10:shop?9:3)*(scarce?.5:1)+(run.rare??-5);
   const rank=room==="Boss"||roll<rare?2:roll<rare+(elite?40:37)?1:0;
   const available=has("DingyRug")?rewards.concat(samples.filter(d=>d[0]==="无色")):rewards;
-  list.push(pick(available.filter(d=>d[1]===rank&&!list.includes(d))));
-  run.rare=rank===2?-5:Math.min(40,(run.rare??-5)+1)
+  const eligible=available.filter(d=>!list.some(x=>x[5]===d[5])&&(!shop||d[0]===(shopType||["攻击","攻击","技能","技能","能力"][i])));
+  const d=pick(eligible.filter(d=>d[1]===rank))||pick(eligible);
+  const upgradeChance=(run.act-1)*(scarce?.125:.25);
+  list.push(!shop&&rank!==2&&upgradeChance>0&&canUpgrade(d[5])&&gameRandom()<upgradeChance?Object.assign([...d],{natural:true}):d);
+  if(!shop)run.rare=rank===2?-5:Math.min(40,(run.rare??-5)+(scarce?.5:1))
  }
  return list
 }
@@ -83,12 +91,12 @@ function save(){if(run.act>=2&&!run.finished)storeStart(JSON.stringify({mapOnly:
 async function fresh(){
  if(busy)return;storeStart(null);busy=true;const docks=firstAct==="underdocks";set("floor",docks?"生成暗港地图…":"生成密林地图…");
  try{
- const raw=await post(docks?"underdocks":"map");nodes={};
+ const raw=await post(ascMap(docks?"underdocks":"map",selectedAsc));nodes={};
  for(const line of raw.trim().split("\n")){
   const [id,type,links]=line.split("|"),[x,y]=id.split("_").map(Number);
   nodes[id]={id,type,x,y,links:split(links)}
  }
- run={chapter:firstAct,firstAct,act:1,original:originalEnabled,owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:watchDeck([...basic]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
+ run={ascension:selectedAsc,practice:testAsc,potionOdds:40,chapter:firstAct,firstAct,act:1,original:originalEnabled,owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:watchDeck(selectedAsc>=5?[...basic,"AscendersBane"]:[...basic]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:selectedAsc>=6?100:75,finished:false};
  if(docks)Object.assign(run,{weak:shuffle(Object.keys(underdocks.WeakEncounters)).slice(0,3),normal:shuffle(normalGroup()),elites:shuffle(eliteGroup()),boss:pick(Object.keys(underdocks.BossEncounters))});
  busy=false;save();world()
  }catch{busy=false;menu("无法生成地图","请重试。电脑版请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
@@ -101,7 +109,7 @@ function world(jump=false){
  const here=nodes[run.path.at(-1)],next=run.finished?[]:here?[...here.links]:Object.keys(nodes).filter(k=>nodes[k].type==="Ancient");
  applyTheme();
  const port=isPort(),[shortName,heading]=chapterHeading(run),layout=mapLayout(nodes);
- set("turn",shortName+" · A0");set("floor",here?"第 "+(here.y+1)+" / "+layout.rows+" 层":heading);
+ set("turn",shortName+" · A"+asc());set("floor",here?"第 "+(here.y+1)+" / "+layout.rows+" 层":heading);
  set("vitals","生命 "+run.hp+"/"+run.max+"　金币 "+run.gold);
  if(here&&run.flights&&!run.finished)for(const n of Object.values(nodes))if(n.y===here.y+1&&!next.includes(n.id))next.push(n.id);
  drawRoute(el("paper"),layout,here,next,jump,false);
@@ -164,7 +172,7 @@ function enter(n,jump=false){
  if(kind==="Monster"&&!run.normal.length)run.normal=shuffle(normalGroup());
  if(kind==="Monster")return fight(run.weak[0]||run.normal[0]);
  if(kind==="Elite")return fight(run.elites[0]);
- if(kind==="Boss")return fight(run.boss);
+ if(kind==="Boss")return fight(n.boss||run.boss);
  if(kind==="RestSite"){
   if(has("EternalFeather"))heal(3*Math.floor(run.deck.length/5));
   if(has("VenerableTeaSet"))run.teaReady=true;
@@ -182,31 +190,34 @@ function reward(){
  if(room==="Monster")(run.weak.length?run.weak:run.normal).shift();
  if(room==="Elite"){const prev=run.elites.shift();if(!run.elites.length){run.elites=shuffle(eliteGroup());if(run.elites[0]===prev)run.elites.push(run.elites.shift())}}
  const gold=room==="Boss"?100:room==="Elite"?35+Math.floor(gameRandom()*11):10+Math.floor(gameRandom()*11);
- const money=gold+(has("AmethystAubergine")?15:0);
+ const money=goldDrop(gold)+(has("AmethystAubergine")?15:0);
  if(has("MeatOnTheBone")&&run.hp<=run.max/2)heal(12);
  if(has("BurningBlood"))heal(6);
- const potion=afterFight();run.teaReady=false;
+ const potion=afterFight(room,["PunchOffEventEncounter","MysteriousKnightEventEncounter"].includes(currentMob)||currentMob.startsWith("BattlewornDummyEvent")||isGlory()&&room==="Boss"&&nodes[current].links.length);run.teaReady=false;
  if(room==="Monster"&&has("FishingRod")&&((run.fish=(run.fish||0)+1)%3===0))randomUpgrade();
  battleStart.perfect=has("LavaLamp")&&!battleStart.hurt;
  function leave(){
   if(room!=="Boss")return finish();
-  if(isHive())return menu("巢穴通关 · A0","进入第三幕的先古房间时回复全部生命。",[["前往荣耀",beginGlory,"primary"]]);
+  if(isHive())return menu("巢穴通关 · A"+asc(),"进入第三幕的先古房间时"+travelText()+"。",[["前往荣耀",beginGlory,"primary"]]);
   if(isGlory()){
+   if(nodes[current].links.some(k=>nodes[k].type==="Boss"))return finish();
+   unlockAsc();
    run.finished=true;storeStart(null);
-   return menu("三幕通关 · A0","击败"+tideName(run.boss)+" · 共 "+(run.previousPath.length+run.path.length+1)+" 层",[["查看路线",finish,"primary"]])
+   return menu("三幕通关 · A"+asc(),"击败"+tideName(currentMob)+" · 共 "+(run.previousPath.length+run.path.length+1)+" 层",[["查看路线",finish,"primary"]])
   }
   if(run.act!==2)return nextChapter();
   run.finished=true;
-  menu("两幕通关 · A0","你击败了"+tideName(run.boss)+"。\n"+(run.firstAct==="underdocks"?"暗港":"密林")+"与"+(isHive()?"巢穴":"潮汐铸城")+" · 共 "+(run.previousPath.length+run.path.length+1)+" 层\n牌组 "+run.deck.length+" 张　遗物 "+run.owned.length+" 件",[["查看路线",finish,"primary"]])
+  menu("两幕通关 · A"+asc(),"你击败了"+tideName(run.boss)+"。\n"+(run.firstAct==="underdocks"?"暗港":"密林")+"与"+(isHive()?"巢穴":"潮汐铸城")+" · 共 "+(run.previousPath.length+run.path.length+1)+" 层\n牌组 "+run.deck.length+" 张　遗物 "+run.owned.length+" 件",[["查看路线",finish,"primary"]])
  }
  if(currentMob==="PunchOffEventEncounter"){gainPotions(1);return relicLoot(1,finish)}
  if(currentMob.startsWith("BattlewornDummyEvent"))return menu("训练结束","领取训练奖励",[["领取",()=>{if(currentMob.includes("V3"))return relicLoot(1,finish);if(currentMob.includes("V2"))randomUpgrade(()=>true,2);else gainPotions(1);finish()}]]);
  if(currentMob==="MysteriousKnightEventEncounter")return menu("战斗胜利","灯火钥匙 · 下一幕的任务牌",[["拿取",()=>{addCard("LanternKey");finish()},"primary"],["跳过",finish]]);
+ if(isGlory()&&room==="Boss"&&nodes[current].links.length)return leave();
  lootPanel(room,money,potion,leave)
 }
 el("new").onclick=()=>menu("重新开始？","这会替换当前冒险进度。",[["返回主菜单",()=>{storeStart(null);sessionStorage.removeItem("forest5");front()}],back]);
 el("lab").onclick=developer;
-const trials=()=>menu("独立试验 · A0","试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第一幕 · 暗港",docksTrials],["第二幕 · 巢穴",hiveTrials],["第三幕 · 荣耀",gloryTrials],...((run.original||isPort())?[["第二幕 · 潮汐铸城",dockTrials]]:[]),back]);
+const trials=()=>menu("独立试验 · A"+asc(),"试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第一幕 · 暗港",docksTrials],["第二幕 · 巢穴",hiveTrials],["第三幕 · 荣耀",gloryTrials],...((run.original||isPort())?[["第二幕 · 潮汐铸城",dockTrials]]:[]),back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
 function intentText(value){return split(value,";").map(s=>{const [k,n,r]=s.split(":");return (intentNames[k]||k)+(r>1?" "+n/r+"×"+r:n?" "+n:"")}).join(" · ")||"待机"}
 function fight(mob,trial=false,deck=shuffle(run.deck)){
@@ -282,6 +293,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySele
 function render(raw){
  const [j,out,h,m,b,e,p,keys,draw,discard,exhaust,,,,enemy,last,permitted,previews,cap]=raw.split("|");
  handIds=split(raw.split("|")[26]);foeIds=split(raw.split("|")[22]);recordRelics(raw.split("|"));relicStrip();
+ battleStart.draw=split(draw);
+ if(!sandbox&&out!=="loss"){
+  const left=Number(raw.split("|")[29]);
+  while(run.potions.filter(k=>k==="FairyInABottle").length>left)run.potions.splice(run.potions.indexOf("FairyInABottle"),1);
+  belt()
+ }
  const costs=split(raw.split("|")[20]);discardKeys=split(discard);
  stats=split(previews);playerState=[+h,+m,+b,+e,p];result=out;chosen=-1;allowed=split(permitted);hand=split(keys);frail=p.includes("FrailPower");
  el("world").hidden=true;el("fight").hidden=false;
@@ -371,7 +388,7 @@ async function act(action){
 }
 try{
  const saved=checkpoint?null:JSON.parse(sessionStorage.getItem("forest5"));
- if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};firstAct=run.firstAct||"forest";nodes=saved.nodes;run.deck=watchDeck(run.deck);
+ if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};firstAct=run.firstAct||"forest";selectedAsc=asc();testAsc=!!run.practice;nodes=saved.nodes;run.deck=watchDeck(run.deck);
  if(!saved.run.owned)run.relics=run.relics.filter(name=>{
   const id=Object.keys(relicData).find(k=>relicName(k)===name);
   if(id&&!has(id))run.owned.push(id);return !id

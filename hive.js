@@ -17,7 +17,7 @@ function eliteGroup(){return isDocks()?Object.keys(underdocks.EliteEncounters):i
 function nextChapter(){
  const options=[["前往巢穴",beginHive,"primary"]];
  if(run.original)options.push(["前往潮汐铸城（原创）",beginPort]);
- menu((isDocks()?"暗港":"密林")+"通关 · A0","前往巢穴，进入先古房间时回复全部生命。",options)
+ menu((isDocks()?"暗港":"密林")+"通关 · A"+asc(),"前往巢穴，进入先古房间时"+travelText()+"。",options)
 }
 function beginHive(){return beginAct(false)}
 function beginGlory(){return beginAct(true)}
@@ -26,7 +26,7 @@ async function beginAct(third){
  const model=third?glory:hive;
  busy=true;
  try{
-  const graph={},data=await post(third?"glory":"hive");
+  const graph={},data=await post(ascMap(third?"glory":"hive",asc()));
   for(const line of data.trim().split("\n")){
    const [id,type,links]=line.split("|"),[x,y]=id.split("_").map(Number);
    if(!Number.isInteger(x)||!Number.isInteger(y)||!Object.hasOwn(roomText,type))throw Error("未知地图节点 "+line);
@@ -38,6 +38,10 @@ async function beginAct(third){
   const state={...run,act:third?3:2,chapter:third?"glory":"hive",chapterTitle:third?"荣耀":"巢穴",previousPath:[...(run.previousPath||[]),...run.path,...current?[current]:[]],ancientHealed:false,paelChoices:null,path:[],
    weak:shuffle(Object.keys(model.WeakEncounters)).slice(0,2),normal:shuffle(Object.keys(model.RegularEncounters)),elites:shuffle(Object.keys(model.EliteEncounters)),
    boss:pick(Object.keys(model.BossEncounters)),ancient:pick(Object.keys(model.Ancients)),hp:run.hp,finished:false,mapGold:maps*600};
+  if(third&&asc()===10){
+   state.secondBoss=pick(Object.keys(model.BossEncounters).filter(k=>k!==state.boss));
+   for(const n of entries.filter(n=>n.type==="Boss"))n.boss=n.links.length?state.boss:state.secondBoss
+  }
   if(maps){state.gold+=state.mapGold;state.deck=watchDeck(run.deck.filter(k=>plain(k)!=="SpoilsMap"))}
   if(state.ancient==="Pael")state.paelChoices=[pick(["PaelsFlesh","PaelsHorn","PaelsTears"]),"PaelsWing","PaelsBlood"];
   run=state;nodes=graph;save();
@@ -56,9 +60,9 @@ const ancientGifts={
 };
 function hiveEntrance(){
  const firstVisit=!run.ancientHealed;
- if(firstVisit){run.hp=run.max;run.ancientHealed=true}
+ if(firstVisit){heal(Math.round((run.max-run.hp)*(asc()>=2?.8:1)));run.ancientHealed=true}
  const left=(run.paelChoices||ancientGifts[run.ancient]).filter(k=>!has(k));
- menu((isGlory()?"第三幕 · "+glory.Ancients[run.ancient]:"第二幕 · "+hive.Ancients[run.ancient]),(firstVisit?"生命已回满 · ":"")+"首领 "+tideName(run.boss)+(run.mapGold?"\n藏宝图已兑现 "+run.mapGold+" 金币。":"")+"\n选择一件遗物。",[
+ menu((isGlory()?"第三幕 · "+glory.Ancients[run.ancient]:"第二幕 · "+hive.Ancients[run.ancient]),(firstVisit?"生命 "+run.hp+"/"+run.max+" · ":"")+"首领 "+tideName(run.boss)+(run.mapGold?"\n藏宝图已兑现 "+run.mapGold+" 金币。":"")+"\n选择一件遗物。",[
  ...left.map(k=>[relicLabel(k),()=>grant(k,finish),"relicChoice"]),["跳过",finish]])
 }
 function glassEye(i,next){

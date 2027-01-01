@@ -6,7 +6,7 @@ def splice(a,b,t):
  global s
  s=s[:s.index(a)]+t+s[s.index(b,s.index(a)):]
 s=s.replace('<title>', '<link rel="icon" href="data:,"><title>')
-s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v0.9.4').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+'</style>')
+s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v0.9.5').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+'</style>')
 splice('<header>','<button id="status"',read('world.html'))
 s=s.replace('</footer></main>','</footer></section></main>\n<dialog id="choice"><h3 id="title"></h3><p id="body"></p><div id="options"></div></dialog>').replace('返回战斗','返回')
 s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
@@ -14,6 +14,7 @@ values=json.loads(s.split('const samples=')[1].split(';')[0])
 for v in values:
  if v[1]:v[1]=3-v[1]
 rows,ups,aims,powers=json.loads(read('catalog.json'))
+rows.append(["诅咒",None,"进阶之灾","—","不能打出。虚无。永恒。","AscendersBane","诅咒"])
 rows.extend([["任务",None,"探寻","—","进入 4 个问号房间后变化为富足。不能打出。","Dowsing"],["诅咒",None,"贪婪","—","不能打出。永恒。","Greed"],["攻击",2,"涅奥之怒",1,"造成 10 点伤害。从弃牌堆中取回至多 2 张牌。消耗。","NeowsFury","","远古"],["技能",2,"富足",1,"从三张已升级能力牌中获得一张，本回合免费。消耗。","Abundance","","远古"]])
 ups.update(NeowsFury=[1,"造成 14 点伤害。从弃牌堆中取回至多 3 张牌。消耗。"],Abundance=[0,rows[-1][4]])
 aims.update(NeowsFury=True,Abundance=False)
@@ -41,6 +42,7 @@ config+='const underdocks='+read('underdocks.json')+';'
 config+='const glory='+read('glory.json')+';'
 config+='const hive='+js(hive)+';'
 config+='const [relicData,powerText]='+js([relics,powerText]).replace("</","<\\/")+';'
+config+='const [potionPool,levels]='+read('rules095.json')+';'
 config+='const hoverTerms='+read('terms094.json')+';'
 config+='const detailText='+read('details054.json')+';'
 server=read('server.py')

@@ -29,6 +29,7 @@ function roomLabel(node){
  if(node.type==="Ancient"&&isGlory())return glory.Ancients[run.ancient];
  if(node.type==="Ancient"&&isHive())return hive.Ancients[run.ancient]||"古神";
  if(node.type==="Ancient"&&isPort())return "港口补给";
+ if(node.boss)return tideName(node.boss);
  if(node.type==="Boss"&&tideName(run.boss))return tideName(run.boss);
  return node.label||roomText[node.type]||"未配置节点"
 }

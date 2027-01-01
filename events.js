@@ -3,17 +3,37 @@ const events={...underdocks.Events,...glory.Events,...hive.Events,
  BrainLeech:"脑蛭",RoomFullOfCheese:"满屋芝士",SelfHelpBook:"自助指南",SlipperyBridge:"滑脚木桥",TeaMaster:"茶艺大师",TheFutureOfPotions:"药水的未来？",TheLegendsWereTrue:"传说是真的",ThisOrThat:"这个还是那个？"
 };
 const potions={StrengthPower:["力量药水",2,0],block:["格挡药水",12,0],DexterityPower:["敏捷药水",2,1],energy:["能量药水",2,1],ArtifactPower:["远古药水",1,2]};
-const commonPotions=Object.keys(potions);
+Object.assign(potions,potionPool);
+const commonPotions=Object.keys(potionPool);
+function rollPotion(exclude=[]){
+ const roll=gameRandom(),rank=roll<.65?0:roll<.90?1:2;
+ return pick(commonPotions.filter(k=>potions[k][2]===rank&&!exclude.includes(k)))
+}
 potions.GlowwaterPotion=["发光水",10,0];potions.PotionShapedRock=["药水形状的石头",15,0];potions.Ambergris=["龙涎香",50,2];
 function drink(i){
  const k=run.potions[i];
  const n=({block:playerState[2],energy:playerState[3]})[k]??Number(Object.fromEntries(split(playerState[4]).map(x=>x.split(":")))[k]||0);
- function apply(value){
+ function apply(value,key=k){
   run.potions.splice(i,1);belt();
-  act(["potion",k,value,Number(has("ReptileTrinket")),Number(has("BeltBuckle")&&!run.potions.length)].join(","))
+  if(key==="EntropicBrew"){while(run.potions.length<slots())run.potions.push(rollPotion(["FairyInABottle","EntropicBrew","FruitJuice"]));belt()}
+  return act(["potion",key,value,Number(has("ReptileTrinket")),Number(has("BeltBuckle")&&!run.potions.length)].join(","))
  }
- if(k==="PotionShapedRock")return menu("选择目标","造成 15 点伤害",[...foes.map((f,j)=>[String.fromCharCode(65+j)+" · "+monsterNames[f[0]],()=>apply(j)]),back]);
- apply(n+potions[k][1])
+ const kind={AttackPotion:"攻击",PowerPotion:"能力",SkillPotion:"技能",ColorlessPotion:"无色"}[k];
+ const group=type=>type==="无色"?samples.filter(d=>d[0]===type):rewards.filter(d=>d[0]===type);
+ if(kind){
+  const cache=battleStart.potionChoices??={};
+  const list=cache[k]??=shuffle(group(kind)).slice(0,3).map(d=>d[5]);
+  return deckView(list,potions[k][0],{pick:([j])=>{delete cache[k];apply(list[j],"Draft")}})
+ }
+ if(k==="OrobicAcid")return apply(["攻击","技能","能力"].map(t=>pick(group(t))[5]).join("."),"Draft");
+ const source={Ashwater:hand,GamblersBrew:hand,TouchOfInsanity:hand,LiquidMemories:discardKeys,DropletOfPrecognition:battleStart.draw}[k];
+ if(source){
+  if(hand.length>=10&&source!==hand)return inspectBox(potions[k][0],"手牌已满。",[back]);
+  if(!source.length)return inspectBox(potions[k][0],"当前牌堆为空。",[back]);
+  return deckView(source,potions[k][0],{max:["Ashwater","GamblersBrew"].includes(k)?source.length:1,pick:ids=>apply(ids.join("."))})
+ }
+ if(k==="PotionShapedRock"||potions[k][4]==="AnyEnemy")return menu("选择目标",potions[k][3]||"造成 15 点伤害",[...foes.map((f,j)=>[String.fromCharCode(65+j)+" · "+monsterNames[f[0]],()=>apply(j)]),back]);
+ return apply(n+potions[k][1])
 }
 function gainMax(n){run.max+=n;run.hp=Math.min(run.max,run.hp+Math.max(n,0))}
 function heal(n){run.hp=Math.min(run.max,run.hp+n)}
@@ -33,11 +53,15 @@ function startBuffs(frame){
  if(battleStart.free)buffs.push("dev,add,"+battleStart.free);
  return buffs
 }
-function afterFight(){
+function afterFight(room,noDrop=false){
  if(run.relics.includes("天选芝士"))gainMax(1);
  if(run.ember)run.ember--;run.badTea=run.bone=false;
  if(run.deck.includes("Guilty")&&--run.guilt===0)while(run.deck.includes("Guilty"))run.deck.splice(run.deck.indexOf("Guilty"),1);
- return has("WhiteBeastStatue")||gameRandom()<.4?pick(commonPotions):null
+ if(noDrop)return null;
+ if(has("WhiteBeastStatue"))return rollPotion();
+ const odds=run.potionOdds??40,drop=gameRandom()*100<odds+(room==="Elite"?12.5:0);
+ run.potionOdds=odds+(drop?-10:10);
+ return drop?rollPotion():null
 }
 function eligible(id){
  const r=run,d=r.deck;
@@ -66,7 +90,7 @@ function startEvent(id){
  function add(k){addCard(k);done()}
  function potion(n=1){
   const got=[];
-  while(n--&&r.potions.length<slots()){const k=pick(commonPotions);r.potions.push(k);got.push(potions[k][0])}
+  while(n--&&r.potions.length<slots()){const k=rollPotion();r.potions.push(k);got.push(potions[k][0])}
   show([["继续",done]],got.join("、")||"药水栏已满")
  }
  function relic(){relicLoot(1,done)}
@@ -104,7 +128,7 @@ function startEvent(id){
     ["失去 "+hp+" 生命 · "+(i===2?"获得花粉核心":"继续深入"),pay(hp,()=>i===2?grant("PollinousCore",done):flower(i+1))]])
  }
  function removeCards(n,price,curse){
-  const valid=k=>plain(k)!=="Greed";
+  const valid=k=>!["Greed","AscendersBane"].includes(plain(k));
   if(r.gold<price||d.filter(valid).length<=n)return null;
   const positions=d.flatMap((k,i)=>valid(k)?[i]:[]);
   return ()=>deckView(positions.map(i=>d[i]),"选择移除 "+n+" 张牌",{min:n,max:n,confirm:"确认移除",cancel:()=>{r.seen.pop();startEvent(id)},pick:selection=>{

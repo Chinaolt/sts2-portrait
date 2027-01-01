@@ -67,3 +67,7 @@ main.underdocks{background:radial-gradient(ellipse at 5% 0,#23445e,transparent 6
 .underdocks #trail{background:linear-gradient(165deg,#13243c,#0c2332);border-color:#477288}
 .underdocks :is(#paper,.routePaper) button:not(.visited,.next,.here){background:#172f46;border-color:#538199;color:#c0e5f8}
 .underdocks :is(#paper,.routePaper) button[data-type=Boss]{color:#efa47a}
+
+#lobby .ascNote{font-size:14px;color:#f8da98;line-height:1.45;margin:4px 0}#lobby.page2{overflow-y:auto}
+
+#belt button{position:relative}#belt .bottleName{position:absolute;left:0;right:0;bottom:0;font:bold 10px system-ui;color:#fff;text-align:center;text-shadow:0 1px 3px black;background:#0a1629d9;border-radius:4px;pointer-events:none}

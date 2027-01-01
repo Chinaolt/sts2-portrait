@@ -24,3 +24,5 @@
 .fireEdge b{width:3px;height:5px;background:#ffdc75;box-shadow:0 0 6px orange}
 @keyframes lick{from{transform:skew(-12deg) scaleY(.53)}to{transform:skew(14deg) scaleY(1.13)}}
 
+
+#cards .hexTag{position:absolute;top:28%;left:2px;z-index:3;font:bold 10px system-ui;color:#f4ddff;background:#512566e8;border:1px solid #b08ac9;padding:1px 2px;border-radius:4px;pointer-events:none}

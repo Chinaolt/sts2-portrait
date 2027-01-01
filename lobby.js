@@ -38,7 +38,7 @@ function front(screen=0,index=0,level=0){
   add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.4";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.5";box.append(v);return
  }
  if(screen===3){
   box.innerHTML="<h2>开局设置</h2>";
@@ -60,7 +60,11 @@ function front(screen=0,index=0,level=0){
  const a=el("ascent");button(a,"‹",()=>front(2,index,level-1)).disabled=!level;
  const n=document.createElement("b");n.textContent="进阶　A"+level;a.append(n);
  button(a,"›",()=>front(2,index,level+1)).disabled=level===10;
- add(index||level?"暂未开放":firstAct==="underdocks"?"出发 · 暗港":"出发 · 密林",index||level?null:()=>{panel.hidden=true;fresh()},"primary");
+ const unlocked=highestAsc,locked=level>unlocked;
+ const note=document.createElement("p");note.className="ascNote";note.textContent=levels[level].join(" · ")+(level>1?"（含此前进阶）":"");box.append(note);
+ const launch=practice=>{selectedAsc=level;testAsc=practice;panel.hidden=true;fresh()};
+ add(index?"暂未开放":locked?"通关 A"+(level-1)+" 解锁":"出发 · "+(firstAct==="underdocks"?"暗港":"密林")+" A"+level,index||locked?null:()=>launch(false),"primary");
+ if(!index&&locked)add("测试 A"+level+" · 不解锁进阶",()=>launch(true));
  add("返回",()=>front(1))
 }
 function inspectBox(title,text,opts){
@@ -81,12 +85,19 @@ function belt(){
   const k=run.potions[i],label=k?potions[k][0]:"空药水槽";
   const b=button(row,"",()=>{if(!busy&&k)inspectPotion(i)});
   b.disabled=!k;b.title=label;b.setAttribute("aria-label",label);
-  b.innerHTML='<svg viewBox="0 0 42 42"><path d="M6 17Q21 9 36 17L33 38Q21 43 9 38Z" fill="#4b2f26" stroke="#b27b46"/>'+(k?'<path fill="#b67a48" d="M16 1h10v8H16z"/><path fill="#172a35" stroke="#f7dfb1" stroke-width="1.6" d="M14 7h14v4h-2v4a12 12 0 1 1-10 0v-4h-2Z"/><path fill="'+colors[k]+'" d="M11 22Q16 19 21 22T31 22A10.4 10.4 0 1 1 11 22"/><path d="M14 22l3-4" stroke="white" stroke-width="2" stroke-linecap="round"/>':'')+'<path fill="#885131" stroke="#db9a51" d="M4 27q17 6 34 0l-1 8q-16 6-32 0Z"/><circle cx="21" cy="34" r="2" fill="#ffdf8b"/></svg>';
+  b.innerHTML='<svg viewBox="0 0 42 42"><path d="M6 17Q21 9 36 17L33 38Q21 43 9 38Z" fill="#4b2f26" stroke="#b27b46"/>'+(k?'<path fill="#b67a48" d="M16 1h10v8H16z"/><path fill="#172a35" stroke="#f7dfb1" stroke-width="1.6" d="M14 7h14v4h-2v4a12 12 0 1 1-10 0v-4h-2Z"/><path fill="'+(colors[k]||'hsl('+(commonPotions.indexOf(k)*137%360)+' 74% 64%)')+'" d="M11 22Q16 19 21 22T31 22A10.4 10.4 0 1 1 11 22"/><path d="M14 22l3-4" stroke="white" stroke-width="2" stroke-linecap="round"/>':'')+'<path fill="#885131" stroke="#db9a51" d="M4 27q17 6 34 0l-1 8q-16 6-32 0Z"/><circle cx="21" cy="34" r="2" fill="#ffdf8b"/></svg>';
+  if(k){const badge=document.createElement("span");badge.textContent=label.slice(0,2);badge.className="bottleName";b.append(badge)}
  }
 }
 function inspectPotion(i){
  const k=run.potions[i];if(!k)return;
- const use=!sandbox&&!el("fight").hidden&&result==="play"&&!el("choice").open;
- const desc={GlowwaterPotion:"消耗所有手牌，抽10张牌。",Ambergris:"回复 50% 最大生命并获得额外回合",PotionShapedRock:"对指定敌人造成 15 点伤害",block:"获得 12 点格挡",energy:"获得 2 点能量",StrengthPower:"获得 2 点力量",DexterityPower:"获得 2 点敏捷",ArtifactPower:"获得 1 层人工制品"}[k];
- inspectBox(potions[k][0],desc,[[use?"使用":"仅战斗中可用",use?()=>drink(i):null,"primary"],["丢弃",sandbox?null:()=>{run.potions.splice(i,1);belt();if(!el("choice").open&&el("fight").hidden)save()}],back])
+ const combatUse=!sandbox&&!el("fight").hidden&&result==="play"&&!el("choice").open;
+ const fieldUse=!sandbox&&!combatUse&&(potions[k][5]==="AnyTime"||k==="Ambergris");
+ const use=k!=="FairyInABottle"&&(combatUse||fieldUse);
+ const desc=potions[k][3]||{GlowwaterPotion:"消耗所有手牌，抽10张牌。",Ambergris:"回复 50% 最大生命并获得额外回合",PotionShapedRock:"对指定敌人造成 15 点伤害",block:"获得 12 点格挡",energy:"获得 2 点能量",StrengthPower:"获得 2 点力量",DexterityPower:"获得 2 点敏捷",ArtifactPower:"获得 1 层人工制品"}[k];
+ inspectBox(potions[k][0]+' · '+tiers[potions[k][2]],desc,[[use?"使用":k==="FairyInABottle"?"自动触发":"仅战斗中可用",use?()=>{
+  if(!fieldUse)return drink(i);
+  run.potions.splice(i,1);if(k==="EntropicBrew")gainPotions(slots());else if(k==="FruitJuice")gainMax(5);else heal(Math.floor(run.max*(k==="Ambergris"?.5:.2)));
+  belt();if(el("fight").hidden){save();set("vitals","生命 "+run.hp+"/"+run.max+"　金币 "+run.gold)}else heroBar(run.hp,run.max,playerState[2])
+ }:null,"primary"],["丢弃",sandbox?null:()=>{run.potions.splice(i,1);belt();if(combatUse&&k==="FairyInABottle")act("potion,DiscardFairy,0,0,0");if(!el("choice").open&&el("fight").hidden)save()}],back])
 }

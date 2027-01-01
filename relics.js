@@ -3,7 +3,7 @@ const tracked=["Wuppy","PenNib","HappyFlower","Pendulum","JossPaper","TuningFork
 const has=k=>!!run?.owned?.includes(k);
 const relicName=k=>relicData[k][0];
 const relicLabel=k=>"◆ "+relicName(k)+" · "+rankName[relicData[k][1]]+"\n"+relicData[k][2];
-const slots=()=>3+(has("AlchemicalCoffer")?4:0)+(has("PotionBelt")?2:0)+(has("PhialHolster")?1:0);
+const slots=()=>3-(asc()>=4?1:0)+(has("AlchemicalCoffer")?4:0)+(has("PotionBelt")?2:0)+(has("PhialHolster")?1:0);
 function coins(n){
  const amount=Math.floor(n*(has("BowlerHat")?1.25:1));
  run.gold+=amount;if(has("DragonFruit"))gainMax(1);return amount
@@ -35,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.9.4　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.9.5　A"+asc()+"\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -51,11 +51,11 @@ function grant(k,next){
  switch(k){
  case "PaelsHorn":addCard("Relax");addCard("Relax");break;
  case "LoomingFruit":gainMax(31);break;
- case "Glitter":run.glam=true;break;
+ case "Glitter":break; // Permanent effect checked for each reward group.
  case "BigMushroom":gainMax(20);break;
  case "FragrantMushroom":run.hp-=15;randomUpgrade(()=>true,2);break;
  case "GlassEye":return glassEye(0,next);
- case "AlchemicalCoffer":for(let i=0;i<4;i++)run.potions.push(pick(commonPotions));break;
+ case "AlchemicalCoffer":for(let i=0;i<4;i++)run.potions.push(rollPotion());break;
  case "SandCastle":randomUpgrade(()=>true,6);break;
  case "YummyCookie":return select(canUpgrade,i=>d[i]+="+",4);
  case "Storybook":addCard("BrightestFlame");break;
@@ -103,9 +103,9 @@ function grant(k,next){
  }
  next()
 }
-function gainPotions(n){while(n-->0&&run.potions.length<slots())run.potions.push(pick(commonPotions))}
+function gainPotions(n){while(n-->0&&run.potions.length<slots())run.potions.push(rollPotion())}
 function brew(n,next){
- const list=Array.from({length:n},()=>pick(commonPotions));
+ const list=Array.from({length:n},()=>rollPotion());
  function show(){menu("制作药水","已携带 "+run.potions.length+" / "+slots(),[...list.map((k,i)=>[potions[k][0],run.potions.length<slots()?()=>{run.potions.push(...list.splice(i,1));show()}:null]),...run.potions.map((k,i)=>["丢弃 "+potions[k][0],()=>{run.potions.splice(i,1);show()}]),["完成",next]])}show()
 }
 function relicLoot(n,next,source="获得遗物"){
@@ -124,8 +124,8 @@ function prepareOffer(list){
  const i=has("WingCharm")?Math.floor(gameRandom()*list.length):-1;
  const silver=has("SilverCrucible")&&run.silver>0;
  const keys=list.map((d,j)=>{
-  let k=learned(d[5]);if((silver||battleStart?.perfect)&&canUpgrade(k))k+="+";
-  return run.glam?attach(k,"Glam"):i===j?attach(k,"Swift1"):k
+  let k=learned(d[5]);if((d.natural||silver||battleStart?.perfect)&&canUpgrade(k))k+="+";
+  return (has("Glitter")||run.glam)?attach(k,"Glam"):i===j?attach(k,"Swift1"):k
  });
  if(silver)run.silver--;
  run.glam=false;
@@ -164,7 +164,9 @@ function recordRelics(fields){
 }
 function shopPrice(n){return Math.round(n*(has("MembershipCard")?.5:1)*(has("TheCourier")?.8:1))}
 function shop(){
- const stock=shuffle(rewards.concat(samples.filter(a=>a[0]==="无色"))).slice(0,4),items=[],drinks=shuffle(commonPotions).slice(0,2);
+ const stock=drops("Shop",5).concat([1,2].map(r=>pick(samples.filter(d=>d[0]==="无色"&&d[1]===r)))),items=[],drinks=[rollPotion()];
+ const sale=Math.floor(gameRandom()*5);
+ while(drinks.length<3)drinks.push(rollPotion(drinks));
  for(let i=0;i<3;i++)items.push(findRelic(i===2?"Shop":null,items,true));
  function render(){
   const opts=[];
@@ -175,10 +177,10 @@ function shop(){
   items.forEach((k,i)=>{if(!k)return;
    sell(relicLabel(k),{Common:150,Uncommon:250,Rare:300,Shop:150}[relicData[k][1]],()=>grant(k,()=>{items[i]=has("TheCourier")?findRelic(i===2?"Shop":null,items,true):null;render()}),"relicChoice")
   });
-  stock.forEach((d,i)=>{if(d)sell(d[2]+"\n"+d[4],[50,75,150][d[1]],()=>{addCard(d[5]);stock[i]=has("TheCourier")?pick(rewards):null;render()})});
-  drinks.forEach((k,i)=>{if(k)sell(potions[k][0],[50,75,100][potions[k][2]],()=>{run.potions.push(k);drinks[i]=has("TheCourier")?pick(commonPotions):null;render()},"",run.potions.length<slots())});
+  stock.forEach((d,i)=>{if(d)sell((i===sale?"半价 · ":"")+d[2]+"\n"+d[4],Math.round([50,75,150][d[1]]*(i===sale?.5:i>=5?1.15:1)),()=>{addCard(d[5]);stock[i]=has("TheCourier")?(i>=5?pick(samples.filter(c=>c[0]==="无色"&&c[1]===d[1])):drops("Shop",1,d[0])[0]):null;render()})});
+  drinks.forEach((k,i)=>{if(k)sell(potions[k][0]+" · "+tiers[potions[k][2]]+"\n"+(potions[k][3]||""),[50,75,100][potions[k][2]],()=>{run.potions.push(k);drinks[i]=has("TheCourier")?rollPotion():null;render()},"",run.potions.length<slots())});
   const fee=shopPrice(run.removal);
-  opts.push(["移除一张牌 · "+fee+" 金币",run.gold>=fee&&run.deck.length>1?()=>menu("移除卡牌","选择一张移除。",[...run.deck.flatMap((k,i)=>plain(k)==="Greed"?[]:[[cn(k),()=>{run.deck.splice(i,1);run.gold-=fee;if(fee&&has("MawBank"))run.bankBroken=true;run.removal+=25;render()}]]),["取消",render]]):null],["离开商店",finish,"secondary"]);
+  opts.push(["移除一张牌 · "+fee+" 金币",run.gold>=fee&&run.deck.length>1?()=>menu("移除卡牌","选择一张移除。",[...run.deck.flatMap((k,i)=>["Greed","AscendersBane"].includes(plain(k))?[]:[[cn(k),()=>{run.deck.splice(i,1);run.gold-=fee;if(fee&&has("MawBank"))run.bankBroken=true;run.removal+=asc()>=6?50:25;render()}]]),["取消",render]]):null],["离开商店",finish,"secondary"]);
   menu("商人 · "+run.gold+" 金币","遗物、卡牌与药水",opts)
  }render()
 }

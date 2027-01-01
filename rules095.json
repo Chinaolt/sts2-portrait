@@ -1,0 +1,434 @@
+[
+ {
+  "BloodPotion": [
+   "鲜血药水",
+   0,
+   0,
+   "回复你最大生命值的20%。",
+   "AnyPlayer",
+   "AnyTime"
+  ],
+  "SoldiersStew": [
+   "士兵炖汤",
+   0,
+   2,
+   "在本场战斗中，所有名字中有“打击”的牌获得重放：1。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "Ashwater": [
+   "灰水",
+   0,
+   1,
+   "消耗你手牌中的任意张牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "AttackPotion": [
+   "攻击药水",
+   0,
+   0,
+   "从3张随机攻击牌中选择1张加入你的手牌。这张牌在本回合可以免费打出。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "BeetleJuice": [
+   "甲虫汁",
+   0,
+   2,
+   "敌人的攻击在下4个回合中造成的伤害减少30%。",
+   "AnyEnemy",
+   "CombatOnly"
+  ],
+  "BlessingOfTheForge": [
+   "熔炉的祝福",
+   0,
+   1,
+   "在本场战斗中升级你手牌中的所有牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "BlockPotion": [
+   "格挡药水",
+   0,
+   0,
+   "获得12点格挡。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "BottledPotential": [
+   "瓶装潜能",
+   0,
+   2,
+   "将你的所有牌洗入你的抽牌堆。抽5张牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "Clarity": [
+   "明晰提取物",
+   0,
+   1,
+   "抽1张牌。在你的下3个回合开始时，额外抽1张牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "ColorlessPotion": [
+   "无色药水",
+   0,
+   0,
+   "从3张随机无色牌中选择1张加入你的手牌。这张牌在本回合可以免费打出。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "CureAll": [
+   "痊愈药水",
+   0,
+   1,
+   "获得1点能量。抽2张牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "DexterityPotion": [
+   "敏捷药水",
+   0,
+   0,
+   "获得2点敏捷。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "DistilledChaos": [
+   "精炼混沌",
+   0,
+   2,
+   "打出你抽牌堆顶部的3张牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "DropletOfPrecognition": [
+   "预知之滴",
+   0,
+   2,
+   "选择你抽牌堆中的一张牌加入你的手牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "Duplicator": [
+   "复制药水",
+   0,
+   1,
+   "本回合，你打出的下一张牌会额外打出一次。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "EnergyPotion": [
+   "能量药水",
+   0,
+   0,
+   "获得2点能量。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "EntropicBrew": [
+   "混沌药水",
+   0,
+   2,
+   "在所有空药水栏位中获得随机药水。",
+   "AnyPlayer",
+   "AnyTime"
+  ],
+  "ExplosiveAmpoule": [
+   "爆炸安瓿",
+   0,
+   0,
+   "对所有敌人造成10点伤害。",
+   "AllEnemies",
+   "CombatOnly"
+  ],
+  "FairyInABottle": [
+   "瓶中精灵",
+   0,
+   2,
+   "当你的生命值将被减少至0或以下时，改为丢弃这瓶药水，然后将你回复到你最大生命值的30%。",
+   "Self",
+   "Automatic"
+  ],
+  "FirePotion": [
+   "火焰药水",
+   0,
+   0,
+   "造成20点伤害。",
+   "AnyEnemy",
+   "CombatOnly"
+  ],
+  "FlexPotion": [
+   "肌肉药水",
+   0,
+   0,
+   "获得5点力量。在你的这个回合结束时，失去5点力量。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "Fortifier": [
+   "固化药水",
+   0,
+   1,
+   "将你的格挡变为三倍。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "FruitJuice": [
+   "果汁",
+   0,
+   2,
+   "获得5点最大生命值。",
+   "AnyPlayer",
+   "AnyTime"
+  ],
+  "FyshOil": [
+   "异鱼之油",
+   0,
+   1,
+   "获得1点力量和1点敏捷。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "GamblersBrew": [
+   "赌徒特酿",
+   0,
+   1,
+   "丢弃任意张牌，然后抽相同数量的牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "GigantificationPotion": [
+   "超巨化药水",
+   0,
+   2,
+   "你打出的下一张攻击牌将会造成三倍伤害。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "HeartOfIron": [
+   "铁心药水",
+   0,
+   1,
+   "获得7层覆甲。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "LiquidBronze": [
+   "流动铜液",
+   0,
+   1,
+   "获得3点荆棘。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "LiquidMemories": [
+   "液态记忆",
+   0,
+   2,
+   "将你弃牌堆中的一张牌放入你的手牌。这张牌在本回合可以免费打出。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "LuckyTonic": [
+   "幸运补剂",
+   0,
+   2,
+   "获得1层缓冲。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "MazalethsGift": [
+   "马萨雷斯的赠礼",
+   0,
+   2,
+   "获得1层仪式。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "OrobicAcid": [
+   "欧洛巴斯之酸",
+   0,
+   2,
+   "往你的手牌中加入一张随机攻击牌、一张随机技能牌和一张随机能力牌。这些牌在本回合免费。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "PotionOfBinding": [
+   "缚魂药水",
+   0,
+   1,
+   "给予所有敌人1层虚弱和1层易伤。",
+   "AllEnemies",
+   "CombatOnly"
+  ],
+  "PowderedDemise": [
+   "消亡粉末",
+   0,
+   1,
+   "敌人在自身的每个回合结束时，失去9点生命。",
+   "AnyEnemy",
+   "CombatOnly"
+  ],
+  "PowerPotion": [
+   "能力药水",
+   0,
+   0,
+   "从3张随机能力牌中选择1张加入你的手牌。这张牌在本回合可以免费打出。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "RadiantTincture": [
+   "明耀酊剂",
+   0,
+   1,
+   "获得1点能量。在你的下3个回合开始时，额外获得1点能量。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "RegenPotion": [
+   "再生药水",
+   0,
+   1,
+   "获得5层再生。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "ShacklingPotion": [
+   "镣铐药水",
+   0,
+   2,
+   "所有敌人在这个回合失去7点力量。",
+   "AllEnemies",
+   "CombatOnly"
+  ],
+  "ShipInABottle": [
+   "瓶中船",
+   0,
+   2,
+   "获得10点格挡。在下个回合开始时获得10点格挡。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "SkillPotion": [
+   "技能药水",
+   0,
+   0,
+   "从3张随机技能牌中选择1张加入你的手牌。这张牌在本回合可以免费打出。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "SneckoOil": [
+   "异蛇之油",
+   0,
+   2,
+   "抽7张牌。在本回合随机化你手牌中所有牌的耗能。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "SpeedPotion": [
+   "速度药水",
+   0,
+   0,
+   "获得5点敏捷。在你的这个回合结束时，失去5点敏捷。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "StableSerum": [
+   "稳定血清",
+   0,
+   1,
+   "保留你的手牌2回合。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "StrengthPotion": [
+   "力量药水",
+   0,
+   0,
+   "获得2点力量。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "SwiftPotion": [
+   "迅捷药水",
+   0,
+   0,
+   "抽3张牌。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "TouchOfInsanity": [
+   "癫狂之触",
+   0,
+   1,
+   "选择你手牌中的一张牌，使其在本场战斗可以免费打出。",
+   "AnyPlayer",
+   "CombatOnly"
+  ],
+  "VulnerablePotion": [
+   "易伤药水",
+   0,
+   0,
+   "给予3层易伤。",
+   "AnyEnemy",
+   "CombatOnly"
+  ],
+  "WeakPotion": [
+   "虚弱药水",
+   0,
+   0,
+   "给予3层虚弱。",
+   "AnyEnemy",
+   "CombatOnly"
+  ]
+ },
+ [
+  [
+   "无进阶",
+   "在没有任何进阶调整的影响下游玩。"
+  ],
+  [
+   "精英蜂拥",
+   "精英敌人出现更加频繁。"
+  ],
+  [
+   "旅途劳顿",
+   "先古之民只会回复你已损失生命值的80%。"
+  ],
+  [
+   "贫穷",
+   "敌人和宝箱掉落的金币减少25%。"
+  ],
+  [
+   "收紧腰带",
+   "游戏开始时药水栏位减少1。"
+  ],
+  [
+   "进阶之灾",
+   "游戏开始时被诅咒。"
+  ],
+  [
+   "通货膨胀",
+   "商人的卡牌移除服务价格提升。"
+  ],
+  [
+   "稀缺",
+   "稀有和已升级卡牌更少出现。"
+  ],
+  [
+   "强韧敌人",
+   "所有的敌人变得更难杀死。"
+  ],
+  [
+   "致命敌人",
+   "所有的敌人变得更加致命。"
+  ],
+  [
+   "双重Boss",
+   "在第3阶段最后与2个Boss战斗。"
+  ]
+ ]
+]
