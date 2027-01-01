@@ -64,7 +64,60 @@ class CardCheck {
  static object[] Items(object obj,string k){return ((IEnumerable)Get(obj,k)).Cast<object>().ToArray();}
  static bool Dead(object o){return (bool)Get(o,"IsDead");}
  static string Effects(object o){return PowerList(o).Replace(",",";");}
+ static string[] tideTable={
+  "62 G10A8 A15 A6x2",
+  "58 A11 W1A7 A16",
+  "35 A8 G8 A10|31 G9 A10 A6",
+  "88 A14 G15S2 A6x3",
+  "83 V2 A17 G10A9 A12",
+  "76 A5x3 W2 A19 G12A8",
+  "103 S3 A21 A6x2 G14",
+  "48 G10 A13 A7|36 A8 S3 A8",
+  "39 A7 W1 A9|51 A5x2 A10 G12",
+  "95 G16A8 A14 A9S2 A21",
+  "77 A10 V1A7 A7x2",
+  "43 A7 S2 G9A6|43 G8 A6x2 A9",
+  "149 G18A10 V2 A21 A6x3 S4",
+  "92 W1A7 A14 S3 A10x2|57 A10 A6 G10A7 V1",
+  "169 S3 A5x3 G18A12 A25",
+  "268 A16 G24S3 A7x3 V2 A22 G12A14",
+  "138 A15 G16 A12 A6S3|132 G12 A14 W1A6 A7x2",
+  "248 W2A9 A10x2 V1 A24 G25S4 A16"
+ };
+ static System.Collections.Generic.Dictionary<object,string[]> tide=new System.Collections.Generic.Dictionary<object,string[]>();
+ static System.Collections.Generic.Dictionary<object,string> aliases=new System.Collections.Generic.Dictionary<object,string>();
+ static object tideHero,tideRun;
+ static int tideRound;
+ static string TideAction(object f,object state,object choice){
+  var pattern=tide[f];var move=pattern[(tideRound-1)%(pattern.Length-1)+1];
+  var lines=new System.Collections.Generic.List<string>();
+  var props=Enum.Parse(T("ValueProps.ValueProp"),"Move");
+  foreach(System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(move,"([AGSWV])([0-9]+)(?:x([0-9]+))?")){
+   var code=match.Groups[1].Value;
+   int n=int.Parse(match.Groups[2].Value),times=match.Groups[3].Success?int.Parse(match.Groups[3].Value):1;
+   if(code=="A"){
+    if(choice==null){
+     var value=Method(T("Hooks.Hook"),"ModifyDamage",11).Invoke(null,new object[]{tideRun,state,tideHero,f,(decimal)n,props,null,null,Enum.Parse(T("Hooks.ModifyDamageHookType"),"All"),Enum.Parse(T("Entities.Cards.CardPreviewMode"),"Normal"),null});
+     lines.Add("Attack:"+(Math.Max(0,(int)(decimal)value)*times)+":"+times);
+    }else for(int h=0;h<times&&!Dead(f)&&!Dead(tideHero);h++)Do(T("Commands.CreatureCmd"),"Damage",choice,tideHero,(decimal)n,props,f,null,null);
+   }else if(code=="G"){
+    lines.Add("Defend:"+n);
+    if(choice!=null)Do(f,"GainBlockInternal",(decimal)n);
+   }else{
+    bool self=code=="S";
+    lines.Add((self?"Buff:":"Debuff:")+n);
+    if(choice!=null){
+     var type=T("Models.Powers."+(self?"StrengthPower":code=="W"?"WeakPower":"VulnerablePower"));
+     var apply=T("Commands.PowerCmd").GetMethods(flags).Single(m=>m.Name=="Apply"&&m.IsGenericMethod&&m.GetParameters().Length==6&&m.GetParameters()[1].ParameterType.Name=="Creature");
+     var task=(System.Threading.Tasks.Task)apply.MakeGenericMethod(type).Invoke(null,new object[]{choice,self?f:tideHero,(decimal)n,f,null,true});
+     if(!task.Wait(4000))throw new TimeoutException("tide");
+    }
+   }
+  }
+  return string.Join(";",lines);
+ }
  static string Intent(object foe,object state){
+  if(tide.ContainsKey(foe))return TideAction(foe,state,null);
   if(Dead(foe))return "-";
   var move=Get(Get(foe,"Monster"),"NextMove");
   if(move==null)return "-";
@@ -92,7 +145,7 @@ class CardCheck {
   return string.Join(";",lines);
  }
  static string Foe(object f,object state){
-  return string.Join("~",new object[]{Get(f,"Monster").GetType().Name,Get(f,"CurrentHp"),Get(f,"MaxHp"),Get(f,"Block"),Effects(f),Intent(f,state)});
+  return string.Join("~",new object[]{aliases.ContainsKey(f)?aliases[f]:Get(f,"Monster").GetType().Name,Get(f,"CurrentHp"),Get(f,"MaxHp"),Get(f,"Block"),Effects(f),Intent(f,state)});
  }
  static object[] Enemies(object s){return Items(s,"Enemies").Where(f=>!Dead(f)).ToArray();}
  static string Key(object c){var enc=Get(c,"Enchantment");var name=enc==null?"":enc.GetType().Name;
@@ -209,7 +262,10 @@ class CardCheck {
   Do(T("Context.LocalContext"),"set_NetId",Get(player,"NetId"));
   var ctor=T("Combat.CombatState").GetConstructors(flags).Single(x=>x.GetParameters().Length==6);
   var args=Defaults(ctor);args[1]=run;
-  var encounter=Do(Method(T("Models.ModelDb"),"Encounter",0).MakeGenericMethod(T("Models.Encounters."+config[0])).Invoke(null,null),"ToMutable");
+  tide.Clear();aliases.Clear();
+  var recipe=config[0].StartsWith("Tide")?tideTable[int.Parse(config[0].Substring(4))].Split('|'):null;
+  var template=recipe==null?config[0]:recipe.Length==1?"NibbitsWeak":"NibbitsNormal";
+  var encounter=Do(Method(T("Models.ModelDb"),"Encounter",0).MakeGenericMethod(T("Models.Encounters."+template)).Invoke(null,null),"ToMutable");
   Do(encounter,"GenerateMonstersWithSlots",run);args[0]=encounter;
   var state=ctor.Invoke(args);
   Do(state,"AddPlayer",player);
@@ -231,6 +287,13 @@ class CardCheck {
   Do(hero,"SetMaxHpInternal",decimal.Parse(config[3]));
   Do(hero,"SetCurrentHpInternal",decimal.Parse(config[2]));
   foreach(var f in Enemies(state))Do(f,"AfterAddedToRoom");
+  if(recipe!=null){
+   tideHero=hero;tideRun=run;
+   foreach(var f in Enemies(state)){
+    int i=tide.Count;var parts=recipe[i].Split(' ');tide.Add(f,parts);aliases.Add(f,config[0]+"_"+i);
+    Do(f,"SetMaxHpInternal",decimal.Parse(parts[0]));Do(f,"SetCurrentHpInternal",decimal.Parse(parts[0]));
+   }
+  }
   foreach(string k in config[1].Split(',')){
    var c=Make(state,player,k);
    Do(draw,"AddInternal",c,-1,true);
@@ -296,7 +359,7 @@ class CardCheck {
   };
   bool extra=false;
   for(int j=1;j<201;j++){
-   int temporary=0;
+   tideRound=j;int temporary=0;
    if(Dead(hero)){capture();Console.WriteLine("FRAME "+j+"|loss|0|"+Get(hero,"MaxHp")+"|0|0||||||0|0|0||REPLY:0|||3|"+string.Join("/",moves)+"|||||"+string.Join("/",trace)+"|"+Get(hero,"CombatId"));return;}
    Do(state,"set_RoundNumber",j);
    if(j>1)Do(pcs,"IncrementTurnNumber");
@@ -454,7 +517,7 @@ class CardCheck {
     var intent=Intent(f,state);
     if(Get(f,"Monster").GetType().Name=="Wriggler" && intent=="Stun")
      Method(T("Models.MonsterModel"),"set_SpawnedThisTurn",1).Invoke(Get(f,"Monster"),new object[]{false});
-    capture();trace.Add("actor:"+Array.IndexOf(order,f));Do(f,"TakeTurn");
+    capture();trace.Add("actor:"+Array.IndexOf(order,f));if(tide.ContainsKey(f))TideAction(f,state,choice);else Do(f,"TakeTurn");
     var updates=subjects.Select((o,k)=>prior[k]==Snapshot(o)?"":k+"="+Snapshot(o)).Where(x=>x.Length>0);
     moves.Add(Array.IndexOf(order,f)+"!"+intent+"!"+string.Join(",",updates));
    }

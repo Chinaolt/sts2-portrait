@@ -11,7 +11,7 @@ function desktopSlot(data){
 }
 try{
  checkpoint=androidGame?localStorage.getItem("room075"):desktopSlot();
- if(checkpoint&&!JSON.parse(checkpoint).battleStart?.seed)checkpoint=null;
+ if(checkpoint&&!JSON.parse(checkpoint).mapOnly&&!JSON.parse(checkpoint).battleStart?.seed)checkpoint=null;
  lastFault=localStorage.getItem("pending075")||localStorage.getItem("fault075")||"";
  if(lastFault)localStorage.setItem("fault075",lastFault);
  localStorage.removeItem("pending075");
@@ -26,8 +26,9 @@ function storeStart(data){
 function restartRoom(start){
  const s=JSON.parse(start);
  run=s.run;run.deck=watchDeck(run.deck);nodes=s.nodes;current=s.current;currentMob=s.currentMob;
+ if(s.mapOnly){el("lobby").hidden=true;return world()}
  battleStart=s.battleStart;sandbox=s.sandbox;el("lobby").hidden=true;
- journal=[];randomState=parseInt(battleStart.seed.slice(0,8),16)||1;
+ applyTheme();journal=[];randomState=parseInt(battleStart.seed.slice(0,8),16)||1;
  resetPending();combatInventory=new Map();
  document.querySelectorAll(".burnLayer").forEach(n=>n.style.visibility="hidden");
  return act([currentMob,battleStart.deck.join(","),battleStart.hp,battleStart.max,sandbox?"":combatKeys(),battleStart.seed].join("|"))
@@ -43,7 +44,7 @@ function recordAction(cmd){
  try{localStorage.setItem("pending075",reportText("结算中断，未收到完成信号"))}catch{}
 }
 function reportText(reason){
- return JSON.stringify({version:"0.7.5",time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
+ return JSON.stringify({version:"0.8.0",act:run?.act||1,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
 }
 function logFault(err){
  lastFault=reportText(String(err)+"\n"+(err?.stack||""));

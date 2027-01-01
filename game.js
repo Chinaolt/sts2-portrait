@@ -1,5 +1,5 @@
 const powerLabels={...translated,RingingPower:["昏眩","本回合最多打出一张牌。"],PyrePower:["薪火之源","每回合额外获得能量。"],DemonFormPower:["恶魔形态","回合开始时按层数获得力量。"],BarricadePower:["壁垒","回合开始时保留格挡。"],NoDrawPower:["无法抽牌","本回合不能再抽牌。"],ShrinkPower:["缩小","攻击效果降低。"],ArtifactPower:["人工制品","抵消负面状态。"],IllusionPower:["幻象","影响受到的伤害。"],InfestedPower:["寄生","与感染牌和扭动虫相关。"],MinionPower:["爪牙","依附于首领的随从。"],PlowPower:["冲撞","由仪式兽的行动触发。"],SlipperyPower:["滑溜","限制单次受到的伤害。"],SlowPower:["缓慢","出牌会影响其受伤倍率。"],TerritorialPower:["领地意识","多尼斯异鸟的特殊状态。"],ConstrictPower:["紧缠","我方回合结束时受到等同层数的伤害，可用格挡抵消。"],TangledPower:["缠绕","影响出牌。"]};
-const monsterNames={FuzzyWurmCrawler:"毛绒伏地虫",Nibbit:"小啃兽",ShrinkerBeetle:"缩小甲虫",LeafSlimeM:"树叶史莱姆（中）",LeafSlimeS:"树叶史莱姆（小）",TwigSlimeS:"树枝史莱姆（小）",TwigSlimeM:"树枝史莱姆（中）",CubexConstruct:"方柱构装体",Flyconid:"飞蝇菌子",Fogmog:"雾菇",Inklet:"墨宝",Mawler:"蛮兽",SnappingJaxfruit:"闪光贾克斯果",AxeRubyRaider:"劫掠者斧手",AssassinRubyRaider:"劫掠者刺客",BruteRubyRaider:"劫掠者暴徒",CrossbowRubyRaider:"劫掠者弩手",TrackerRubyRaider:"劫掠者追踪手",SlitheringStrangler:"蛇行扼杀者",VineShambler:"藤蔓蹒跚者",BygoneEffigy:"旧日雕像",Byrdonis:"多尼斯异鸟",PhrogParasite:"异蛙寄生虫",Wriggler:"扭动虫",EyeWithTeeth:"利齿之眼",KinPriest:"同族神官",KinFollower:"同族信徒",Vantom:"墨影幻灵",CeremonialBeast:"仪式兽"};
+const monsterNames={...tideNames,FuzzyWurmCrawler:"毛绒伏地虫",Nibbit:"小啃兽",ShrinkerBeetle:"缩小甲虫",LeafSlimeM:"树叶史莱姆（中）",LeafSlimeS:"树叶史莱姆（小）",TwigSlimeS:"树枝史莱姆（小）",TwigSlimeM:"树枝史莱姆（中）",CubexConstruct:"方柱构装体",Flyconid:"飞蝇菌子",Fogmog:"雾菇",Inklet:"墨宝",Mawler:"蛮兽",SnappingJaxfruit:"闪光贾克斯果",AxeRubyRaider:"劫掠者斧手",AssassinRubyRaider:"劫掠者刺客",BruteRubyRaider:"劫掠者暴徒",CrossbowRubyRaider:"劫掠者弩手",TrackerRubyRaider:"劫掠者追踪手",SlitheringStrangler:"蛇行扼杀者",VineShambler:"藤蔓蹒跚者",BygoneEffigy:"旧日雕像",Byrdonis:"多尼斯异鸟",PhrogParasite:"异蛙寄生虫",Wriggler:"扭动虫",EyeWithTeeth:"利齿之眼",KinPriest:"同族神官",KinFollower:"同族信徒",Vantom:"墨影幻灵",CeremonialBeast:"仪式兽"};
 const names="毛绒伏地虫 小啃兽 缩小甲虫 史莱姆群 方柱构装体 飞蝇菌子 雾菇 墨宝群 蛮兽 小啃兽双组 甲虫与伏地虫 劫掠者团伙 史莱姆群 蛇行扼杀者 闪光贾克斯果 藤蔓蹒跚者 旧日雕像 多尼斯异鸟 异蛙寄生虫 仪式兽 同族小队 墨影幻灵".split(" ");
 const extras=[
  ["攻击",0,"打击",1,"造成 6 点伤害。","StrikeIronclad"],
@@ -59,7 +59,7 @@ async function post(data){
  const resp=await fetch(location.href,{method:"POST",body:data,signal:AbortSignal.timeout(18000)});
  if(!resp.ok)throw Error();return resp.text()
 }
-function save(){try{sessionStorage.setItem("forest5",JSON.stringify({run,nodes}))}catch{}}
+function save(){if(run.act===2&&!run.finished)storeStart(JSON.stringify({mapOnly:true,run,nodes}));try{sessionStorage.setItem("forest5",JSON.stringify({run,nodes}))}catch{}}
 async function fresh(){
  if(busy)return;storeStart(null);busy=true;set("floor","生成密林地图…");
  try{
@@ -77,7 +77,9 @@ function world(){
  randomState=0;sandbox=false;chosen=-1;current="";el("world").hidden=false;el("fight").hidden=true;
  relicStrip();
  const here=nodes[run.path.at(-1)],next=run.finished?[]:here?[...here.links]:Object.keys(nodes).filter(k=>nodes[k].type==="Ancient");
- set("turn","密林 · A0");set("floor",here?"第 "+(here.y+1)+" / 17 层":"第一幕 · 密林");
+ applyTheme();
+ const port=run.act===2;
+ set("turn",port?"铸城 · A0":"密林 · A0");set("floor",here?"第 "+(here.y+1)+" / 17 层":port?"第二幕 · 潮汐铸城":"第一幕 · 密林");
  set("vitals","生命 "+run.hp+"/"+run.max+"　金币 "+run.gold);
  if(here&&run.flights&&!run.finished)for(const n of Object.values(nodes))if(n.y===here.y+1&&!next.includes(n.id))next.push(n.id);
  const paper=el("paper"),xy=n=>[n.x*100/6,1080-n.y*65];
@@ -91,15 +93,15 @@ function world(){
    svg.append(line)
   }
   const b=button(paper,symbols[n.type],()=>enter(n));
-  b.dataset.type=n.type;b.style.left=x+"%";b.style.top=y+"px";b.title="第 "+(n.y+1)+" 层 · "+roomText[n.type];
+  b.dataset.type=n.type;b.style.left=x+"%";b.style.top=y+"px";b.title="第 "+(n.y+1)+" 层 · "+(port&&n.type==="Ancient"?"港口补给":roomText[n.type]);
   b.setAttribute("aria-label",b.title);b.disabled=!next.includes(n.id);
   b.className=n===here?"here":run.path.includes(n.id)?"visited":b.disabled?"":"next"
  }
  for(let i=0;i<17;i++){const span=document.createElement("small");span.textContent=i+1;span.style.top=(1080-65*i)+"px";paper.append(span)}
 
  const route=el("route");route.replaceChildren();
- if(run.finished)button(route,run.hp?"密林通关 · 新开一局":"本局结束 · 重新出发",fresh);
- next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(n.type==="Boss"?names[pool.indexOf(run.boss)]:roomText[n.type]),()=>enter(n)));
+ if(run.finished)button(route,run.hp?"两幕通关 · 新开一局":"本局结束 · 重新出发",fresh);
+ next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(n.type==="Boss"?tideName(run.boss):port&&n.type==="Ancient"?"抵达港口 · 领取补给":roomText[n.type]),()=>enter(n)));
  el("trail").scrollTop=1080-(here?.y||0)*65-el("trail").clientHeight*.75;
 }
 function finish(){storeStart(null);run.path.push(current);save();world()}
@@ -111,7 +113,8 @@ function enter(n){
  if(kind==="Unknown"&&has("Planisphere"))heal(5);
  if(kind==="Unknown"&&run.deck.includes("Dowsing")&&(run.questRooms=(run.questRooms||0)+1)>=4)run.deck[run.deck.indexOf("Dowsing")]="Abundance";
  if(kind==="Boss"&&has("Pantograph"))heal(25);
- if(kind==="Ancient")return neow();
+ if(kind==="Ancient")return run.act===2?dock():neow();
+ if(kind==="Monster"&&!run.normal.length)run.normal=shuffle(run.act===2?tidePool.slice(3,12):pool.slice(4,16));
  if(kind==="Monster")return fight(run.weak[0]||run.normal[0]);
  if(kind==="Elite")return fight(run.elites[0]);
  if(kind==="Boss")return fight(run.boss);
@@ -122,12 +125,13 @@ function enter(n){
  }
  if(kind==="Shop")return shop();
  if(kind==="Treasure")return treasure();
+ if(run.act===2)return dockEvent();
  startEvent()
 }
 function reward(){
  const room=nodes[current].type;
  if(room==="Monster")(run.weak.length?run.weak:run.normal).shift();
- if(room==="Elite"){const prev=run.elites.shift();if(!run.elites.length){run.elites=shuffle(pool.slice(16,19));if(run.elites[0]===prev)run.elites.push(run.elites.shift())}}
+ if(room==="Elite"){const prev=run.elites.shift();if(!run.elites.length){run.elites=shuffle(run.act===2?tidePool.slice(12,15):pool.slice(16,19));if(run.elites[0]===prev)run.elites.push(run.elites.shift())}}
  const gold=room==="Boss"?100:room==="Elite"?35+Math.floor(gameRandom()*11):10+Math.floor(gameRandom()*11);
  const money=gold+(has("AmethystAubergine")?15:0);
  if(has("MeatOnTheBone")&&run.hp<=run.max/2)heal(12);
@@ -137,14 +141,15 @@ function reward(){
  battleStart.perfect=has("LavaLamp")&&!battleStart.hurt;
  function leave(){
   if(room!=="Boss")return finish();
-  run.finished=true;run.nextActTreasure=600*run.deck.filter(x=>x==="SpoilsMap").length;
-  menu("密林通关 · A0","首领已击败。"+(run.nextActTreasure?"藏宝图将在下一幕生效。":""),[["查看路线",finish,"primary"]])
+  if(run.act!==2)return menu("密林通关 · A0","潮声从断桥下传来。前往第二幕，回复全部生命并保留牌组、遗物、药水和金币。",[["前往潮汐铸城",beginPort,"primary"]]);
+  run.finished=true;
+  menu("两幕通关 · A0","你击败了"+tideName(run.boss)+"。\n密林与潮汐铸城 · 共 "+(run.previousPath.length+run.path.length+1)+" 层\n牌组 "+run.deck.length+" 张　遗物 "+run.owned.length+" 件",[["查看路线",finish,"primary"]])
  }
  lootPanel(room,money,potion,leave)
 }
-el("new").onclick=()=>menu("重新开始？","这会替换当前密林进度。",[["返回主菜单",()=>{storeStart(null);sessionStorage.removeItem("forest5");front()}],back]);
+el("new").onclick=()=>menu("重新开始？","这会替换当前冒险进度。",[["返回主菜单",()=>{storeStart(null);sessionStorage.removeItem("forest5");front()}],back]);
 el("lab").onclick=developer;
-const trials=()=>menu("独立试验 · A0","试验不改变当前密林进度。可指定一张起手牌，或挑战任一原版遭遇。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],back]);
+const trials=()=>menu("独立试验 · A0","试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第二幕 · 潮汐铸城",dockTrials],back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
 function intentText(value){return split(value,";").map(s=>{const [k,n,r]=s.split(":");return (intentNames[k]||k)+(r>1?" "+n/r+"×"+r:n?" "+n:"")}).join(" · ")||"待机"}
 function fight(mob,trial=false,deck=shuffle(run.deck)){
@@ -240,10 +245,10 @@ function render(raw){
  drawHand(handIds,hand,true,costs,split(raw.split("|")[27]));
  select(-1);
  if(out!=="play"){
-  if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改密林进度。",[["返回地图",world],["重试",quickSL]]);
+  if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改冒险进度。",[["返回地图",world],["重试",quickSL]]);
   run.hp=+h;run.max=+m;
   if(out==="win")return reward();
-  storeStart(null);run.finished=true;run.hp=0;menu("本局结束","你倒在了"+names[pool.indexOf(currentMob)]+"的遭遇战中。",[["返回地图",finish],["重新出发",fresh]])
+  storeStart(null);run.finished=true;run.hp=0;menu("本局结束","你倒在了"+tideName(currentMob)+"的遭遇战中。",[["返回地图",finish],["重新出发",fresh]])
  }
 }
 async function act(action){

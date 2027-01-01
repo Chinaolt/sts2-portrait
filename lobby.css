@@ -46,3 +46,10 @@ main:has(~.lootWindow[open]) #belt{position:relative;z-index:46}
 @media(max-height:680px){#lobby section{gap:5px;padding:5px 10px}.seal{width:17dvh}#lobby section>button{min-height:38px}#belt{height:29px}#foes .foe{min-height:0}#message{margin:2px auto}#pending:not(:empty){bottom:calc(100% - 15px)}}
 
 body[data-loading]:after{position:fixed;inset:0;z-index:150;display:grid;place-items:center;content:attr(data-loading);color:#ffe0a2;font:bold 20px system-ui;background:#081720d9;letter-spacing:3px}
+
+main.tide{background:radial-gradient(ellipse at 75% 10%,#51433b,transparent 48%),linear-gradient(160deg,#18323e,#122936 52%,#101a29)}
+.tide #trail{border-color:#9a7951;background:repeating-radial-gradient(ellipse at 100% 95%,#102231 0px,#102231 29px,#1d3946 30px,#102231 32px)}
+.tide #paper button:not(.next,.visited,.here){background:#203448;border-color:#637e90}
+.tide #paper button[data-type=Boss]{box-shadow:0 0 16px #f69a5955}
+.tide #route button{background:#efbc80}
+.tide #heading b{font-size:17px}

@@ -46,7 +46,7 @@ function eligible(id){
 function isBasic(k){return basic.includes(plain(k))}
 function changeable(k){return !["任务","诅咒","状态"].includes(card(k)[0])}
 function startEvent(id){
- const r=run,d=r.deck,available=Object.keys(events).filter(eligible);
+ const r=run,d=r.deck,available=Object.keys(events).filter(k=>!dockEvents[k]&&eligible(k));
  id??=pick(available.filter(x=>!r.seen.includes(x)))||pick(available);
  r.seen.push(id);
  const title="？ "+events[id],info=()=>"生命 "+r.hp+" / "+r.max+"　金币 "+r.gold+"　药水 "+r.potions.length+"/"+slots();
@@ -92,6 +92,14 @@ function startEvent(id){
  }
  const tribute=149-Math.floor(gameRandom()*50),loot=id==="DenseVegetation"?61+Math.floor(gameRandom()*39):41+Math.floor(gameRandom()*28),rest=Math.floor(r.max*.3);
  switch(id){
+ case "Bell":return show([["敲钟 · 失去 9 生命，取得遗物",r.hp>9?pay(9,relic):null],["收走铜片 · 获得 35 金币",()=>{coins(35);done()}]]);
+ case "Lock":return show([["付 60 金币 · 移除一张牌",r.gold>=60&&d.length>1&&d.some(changeable)?()=>{r.gold-=60;choose("移除",changeable,i=>d.splice(i,1))}:null],["绕行 · 回复 5 生命",()=>{heal(5);done()}]]);
+ case "Kiln":return show([["添煤 · 失去 5 生命，升级一张牌",r.hp>5&&d.some(canUpgrade)?pay(5,upgrade):null],["离开",done]]);
+ case "Market":return show([["付 40 金币 · 随机药水",r.gold>=40&&r.potions.length<slots()?()=>{r.gold-=40;potion()}:null],["付 110 金币 · 遗物",r.gold>=110?()=>{r.gold-=110;relic()}:null],["离开",done]]);
+ case "Net":return show([["拉起沉网 · 120 金币和一张贪婪",()=>{coins(120);add("Greed")}],["割断绳索 · 变化一张牌",d.some(changeable)?()=>transform():null],["离开",done]]);
+ case "Lens":return show([enchant("Sharp","攻击伤害 +2",k=>card(k)[0]==="攻击"),["抛光 · 变化两张牌",d.filter(changeable).length>=2?()=>transform(2):null],["离开",done]]);
+ case "Mist":return show([["献出 6 最大生命 · 选择一张稀有牌",r.max>6?()=>{gainMax(-6);offer("雾中灯塔",drops("Boss"),done)}:null],["拾取灯油 · 获得 48 金币",()=>{coins(48);done()}]]);
+ case "Bath":return show([["温泉 · 回复 18 生命",()=>{heal(18);done()}],["冷浴 · 最大生命 +4",()=>{gainMax(4);done()}]]);
  case "AromaOfChaos":return show([["变化一张牌",d.some(changeable)?()=>transform():null],["升级一张牌",d.some(canUpgrade)?upgrade:null]]);
  case "ByrdonisNest":return show([["吃掉 · 最大生命 +7",()=>{gainMax(7);done()}],["带走 · 多尼斯异鸟蛋，可在休息处孵化",()=>add("ByrdonisEgg")]]);
  case "DenseVegetation":return show([["回复 "+rest+" 生命，进入战斗",()=>{heal(rest);fight(pick(pool.slice(4,16)))}],["获得 "+loot+" 金币，失去 8 生命",pay(8,()=>{coins(loot);done()})]]);
