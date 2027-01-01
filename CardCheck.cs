@@ -364,7 +364,7 @@ class CardCheck {
   Func<object[]> stomps=()=>new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(p=>Items(p,"Cards")).Where(c=>c.GetType().Name=="Stomp").ToArray();
   var held=new System.Collections.Generic.HashSet<object>();
   int checkedPlays=0;
-  bool extra=false;
+  bool extra=false,trainingExpired=false;
   for(int j=1;j<201;j++){
    tideRound=j;int temporary=0;
    if(Dead(hero)){capture();Console.WriteLine("FRAME "+j+"|loss|0|"+Get(hero,"MaxHp")+"|0|0||||||0|0|0||REPLY:0|||3|"+string.Join("/",moves)+"|||||"+string.Join("/",trace)+"|"+Get(hero,"CombatId"));return;}
@@ -424,7 +424,7 @@ class CardCheck {
     }
     held.Clear();foreach(var c in cards)held.Add(c);
     var foes=last=="DEVWIN"?new object[0]:Enemies(state);
-    string result=Dead(hero)?"loss":foes.Length==0?"win":"play";
+    string result=Dead(hero)?"loss":trainingExpired?"timeout":foes.Length==0?"win":"play";
     capture();
     Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,0,0,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0")),string.Join(",",new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(pile=>Items(pile,"Cards")).Select(token))}));
     trace.Clear();
@@ -468,6 +468,10 @@ class CardCheck {
     if(action=="end"){
      foreach(var power in Items(hero,"Powers").Where(x=>x.GetType().Name=="StampedePower")){
       Do(power,"AfterAutoPostPlayPhaseEntered",choice,player);
+     }
+     foreach(var howl in Items(Get(pcs,"ExhaustPile"),"Cards").Where(c=>c.GetType().Name=="HowlFromBeyond")){
+      if(Dead(hero)||Enemies(state).Length==0)break;
+      Do(howl,"AfterAutoPostPlayPhaseEntered",choice,player);
      }
      if(Dead(hero)||Enemies(state).Length==0){last="AUTO:0";continue;}
      if(temporary>0){
@@ -557,8 +561,10 @@ class CardCheck {
     moves.Add(Array.IndexOf(order,f)+"!"+intent+"!"+string.Join(",",updates));
    }
    if(!Dead(hero)&&Enemies(state).Length>0){
+    var dummy=Enemies(state).FirstOrDefault(f=>Get(f,"Monster").GetType().Name.StartsWith("BattleFriendV"));
     Do(hook,"BeforeSideTurnEnd",state,side,Get(state,"Enemies"),(Action)delegate{});
     Do(hook,"AfterSideTurnEnd",state,side,Get(state,"Enemies"));
+    trainingExpired=dummy!=null&&Enemies(state).Length==0;
    }
    capture();
    last="REPLY:"+(before-(int)Get(hero,"CurrentHp"));

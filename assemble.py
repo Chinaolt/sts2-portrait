@@ -6,7 +6,7 @@ def splice(a,b,t):
  global s
  s=s[:s.index(a)]+t+s[s.index(b,s.index(a)):]
 s=s.replace('<title>', '<link rel="icon" href="data:,"><title>')
-s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v0.9.3').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+'</style>')
+s=s.replace('双尾鼠 · 竖屏战斗试验','竖屏版 · A0 · v0.9.4').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+read('viewer.css')+read('changes.css')+read('combat.css')+read('actions.css')+read('quick.css')+read('lobby.css')+'</style>')
 splice('<header>','<button id="status"',read('world.html'))
 s=s.replace('</footer></main>','</footer></section></main>\n<dialog id="choice"><h3 id="title"></h3><p id="body"></p><div id="options"></div></dialog>').replace('返回战斗','返回')
 s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
@@ -41,6 +41,7 @@ config+='const underdocks='+read('underdocks.json')+';'
 config+='const glory='+read('glory.json')+';'
 config+='const hive='+js(hive)+';'
 config+='const [relicData,powerText]='+js([relics,powerText]).replace("</","<\\/")+';'
+config+='const hoverTerms='+read('terms094.json')+';'
 config+='const detailText='+read('details054.json')+';'
 server=read('server.py')
 server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed','Toxic','FranticEscape'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\ncombat_relics='+repr([k for k,v in relics.items() if v[3]])+'\n'+server[server.index('def valid_relics'):]

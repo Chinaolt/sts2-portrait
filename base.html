@@ -103,7 +103,7 @@ header{letter-spacing:0;padding-bottom:5px;gap:6px}header span{font-size:12px;co
 <dialog id="book"><div class="bar"><b>卡牌图鉴 · 16</b><button onclick="el('book').close()">返回战斗</button></div><p>原版 v0.115.0 · 未升级。点牌查看效果和模型名。</p><div id="samples"></div></dialog>
 <dialog id="focus"><div id="large"></div><p id="caption"></p>
 <label id="compare"><input type="checkbox" id="upPreview"> 查看升级后</label>
-<p id="description"></p><p id="enchantInfo"></p><button onclick="el('focus').close()">返回</button></dialog>
+<p id="description"></p><p id="enchantInfo"></p><section id="related"></section><button onclick="el('focus').close()">返回</button></dialog>
 <script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 

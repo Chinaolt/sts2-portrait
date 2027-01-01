@@ -38,7 +38,7 @@ function front(screen=0,index=0,level=0){
   add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.3";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.9.4";box.append(v);return
  }
  if(screen===3){
   box.innerHTML="<h2>开局设置</h2>";
@@ -66,6 +66,10 @@ function front(screen=0,index=0,level=0){
 function inspectBox(title,text,opts){
  const d=el("inspect");d.replaceChildren();
  for(const [tag,copy] of [["h3",title],["p",text]]){const t=document.createElement(tag);t.textContent=copy;d.append(t)}
+ if(text!=="关联卡牌与关键词"){
+  const panel=document.createElement("section");explainInto(panel,text);
+  if(panel.childElementCount)d.append(panel)
+ }
  for(const [label,fn,style] of opts)button(d,label,()=>{d.close();fn?.()},style).disabled=!fn;
  d.showModal()
 }

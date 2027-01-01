@@ -16,6 +16,7 @@ function detail(k){
   const tag=enchantKey(key);
   const text={Steady:"保留。",Spiral:"额外打出一次。",PerfectFit:"洗牌时放到抽牌堆顶。",Adroit:"获得 1 点格挡。",Momentum:"本场战斗中，每次打出后伤害增加 5 点。",Sharp:"伤害增加 2 点。",Sharp3:"伤害增加 3 点。",Nimble:"格挡增加 2 点。",Swift:"每场首次打出时抽 2 张牌。",Swift1:"每场首次打出时抽 1 张牌。",Sown:"每场首次打出时获得 1 点能量。",Slither:"抽到时费用随机变为 0 到 3。",RoyallyApproved:"固有、保留。",Glam:"每场战斗可以重放一次。"};
   set("enchantInfo",tag?(enchantNames[tag]||tag)+" · "+(text[tag]||""):"")
+  explainInto(el("related"),el("description").textContent+" "+el("enchantInfo").textContent,plain(key))
  }
  toggle.onchange=display;display();
  el("focus").showModal();el("focus").scrollTop=0
@@ -29,7 +30,7 @@ function longPress(node,key){
   x=e.clientX;y=e.clientY;
   timer=setTimeout(()=>{
    if(!node.isConnected||busy)return;
-   node.held=true;detail(key)
+   node.held=true;typeof key==="function"?key():detail(key)
   },460)
  });
  node.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>=9)stop()});
@@ -89,3 +90,44 @@ function deckView(list,title,options={}){
  search.oninput=draw;draw();dialog.showModal();el("list").scrollTop=0
 }
 
+
+// Use full card models for references, without adding copies to the deck.
+function references(text,exclude){
+ const seen=new Set(),found=[];
+ for(const d of Object.values(db)){
+  const [type,,name,,,id]=d;
+  if(!name||id===exclude||seen.has(name)||!text.includes(name))continue;
+  const explicit=["衍生","诅咒","状态","任务","事件"].includes(type)||text.includes("“"+name+"”")||text.includes("张"+name)||text.includes("获得"+name)||text.includes("加入"+name)||text.includes("「"+name+"」");
+  if(!explicit)continue;
+  seen.add(name);found.push(card(id+(text.includes(name+"+")&&canUpgrade(id)?"+":"")))
+ }
+ return found.sort((a,b)=>text.indexOf(a[2])-text.indexOf(b[2]))
+}
+function definitions(raw){
+ const text=raw.replaceAll("不能打出","不能被打出").replaceAll("消耗堆","消耗牌堆");
+ const terms=Object.entries(hoverTerms).filter(([name])=>text.includes(name)&&
+  (name!=="生成"||text.includes("充能球"))&&(name!=="召唤"||text.includes("奥斯提")));
+ for(const [key,[name,desc]] of Object.entries(powerText)){
+  if(!name||name.length<2||!text.includes(name)||!desc||desc.includes("当前战斗中的状态")||terms.some(t=>t[0]===name))continue;
+  if(terms.some(t=>t[0].split(" · ")[0]===name)||desc.includes("暂无"))continue;
+  const tip=powerInfo(key,1,key==="VulnerablePower"?"敌方":"我方");
+  if(!tip[1]||tip[1].includes("{"))continue;
+  terms.push([name+(desc.includes("#")||desc.includes("{绝对值}")?" · 1 层":""),tip[1]])
+ }
+ return terms
+}
+function explainInto(box,text,exclude){
+ box.replaceChildren();box.className="tipStack";
+ const cards=references(text,exclude);
+ if(cards.length){
+  const grid=document.createElement("div");grid.className="refGrid";box.append(grid);
+  for(const d of cards){
+   const face=document.createElement("div");frame(face,d);grid.append(face);
+   const effect=document.createElement("span");effect.className="refEffect";effect.textContent=d[4];face.append(effect)
+  }
+ }
+ for(const [name,desc] of definitions([text,...cards.map(d=>d[4])].join(" "))){
+  const row=document.createElement("div"),label=document.createElement("b");
+  label.textContent=name;row.className="tipLine";row.append(label,desc);box.append(row)
+ }
+}

@@ -53,6 +53,19 @@ function menu(title,body,opts){
  if(nodes?.[current]&&!sandbox&&!run.finished&&el("lobby").hidden)button(el("title"),"查看路线",previewRoute,"routeLink");
  set("body",body);const box=el("options");box.replaceChildren();
  for(const [label,fn,style] of opts)button(box,label,()=>{if(busy)return;el("choice").close();fn()},style).disabled=!fn;
+ if(title.startsWith("？")){
+  const context=[body,...opts.map(o=>o[0])].join(" ");
+  const open=()=>{
+   inspectBox(title,"关联卡牌与关键词",[back]);
+   const panel=document.createElement("section");el("inspect").lastElementChild.before(panel);
+   explainInto(panel,context)
+  };
+  if(references(context).length||definitions(context).length){
+   el("body").textContent+="\n长按选项查看关联说明";
+   for(const b of box.children)longPress(b,open);
+   button(el("body"),"查看说明",open,"tipOpen")
+  }
+ }
  const d=el("choice"),loot=title==="战斗胜利";
  d.classList.toggle("lootWindow",loot);
  if(loot)d.style.setProperty("--lootTop",el("belt").getBoundingClientRect().bottom+"px");
@@ -314,6 +327,7 @@ function render(raw){
  if(out!=="play"){
   if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改冒险进度。",[["返回地图",world],["重试",quickSL]]);
   run.hp=+h;run.max=+m;
+  if(out==="timeout"){run.teaReady=false;return menu("训练结束","三回合内未击败训练假人，未获得奖励。",[["继续",finish]])}
   if(out==="win")return reward();
   storeStart(null);run.finished=true;run.hp=0;menu("本局结束","你倒在了"+tideName(currentMob)+"的遭遇战中。",[["返回地图",finish],["重新出发",fresh]])
  }

@@ -143,7 +143,7 @@ function startEvent(id){
   function rescue(h){r.counts.Wuppy=h;grant("Wuppy",done)}
   return show([["获得受伤 · 救下60生命的瓦皮",()=>{addCard("Injury");rescue(60)}],["失去"+loss+"生命 · 救下30生命的瓦皮",pay(loss,()=>rescue(30))],["获得随机药水",()=>potion()]])
  }
- case "BattlewornDummy":return show(["75生命 · 随机药水","150生命 · 随机升级两张牌","300生命 · 随机遗物"].map((label,i)=>[label,()=>fight("BattlewornDummyEventV"+(i+1)+"Encounter")]));
+ case "BattlewornDummy":return show(["75生命 · 随机药水","150生命 · 随机升级两张牌","300生命 · 随机遗物"].map((label,i)=>[label,()=>fight("BattlewornDummyEventV"+(i+1)+"Encounter")]),"在 3 回合内击败训练假人才能获得奖励。");
  case "GraveOfTheForgotten":return show([[relicLabel("ForgottenSoul"),()=>grant("ForgottenSoul",done)]]);
  case "HungryForMushrooms":return show(["BigMushroom","FragrantMushroom"].map(k=>[relicLabel(k),()=>grant(k,done)]));
  case "Reflections":return show([["复制整个牌组，获得霉运",()=>{d.push(...d.slice());add("BadLuck")}],["随机降级2张牌，再随机升级4张牌",()=>{shuffle(d.flatMap((c,i)=>c.endsWith("+")?[i]:[])).slice(0,2).forEach(i=>d[i]=d[i].slice(0,-1));randomUpgrade(()=>true,4);done()}]]);

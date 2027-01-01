@@ -59,12 +59,14 @@ async function startCard(item,log){
  const [,key,id,auto,target]=item,prev=log.stack.at(-1);
  const slot=el("cards").querySelector('[data-uid="'+id+'"]');
  if(slot)(log.positions??=new Map()).set(id,slot.getBoundingClientRect());
- const src=slot||el("draw"),[x,y]=center(src);
+ const fromExhaust=!slot&&auto==="1"&&key.startsWith("HowlFromBeyond")&&log.action==="end"&&!prev;
+ const src=slot||el(fromExhaust?"exhaust":"draw"),[x,y]=center(src);
+ if(fromExhaust)countPile("exhaust",playback.active.state.counts.exhaust-1);
  const cast={key,id,target,round:0,auto:auto==="1"};
  log.stack.push(cast);
  prev?.node?.classList.add("waiting");
  const trigger=cast.auto&&log.lastDraw===id&&playback.active.state.units[0][4].includes("HellraiserPower");
- const reason=trigger?"地狱狂徒":prev?cn(prev.key):log.action==="end"&&playerState[4].includes("StampedePower")?"惊逃":"";
+ const reason=fromExhaust?"消耗堆":trigger?"地狱狂徒":prev?cn(prev.key):log.action==="end"&&playerState[4].includes("StampedePower")?"惊逃":"";
  set("message",(cast.auto?(reason?reason+" · ":"")+"自动打出 ":"打出 ")+cn(key));
  if(trigger)await tween(document.querySelector('[data-power="HellraiserPower"]'),[{filter:"brightness(1)"},{filter:"brightness(2.6)",transform:"scale(1.18)"},{filter:"brightness(1)"}],125);
  if(!quietFX()){
