@@ -262,7 +262,9 @@ class CardCheck {
    for(;cursor<entries.Length;cursor++){
     var entry=entries[cursor];
     var kind=entry.GetType().Name;
-    if(kind=="DamageReceivedEntry"){
+    if(kind=="BlockGainedEntry")trace.Add("block:"+Get(Get(entry,"Receiver"),"CombatId")+":"+Get(entry,"Amount"));
+    else if(kind=="EnergySpentEntry")trace.Add("energy:"+Get(entry,"Amount"));
+    else if(kind=="DamageReceivedEntry"){
      var d=Get(entry,"Result");
      trace.Add("hit:"+Get(Get(entry,"Receiver"),"CombatId")+":"+Get(d,"BlockedDamage")+":"+Get(d,"UnblockedDamage"));
     }else if(kind=="CardPlayStartedEntry"){
@@ -317,7 +319,7 @@ class CardCheck {
     var foes=Enemies(state);
     string result=Dead(hero)?"loss":foes.Length==0?"win":"play";
     capture();
-    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,recycled,topUp,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial))}));
+    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),string.Join(",",Items(Get(pcs,"ExhaustPile"),"Cards").Select(Key)),shuffles,recycled,topUp,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name)),string.Join("/",trace),Get(hero,"CombatId"),string.Join(",",cards.Select(serial)),string.Join(",",cards.Select(c=>(bool)Get(c,"ShouldGlowGold")?"1":"0"))}));
     trace.Clear();
     moves.Clear();
     Console.Out.Flush();
@@ -376,9 +378,17 @@ class CardCheck {
      break;
     }
     var fields=action.Split(',');
+    if(fields[0]=="pact"){
+     var source=cards.FirstOrDefault(c=>serial(c)==fields[1]);
+     if(source==null||source.GetType().Name!="BurningPact")continue;
+     int slot=Array.FindIndex(cards.Where(c=>c!=source).ToArray(),c=>serial(c)==fields[2]);
+     if(slot<0)continue;
+     fields=new[]{Array.IndexOf(cards,source).ToString(),"0",slot.ToString()};
+    }
     int idx=int.Parse(fields[0]),target=int.Parse(fields[1]);
     if(idx>=cards.Length||target>=foes.Length)continue;
     var card=cards[idx];string key=card.GetType().Name;
+    if(key=="BurningPact"&&cards.Length>1&&(fields.Length!=3||int.Parse(fields[2])>=cards.Length-1))continue;
     int cost=Convert.ToInt32(Do(Get(card,"EnergyCost"),"GetResolved"));
     bool attack=Get(card,"TargetType").ToString()=="AnyEnemy";
     if(!(bool)Do(card,"CanPlay")||key=="Clash"&&cards.Any(c=>Get(c,"Type").ToString()!="Attack"))continue;

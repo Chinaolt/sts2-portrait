@@ -44,13 +44,9 @@ function impact(node,damage,before,after){
  }
  return !!damage||dirs.size>0
 }
-async function feedback(frame,action){
- const f=frame.split("|"),next=split(f[14]).map(x=>x.split("~")),ids=split(f[22]);
- const prev=[playerState.slice(),...foes.map(x=>[+x[1],+x[2],+x[3],0,x[4]])];
- const log=traceFor(f);
- await animateEvents(log.before,prev,log,action==="end");
- if(action==="end")await replay(f[19],prev,log);
- await animateEvents(log.after,prev,log);
+function feedback(frame,action){return playback.run(frame,action)}
+async function syncEffects(f,action,prev,log){
+ const next=split(f[14]).map(x=>x.split("~")),ids=split(f[22]);
  const targets=[el("self"),...document.querySelectorAll(".foe")];
  let show=false;
  for(let i=0;i<prev.length;i++){

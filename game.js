@@ -173,7 +173,11 @@ function play(action){
   const limit=id==="Headbutt"?1:key.endsWith("+")?3:2;
   return deckView(discardKeys,"弃牌堆 · "+cn(key),{max:limit,hint:id==="Headbutt"?"选择放回抽牌堆顶的牌":"选择至多 "+limit+" 张牌取回",pick:ids=>act(action+","+ids.join(","))})
  }
- if(["Armaments","Brand","BurningPact","TrueGrit+"].includes(key.replace(/@\w+/,""))){
+ if(id==="BurningPact"&&hand.length>1){
+  const source=handIds[i],targets=handIds.filter((_,n)=>n!==i);
+  return deckView(hand.filter((_,n)=>n!==i),"燃烧契约 · 选择消耗目标",{hint:"选定一张手牌，返回可取消",confirm:"确认消耗",pick:([n])=>act("pact,"+source+","+targets[n])})
+ }
+ if(["Armaments","Brand","TrueGrit+"].includes(key.replace(/@\w+/,""))){
   const list=hand.filter((k,n)=>i!==n&&(id!=="Armaments"||canUpgrade(k)));
   if(list.length)return deckView(list,"手牌 · "+cn(key),{hint:id==="Armaments"?"选择强化一张手牌":"选择消耗一张手牌",pick:ids=>act(action+","+ids[0])})
  }
@@ -202,14 +206,17 @@ function render(raw){
  el("world").hidden=true;el("fight").hidden=false;
  set("turn",(sandbox?"试验":(nodes[current].y+1)+" 层")+" · 回合 "+j);
  set("hero","生命 "+h+"/"+m);set("shield","格挡 "+b);set("energy","能量 "+e+"/"+cap);
- const details=el("details");details.replaceChildren();const legend=document.createElement("div");legend.className="key";legend.textContent="⚔ 攻击　⬟ 格挡　▥ 塞牌　⬆ 增益　⬇ 减益　✚ 召唤";details.append(legend);el("foes").replaceChildren();
+ const details=el("details");details.replaceChildren();const legend=document.createElement("div");legend.className="key";legend.textContent="⚔ 攻击　⬟ 格挡　▥ 塞牌　⬆ 增益　⬇ 减益　✚ 召唤";details.append(legend);const oldFoes=new Map([...el("foes").children].map(b=>[b.dataset.uid,b]));
  foes=split(enemy).map(s=>s.split("~"));
  foes.forEach(([key,hp,max,block,powers,intent],i)=>{
  const name=(monsterNames[key]||key)+(foes.filter(x=>x[0]===key).length>1?" "+(i+1):"");
- const btn=button(el("foes"),"",()=>play(chosen+","+i),"foe");
+ const uid=foeIds[i],btn=oldFoes.get(uid)||button(el("foes"),"",()=>play(chosen+","+btn.dataset.index),"foe");
+ oldFoes.delete(uid);btn.dataset.uid=uid;
+ if(el("foes").children[i]!==btn)el("foes").insertBefore(btn,el("foes").children[i]||null);
  btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span class="intents">'+intentIcon(intent)+'</span><meter value="'+hp+'" max="'+max+'"></meter><small>'+hp+" / "+max+(+block?"　格挡 "+block:"")+"</small>";
  renderSide("foeBuff","敌方 · "+name,"生命 "+hp+" / "+max+"　格挡 "+block+"　"+intentText(intent),powers.replaceAll(";",","))
  });
+ oldFoes.forEach(btn=>btn.remove());
  if(foes.length>1)set("foeBuff",foes.length+" 名敌人");
  renderSide("myBuff","我方 · 铁甲战士","生命 "+h+" / "+m+"　格挡 "+b+"　能量 "+e+" / "+cap,p);
  el("status").disabled=false;
@@ -231,18 +238,7 @@ function render(raw){
  if(p.includes("RingingPower"))notice+=" · 昏眩：本回合限一张牌";
  if(p.includes("ConstrictPower"))notice+=" · 紧缠 "+p.match(/ConstrictPower:(\d+)/)[1]+" 点回合末伤害";
  if(!allowed.includes("1"))notice+=" · 可结束回合";
- el("cards").replaceChildren();
- hand.forEach((key,i)=>{
- const d=card(key).slice(),btn=button(el("cards"),"",()=>select(i),"card");
- const plus=key.endsWith("+"),id=key.replace("+","");
- const txt={Pyre:"能量 +"+(plus?2:1),MasterOfStrategy:"抽 "+(plus?4:3),BattleTrance:"抽 "+(plus?4:3),Inflame:"力量 "+(plus?3:2),DemonForm:"力量 "+(plus?4:3),Barricade:"留格挡"};
- if(d[3]!=="—"&&costs[i])d[3]=costs[i];
- frame(btn,d,txt[id]||(d[3]==="—"?"不可打出":d[7]||tiers[d[1]]||d[0]));
- longPress(btn,key);bindDrag(btn,i);btn.classList.toggle("plus",key.endsWith("+"));
- if(d[2].length>3)btn.querySelector("b").style.fontSize="clamp(10px,20cqw,14px)";
- if(allowed[i]!=="1")btn.style.opacity=".58";
- });
- if(!hand.length)set("cards","手牌已空");
+ drawHand(handIds,hand,true,costs,split(raw.split("|")[27]));
  el("cards").scrollLeft=last==="EDIT"?el("cards").scrollWidth:0;select(-1);
  if(out!=="play"){
   if(sandbox)return menu(out==="win"?"试验胜利":"试验结束","本场未修改密林进度。",[["返回地图",world],["重试",launch]]);
@@ -254,7 +250,7 @@ function render(raw){
 async function act(action){
  if(busy)return;busy=true;el("end").disabled=true;el("route").style.pointerEvents="none";
  set("message","正在结算…");el("fight").inert=true;
- if(action.includes("|"))set("floor","进入战斗…");
+ if(action.includes("|")){el("cards").replaceChildren();el("foes").replaceChildren();set("floor","进入战斗…")}
  try{
  let frame=await post(action);
  if(action.includes("|")&&!sandbox){
@@ -262,7 +258,7 @@ async function act(action){
  }
  if(!action.includes("|")){
   if(+frame.split("|")[2]<playerState[0])battleStart.hurt=true;
-  await feedback(frame,action)
+  try{await feedback(frame,action)}catch(e){console.error("播放中断，恢复结算结果",e)}
  }
  busy=false;render(frame);if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
  }catch(err){busy=false;console.error(err);menu("战斗未能继续","上个房间的进度已保留。可以重试本场战斗。",[["重试",launch],["返回地图",world]])}

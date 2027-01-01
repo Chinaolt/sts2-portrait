@@ -18,12 +18,12 @@ function center(node){
 function floating(className,text,x,y,frames,duration){
  const item=document.createElement("span");item.className=className;item.textContent=text;
  item.style.left=x+"px";item.style.top=y+"px";document.body.append(item);
- const anim=item.animate(frames,{duration,easing:"ease-out",fill:"forwards"});
+ const anim=playback.track(item.animate(frames,{duration:durationFor(duration),easing:"ease-out",fill:"forwards"}));
  anim.finished.then(()=>item.remove(),()=>item.remove());return item
 }
 function cardMotion([what,k,id],log){
  const drawing=what==="draw",index=(drawing?log.hand:handIds).indexOf(id);
- const source=el("cards").children[index],r=el("cards").getBoundingClientRect();
+ const source=drawing?el("cards").children[index]:el("cards").querySelector(`[data-uid="${id}"]`),r=el("cards").getBoundingClientRect();
  const dest=el(what==="burn"?"exhaust":drawing?"draw":"discard");
  const [x,y]=center(dest);
  const pos=source?center(source):[r.left+r.width*((Math.max(0,index)+.5)/Math.max(1,log.hand.length)),r.top+r.height/2];
@@ -36,7 +36,7 @@ function cardMotion([what,k,id],log){
   {transform:fly((tx-sx)*.45,(ty-sy)*.45-42,1.05,what==="burn"?15:-5),opacity:1},
   {transform:fly(tx-sx,ty-sy,drawing?1:.15,what==="burn"?60:4),opacity:drawing?.85:0}
  ],345);
- dest.animate([{filter:"brightness(1)"},{filter:"brightness(2)"},{filter:"brightness(1)"}],{duration:330})
+ dest.animate([{filter:"brightness(1)"},{filter:"brightness(2)"},{filter:"brightness(1)"}],{duration:durationFor(330)})
 }
 function hitMotion([,id,shield,loss],prev,log,round){
  const i=id===log.hero?0:foeIds.indexOf(id)+1;
@@ -56,23 +56,36 @@ function hitMotion([,id,shield,loss],prev,log,round){
  impact(node,true,"","")
 }
 async function animateEvents(events,prev,log,auto=false){
- let label="",round=0;
+ let label=auto?log.label||"":log.label||"",round=0;
  for(let i=0;i<events.length;){
   const item=events[i++],[kind,key,id]=item;
+  if(kind==="energy"){
+   const s=playback.active.state;
+   s.energy=Math.max(0,s.energy-Number(key));
+   set("energy","能量 "+s.energy+"/"+el("energy").textContent.split("/").at(-1));continue
+  }
+  if(kind==="block"){
+   const idx=key===log.hero?0:foeIds.indexOf(key)+1;
+   if(!idx&&key!==log.hero)continue;
+   const old=prev[idx];old[2]+=Number(id);
+   if(idx===0)set("shield","格挡 "+old[2]);
+   else el("foes").children[idx-1].querySelector("small").textContent=old[0]+" / "+old[1]+"　格挡 "+old[2];
+   continue
+  }
   if(kind==="play"){
-   label=cn(key);round=0;
+   label=log.label=cn(key);round=0;
    const played=el("cards").children[handIds.indexOf(id)];
    if(auto){
     set("message",(playerState[4].includes("StampedePower")?"惊逃 · ":"")+"自动打出 "+label);
-    if(!quietFX()){played?.animate([{transform:"translateY(0)"},{transform:"translateY(-10px)",filter:"brightness(1.7)"},{transform:"translateY(0)"}],{duration:300});await wait(310)}
+    if(!quietFX()){played?.animate([{transform:"translateY(0)"},{transform:"translateY(-10px)",filter:"brightness(1.7)"},{transform:"translateY(0)"}],{duration:durationFor(300)});await wait(310)}
    }
-   played?.classList.add("spent");continue
+   playback.move(item);continue
   }
   if(kind==="hit"){
    const group=[item],seen=new Set([key]);
    while(events[i]?.[0]==="hit"&&!seen.has(events[i][1])){seen.add(events[i][1]);group.push(events[i++])}
    round++;
-   if(label)set("message",label+" · 第 "+round+" 击");
+   if(label&&!log.enemy)set("message",label+" · 第 "+round+" 击");
    for(const hit of group)hitMotion(hit,prev,log,round);
    if(!quietFX())await wait(255);
    continue
@@ -84,6 +97,7 @@ async function animateEvents(events,prev,log,auto=false){
    for(const e of group){cardMotion(e,log);await wait(68)}
    await wait(275)
   }
+  for(const e of group)playback.move(e)
  }
 }
 

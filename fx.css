@@ -18,3 +18,9 @@
 #details .key{font-size:13px;line-height:1.65;color:#eccd90}
 @media(prefers-reduced-motion:reduce){#self.hitNow,.foe.hitNow{animation:none;background:#8a3438}#foes .foe .powerArrow,#self .powerArrow{animation:none}}
 
+
+#speed{color:#ffdc94;padding:5px;font-size:12px;min-width:33px}
+#cards .condition{outline:2px solid #ffda59;outline-offset:-2px;animation:goldPulse 1.35s ease-in-out infinite alternate}
+#cards .condition:after{content:"✦";position:absolute;right:3px;bottom:17%;color:#ffde55;font-size:15px;text-shadow:0 0 6px #ffae00}
+@keyframes goldPulse{from{box-shadow:inset 0 0 7px #ffd85588,0 0 4px #ffba28}to{box-shadow:inset 0 0 19px #ffe762aa,0 0 12px 2px #ffd036}}
+@media(prefers-reduced-motion:reduce){#cards .condition{animation:none}}

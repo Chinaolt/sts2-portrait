@@ -32,7 +32,7 @@ function numbers(target){
   const baseline=printed?Number(printed[1]):Number(base);
   const style=+v>baseline?"gain":+v<baseline?"cut":"";
   const value='<span class="'+style+'">'+Number(v)+'</span>';
-  b.querySelector("small").innerHTML=label+" "+value;
+  b.querySelector("small").innerHTML=label+" "+value+(plain(hand[i])==="EvilEye"&&b.classList.contains("condition")?"×2":"");
   if(chosen===i){
    const targetName=target>=0&&kind==="D"?String.fromCharCode(65+target)+" · ":"";
    const hint=allowed[i]==="1"?targetName+cn(selected):"不可打出 · "+cn(selected);
@@ -41,10 +41,12 @@ function numbers(target){
   }
  })
 }
-function bindDrag(btn,index){
+function bindDrag(btn){
+ let index;
  let start=null,drag=false,aim=null,ignore=0;
  btn.addEventListener("click",e=>{if(performance.now()<ignore){e.stopImmediatePropagation();e.preventDefault()}},true);
  btn.onpointerdown=e=>{
+  index=+btn.dataset.slot;
   if(!e.isPrimary||busy||e.button!==0||allowed[index]!=="1")return;
   const r=btn.getBoundingClientRect();start={x:e.clientX,y:e.clientY,sx:r.left+r.width/2,sy:r.top+8};drag=false;btn.setPointerCapture(e.pointerId)
  };
@@ -69,13 +71,13 @@ function bindDrag(btn,index){
   if(drag){
    if(!cancel)point(e);ignore=performance.now()+330;
    el("arrow").setAttribute("hidden","");aim?.classList.remove("onTarget");
-   if(!cancel&&aim)play(index+","+(aim.dataset.index||0));else select(-1)
+   if(!cancel&&aim&&aim.matches(attack(hand[index])?".foe":"#self"))play(index+","+(aim.dataset.index||0));else select(-1)
   }
   start=null;drag=false;aim=null
  }
  btn.onpointerup=e=>end(e,false);btn.onpointercancel=e=>end(e,true);btn.onlostpointercapture=e=>end(e,true)
 }
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,durationFor(ms)));
 async function replay(sequence,previous,log){
  if(!sequence)return;
  const originals=[...document.querySelectorAll(".foe")];

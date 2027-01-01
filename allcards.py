@@ -5,7 +5,7 @@ def test(x):
  mob=x if x in monsters else 'NibbitsWeak'
  deck=[x if x not in monsters else 'Bludgeon']+['StrikeIronclad','DefendIronclad','Anger','StrikeIronclad']+['Bludgeon']*6
  if x in monsters:deck=['Bludgeon']*10
- cmd=mob+'|'+','.join(deck)+'|500|500\n'+'0,0\nend\n'*(17 if x in monsters else 2)
+ cmd=mob+'|'+','.join(deck)+'|500|500\n'+('0,0,0\nend\n' if x.rstrip('+')=='BurningPact' else '0,0\nend\n')*(17 if x in monsters else 2)
  try:
   p=subprocess.run(['dotnet','CardCheck.exe','.'],cwd='Lite',input=cmd.encode(),capture_output=True,timeout=14)
   s=(p.stdout+p.stderr).decode(errors='replace');Path('logs/run'+x+'.txt').write_text(s)

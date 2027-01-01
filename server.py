@@ -71,7 +71,7 @@ class Page(BaseHTTPRequestHandler):
    if len(fields) not in (4,5) or (len(fields)==5 and not valid_relics(fields[4])) or fields[0] not in encounters or not all(legal(v) for v in fields[1].split(",")) or not all(v.isdigit() and len(v)<=4 for v in fields[2:4]) or not 0<int(fields[2])<=int(fields[3])<=1000:return self.send_error(400)
    start()
    proc.stdin.write(action+"\n");proc.stdin.flush()
-  elif (dev(action) or re.fullmatch(r"end|replace,[0-9]{1,10}|potion,(?:(?:StrengthPower|block|energy|DexterityPower|ArtifactPower|Ambergris),[0-9]{1,4}|PotionShapedRock,[0-9]),[01],[01]|[0-9],[0-9](?:,[0-9]{1,2}){0,3}",action)) and proc and proc.poll() is None:
+  elif (dev(action) or re.fullmatch(r"end|pact,[0-9]{1,8},[0-9]{1,8}|replace,[0-9]{1,10}|potion,(?:(?:StrengthPower|block|energy|DexterityPower|ArtifactPower|Ambergris),[0-9]{1,4}|PotionShapedRock,[0-9]),[01],[01]|[0-9],[0-9](?:,[0-9]{1,2}){0,3}",action)) and proc and proc.poll() is None:
    proc.stdin.write(action+"\n");proc.stdin.flush()
   else:return self.send_error(409)
   try:frame=events.get(timeout=10)

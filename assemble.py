@@ -38,6 +38,6 @@ splice(' const names={FrailPower',' const effects=raw','')
 s=s.replace('const [key,n]=v.split(":"),[title,desc]=names[key]','const [key,n]=v.split(":"),[title,desc]=powerInfo(key,n,name)')
 s=s.replace('el("status").onclick=','el("status").onclick=')
 s=s.replace('<script>',read('controls.html')+'<script>')
-s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('controls.js')+'\n'+read('relics.js')+'\n'+read('viewer.js')+'\n'+read('motion.js')+'\n'+read('feedback.js')+'\n'+read('events.js')+read('game.js')+'\n</script></html>'
+s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('controls.js')+'\n'+read('relics.js')+'\n'+read('viewer.js')+'\n'+read('motion.js')+'\n'+read('timeline.js')+'\n'+read('feedback.js')+'\n'+read('events.js')+read('game.js')+'\n</script></html>'
 for f in ['portrait.html','Lite/portrait.html']:Path(f).write_text(s,encoding='utf8')
 
