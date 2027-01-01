@@ -6,7 +6,7 @@ def splice(a,b,t):
  global s
  s=s[:s.index(a)]+t+s[s.index(b,s.index(a)):]
 s=s.replace('<title>', '<link rel="icon" href="data:,"><title>')
-s=s.replace('双尾鼠 · 竖屏战斗试验','密林 · A0 · 竖屏').replace('</style>',read('forest.css')+read('controls.css')+'</style>')
+s=s.replace('双尾鼠 · 竖屏战斗试验','密林 · A0 · 竖屏').replace('</style>',read('forest.css')+read('controls.css')+read('fx.css')+'</style>')
 splice('<header>','<button id="status"',read('world.html'))
 s=s.replace('</footer></main>','</footer></section></main>\n<dialog id="choice"><h3 id="title"></h3><p id="body"></p><div id="options"></div></dialog>').replace('返回战斗','返回')
 s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
@@ -14,6 +14,9 @@ values=json.loads(s.split('const samples=')[1].split(';')[0])
 for v in values:
  if v[1]:v[1]=3-v[1]
 rows,ups,aims,powers=json.loads(read('catalog.json'))
+rows.extend([["任务",None,"探寻","—","进入 4 个问号房间后变化为富足。不能打出。","Dowsing"],["诅咒",None,"贪婪","—","不能打出。永恒。","Greed"],["攻击",2,"涅奥之怒",1,"造成 10 点伤害。从弃牌堆中取回至多 2 张牌。消耗。","NeowsFury","","远古"],["技能",2,"富足",1,"从三张已升级能力牌中获得一张，本回合免费。消耗。","Abundance","","远古"]])
+ups.update(NeowsFury=[1,"造成 14 点伤害。从弃牌堆中取回至多 3 张牌。消耗。"],Abundance=[0,rows[-1][4]])
+aims.update(NeowsFury=True,Abundance=False)
 values=[v for v in values if v[5] not in aims]+rows
 s=s.replace("图鉴 · 16","图鉴 · "+str(len(values))).replace("if(i===6)","if(false)")
 s=s.replace('const level=tiers[tier]||kind;', 'const level=data[7]||tiers[tier]||kind;').replace('kind,tiers[tier],','kind,data[7]||tiers[tier],')
@@ -24,12 +27,16 @@ splice('if([0,3','const b=document.createElement("button");frame',"""if(samples[
  """)
 def js(o):return json.dumps(o,ensure_ascii=False)
 config='const [upgrades,aims,translated]='+js([ups,aims,powers])+';'
+relics,powerText=json.loads(read('content053.json'))
+config+='const [relicData,powerText]='+js([relics,powerText])+';'
 server=read('server.py')
-server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\n'+server[server.index('def legal'):]
+server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\ncombat_relics='+repr([k for k,v in relics.items() if v[3]])+'\n'+server[server.index('def valid_relics'):]
 for f in ['server.py','Lite/server.py']:Path(f).write_text(server,encoding='utf8')
 s=s.replace('原版 v0.115.0 · 未升级。点牌查看效果和模型名。','v0.115.0　普通 · 灰　罕见 · 蓝　稀有 · 金')
-s=s.replace('const names={FrailPower','const names={...powerLabels,FrailPower')
+splice(' const names={FrailPower',' const effects=raw','')
+s=s.replace('const [key,n]=v.split(":"),[title,desc]=names[key]','const [key,n]=v.split(":"),[title,desc]=powerInfo(key,n,name)')
+s=s.replace('el("status").onclick=','el("status").onclick=')
 s=s.replace('<script>',read('controls.html')+'<script>')
-s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('controls.js')+'\n'+read('events.js')+read('game.js')+'\n</script></html>'
+s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('controls.js')+'\n'+read('relics.js')+'\n'+read('feedback.js')+'\n'+read('events.js')+read('game.js')+'\n</script></html>'
 for f in ['portrait.html','Lite/portrait.html']:Path(f).write_text(s,encoding='utf8')
 

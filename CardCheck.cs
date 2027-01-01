@@ -73,6 +73,20 @@ class CardCheck {
    string name=Get(it,"IntentType").ToString();
    var m=it.GetType().GetMethods(flags).FirstOrDefault(z=>z.Name=="GetTotalDamage"&&z.GetParameters().Length==2);
    if(m!=null)name+=":"+m.Invoke(it,new object[]{Get(state,"PlayerCreatures"),foe});
+   var count=it.GetType().GetProperty("CardCount",flags);
+   if(count!=null)name+=":"+count.GetValue(it,null);
+   var repeat=it.GetType().GetProperty("Repeats",flags);
+   if(repeat!=null&&m!=null&&Convert.ToInt32(repeat.GetValue(it,null))>1)name+=":"+repeat.GetValue(it,null);
+   if(!name.Contains(":")){
+    var mob=Get(foe,"Monster").GetType().Name;
+    var moveId=Get(move,"StateId").ToString();
+    if(name=="Defend")name+=mob=="CrossbowRubyRaider"?":3":":5";
+    else if(name=="Buff"){
+     int value=mob=="BruteRubyRaider"?3:mob=="BygoneEffigy"?10:mob=="FuzzyWurmCrawler"?7:mob=="Fogmog"?1:mob=="CeremonialBeast"&&moveId=="STAMP_MOVE"?150:2;
+     name+=":"+value;
+    }
+    else if(name.Contains("Debuff"))name+=mob=="SlitheringStrangler"||mob=="Mawler"?":3":mob=="Flyconid"||mob=="TrackerRubyRaider"?":2":mob=="ShrinkerBeetle"?":30%":":1";
+   }
    lines.Add(name);
   }
   return string.Join(";",lines);
@@ -87,8 +101,12 @@ class CardCheck {
   if(key.EndsWith("+"))Upgrade(c);
   if(key.Contains("@")){
    var name=key.TrimEnd('+').Split('@')[1];
+   var level=name=="Sharp3"?3m:name=="Momentum"?5m:name=="Sharp"||name=="Nimble"||name=="Swift"?2m:1m;
+   if(name=="Sharp3")name="Sharp";if(name=="Swift1")name="Swift";
    var model=Method(T("Models.ModelDb"),"Enchantment",0).MakeGenericMethod(T("Models.Enchantments."+name)).Invoke(null,null);
-   Do(c,"EnchantInternal",Do(model,"ToMutable"),name=="Slither"||name=="Sown"?1m:2m);
+   var enchant=Do(model,"ToMutable");
+   Do(c,"EnchantInternal",enchant,level);
+   if(name=="Adroit")Do(enchant,"RecalculateValues");
   }
   return c;
  }
@@ -207,30 +225,64 @@ class CardCheck {
    Do(draw,"AddInternal",c,-1,true);
   }
   var hook=T("Hooks.Hook");
+  var relics=new System.Collections.Generic.List<object>();
+  var tracked=new System.Collections.Generic.Dictionary<object,FieldInfo>();
+  var room=Activator.CreateInstance(T("Rooms.CombatRoom"),flags,null,new object[]{state},null);
+  Do(run,"PushRoom",room);
+  if(config.Length>4)foreach(string spec in config[4].Split(new[]{','},StringSplitOptions.RemoveEmptyEntries)){
+   var kv=spec.Split(':');
+   var model=Method(T("Models.ModelDb"),"Relic",0).MakeGenericMethod(T("Models.Relics."+kv[0])).Invoke(null,null);
+   var relic=Do(model,"ToMutable");
+   Do(player,"AddRelicInternal",relic,-1,true);
+   relics.Add(relic);
+   if(kv.Length==2){
+    var fieldX=relic.GetType().GetFields(flags).First(f=>new[]{"_turnsSeen","_attacksPlayed","_cardsExhausted","_skillsPlayed"}.Contains(f.Name));
+    fieldX.SetValue(relic,Convert.ChangeType(kv[1],fieldX.FieldType));tracked[relic]=fieldX;
+   }
+  }
+  if(relics.Count>0){
+   Do(hook,"AfterRoomEntered",run,room);
+   Do(hook,"BeforeCombatStart",run,state);
+  }
   var cardsCmd=T("Commands.CardPileCmd");
   int shuffles=0;
   string last="START";
   var moves=new System.Collections.Generic.List<string>();
+  bool extra=false;
   for(int j=1;j<201;j++){
+   int temporary=0;
    if(Dead(hero)){Console.WriteLine("FRAME "+j+"|loss|0|"+Get(hero,"MaxHp")+"|0|0||||||0|0|0||REPLY:0|||3|"+string.Join("/",moves));return;}
    Do(state,"set_RoundNumber",j);
-   Do(pcs,"IncrementTurnNumber");
+   if(j>1)Do(pcs,"IncrementTurnNumber");
    Do(state,"set_CurrentSide",Get(hero,"Side"));
-   Do(pcs,"set_Energy",Energy(hero));
-   if(j>1)Do(hero,"ClearBlock");
+   int carry=j>1&&relics.Any(o=>o.GetType().Name=="IceCream")?(int)Get(pcs,"Energy"):0;
+   int capacity=Energy(hero);
+   if(relics.Any(o=>o.GetType().Name=="Bread"))capacity+=j==1?0:1;
+   Do(pcs,"set_Energy",capacity+carry);
+   if(relics.Count>0)Do(hook,"AfterEnergyReset",state,player);
+   
+
    Do(hero,"BeforeTurnStart",Get(hero,"Side"));
    Do(hook,"BeforeSideTurnStart",state,Get(hero,"Side"),Get(state,"PlayerCreatures"));
    Do(hero,"AfterTurnStart",Get(hero,"Side"));
+   if(relics.Count>0)Do(hook,"AfterBlockCleared",state,hero);
    Do(hook,"AfterSideTurnStart",state,Get(hero,"Side"),Get(state,"PlayerCreatures"));
    foreach(var f in Enemies(state)){
     Method(T("Models.MonsterModel"),"set_SpawnedThisTurn",1).Invoke(Get(f,"Monster"),new object[]{false});
     Do(f,"PrepareForNextTurn",Get(state,"PlayerCreatures"),true);
    }
    int recycled=0,topUp=0;
-   for(int i=0;i<5&&Count(hand)<10&&!Dead(hero);i++){
+   int drawCount=5;
+   if(relics.Count>0){
+    Do(hook,"BeforeHandDraw",state,player,choice);
+    var drawArgs=new object[]{state,player,5m,null};
+    drawCount=(int)(decimal)Method(hook,"ModifyHandDraw",4).Invoke(null,drawArgs);
+    Do(hook,"AfterModifyingHandDraw",state,drawArgs[3]);
+   }
+   for(int i=0;i<drawCount&&Count(hand)<10&&!Dead(hero);i++){
     if(Count(draw)==0){
      if(Count(discard)==0)break;
-     recycled=Count(discard);topUp=Math.Min(5-i,recycled);
+     recycled=Count(discard);topUp=Math.Min(drawCount-i,recycled);
      Do(cardsCmd,"Shuffle",choice,player);shuffles++;
     }
     Do(cardsCmd,"Draw",choice,1m,player,false);
@@ -240,20 +292,53 @@ class CardCheck {
     var cards=Items(hand,"Cards");
     var foes=Enemies(state);
     string result=Dead(hero)?"loss":foes.Length==0?"win":"play";
-    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),PileNames(Get(pcs,"ExhaustPile")),shuffles,recycled,topUp,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),Energy(hero),string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString()))}));
+    Console.WriteLine("FRAME "+string.Join("|",new object[]{j,result,Get(hero,"CurrentHp"),Get(hero,"MaxHp"),Get(hero,"Block"),Get(pcs,"Energy"),PowerList(hero),string.Join(",",cards.Select(Key)),PileNames(draw),string.Join(",",Items(discard,"Cards").Select(Key)),PileNames(Get(pcs,"ExhaustPile")),shuffles,recycled,topUp,string.Join(",",foes.Select(f=>Foe(f,state))),last,string.Join(",",cards.Select(c=>(bool)Do(c,"CanPlay")?"1":"0")),string.Join(",",cards.Select(c=>Preview(c,hero,foes,state,run))),capacity,string.Join("/",moves),string.Join(",",cards.Select(c=>(bool)Get(c,"HasEnergyCostX")?"X":Do(Get(c,"EnergyCost"),"GetResolved").ToString())),string.Join(",",tracked.Select(t=>t.Key.GetType().Name+":"+t.Value.GetValue(t.Key))),string.Join(",",foes.Select(f=>Get(f,"CombatId"))),string.Join(",",relics.Where(r=>r.GetType().Name=="LizardTail"&&(bool)Get(r,"WasUsed")).Select(r=>r.GetType().Name))}));
     moves.Clear();
     Console.Out.Flush();
     if(result!="play")return;
     string action=Console.ReadLine();
     if(action==null)return;
+    if(action.StartsWith("replace,")){
+     var selected=action.Substring(8).Select(z=>z-'0').Distinct().Where(n=>n>=0&&n<cards.Length).Select(n=>cards[n]).ToArray();
+     foreach(var c in selected)Do(discard,"AddInternal",Remove(hand,c),-1,true);
+     Do(cardsCmd,"Draw",choice,(decimal)selected.Length,player,false);
+     last="EDIT";continue;
+    }
+    if(action.StartsWith("potion,")){
+     var argsP=action.Split(',');
+     if(argsP[1]=="PotionShapedRock"){
+      var obj=Do(Method(T("Models.ModelDb"),"Potion",0).MakeGenericMethod(T("Models.Potions.PotionShapedRock")).Invoke(null,null),"ToMutable");
+      Do(obj,"set_Owner",player);
+      Do(obj,"OnUse",choice,foes[int.Parse(argsP[2])]);
+     }else if(argsP[1]=="Ambergris"){
+      extra=true;
+      Do(hero,"SetCurrentHpInternal",Math.Min((decimal)(int)Get(hero,"MaxHp"),(int)Get(hero,"CurrentHp")+Math.Floor((int)Get(hero,"MaxHp")*.5m)));
+     }else Edit("dev,"+argsP[1]+",0,"+argsP[2],state,player,pcs,choice,hero,foes,hand);
+     if(argsP[3]=="1"){
+      var st=Items(hero,"Powers").FirstOrDefault(x=>x.GetType().Name=="StrengthPower");
+      int str=st==null?0:Convert.ToInt32(Get(st,"Amount"));
+      Edit("dev,StrengthPower,0,"+(str+3),state,player,pcs,choice,hero,foes,hand);temporary+=3;
+     }
+     if(argsP[4]=="1"){
+      var dx=Items(hero,"Powers").FirstOrDefault(x=>x.GetType().Name=="DexterityPower");
+      Edit("dev,DexterityPower,0,"+((dx==null?0:Convert.ToInt32(Get(dx,"Amount")))+2),state,player,pcs,choice,hero,foes,hand);
+     }
+     last="EDIT";continue;
+    }
     if(action.StartsWith("dev,")){Edit(action,state,player,pcs,choice,hero,foes,hand);last="EDIT";continue;}
     if(action=="end"){
+     if(temporary>0){
+      var st=Items(hero,"Powers").FirstOrDefault(x=>x.GetType().Name=="StrengthPower");
+      Edit("dev,StrengthPower,0,"+((st==null?0:Convert.ToInt32(Get(st,"Amount")))-temporary),state,player,pcs,choice,hero,foes,hand);
+     }
      Do(hook,"BeforeSideTurnEnd",state,Get(hero,"Side"),Get(state,"PlayerCreatures"),(Action)delegate{});
      cards=Items(hand,"Cards");
      foreach(var c in cards){
       if(c.GetType().Name=="Infection")Do(c,"OnTurnEndInHandWrapper",choice);
       if(Dead(hero))break;
-      if(c.GetType().Name=="PoorSleep")continue;
+      if(c.GetType().Name=="PoorSleep"||Key(c).Contains("@RoyallyApproved"))continue;
+      if(relics.Any(o=>o.GetType().Name=="GhostSeed")&&new[]{"StrikeIronclad","DefendIronclad"}.Contains(c.GetType().Name)){Do(Get(pcs,"ExhaustPile"),"AddInternal",Remove(hand,c),-1,true);continue;}
+      if(j==1&&relics.Any(o=>o.GetType().Name=="RingingTriangle")&&c.GetType().Name!="Clumsy"&&c.GetType().Name!="Dazed")continue;
       if(c.GetType().Name=="Dazed"||c.GetType().Name=="Clumsy"){Do(Get(pcs,"ExhaustPile"),"AddInternal",Remove(hand,c),-1,true);continue;}
       Do(discard,"AddInternal",Remove(hand,c),-1,true);
      }
@@ -273,10 +358,10 @@ class CardCheck {
     int spent=(int)res.GetType().GetField("Item1").GetValue(res);
     Do(info,"set_EnergySpent",spent);Do(info,"set_EnergyValue",spent);
     int drawBefore=Count(draw),discardBefore=Count(discard);
-    if(fields.Length>2||new[]{"Armaments","Brand","Headbutt","BurningPact","TrueGrit"}.Contains(key)){
+    if(fields.Length>2||new[]{"Abundance","NeowsFury","Armaments","Brand","Headbutt","BurningPact","TrueGrit"}.Contains(key)){
      selection.Dispose();selector=Activator.CreateInstance(T("TestSupport.TestCardSelector"));
      selection=(IDisposable)Do(T("CardSelection.CardSelectorStack"),"SetTestSelector",selector);
-     choose.Invoke(selector,new object[]{new int[]{fields.Length>2?int.Parse(fields[2]):0}});
+     choose.Invoke(selector,new object[]{fields.Length>2?fields.Skip(2).Select(int.Parse).ToArray():new int[]{0}});
     }
     Do(card,"OnPlayWrapper",choice,attack?foe:null,false,info,true);
     if(discardBefore>0 && Count(discard)<discardBefore && Count(draw)+Count(hand)>drawBefore+cards.Length-1){
@@ -292,6 +377,7 @@ class CardCheck {
    Do(hook,"AfterSideTurnEnd",state,Get(hero,"Side"),Get(state,"PlayerCreatures"));
    if(Snapshot(hero)!=preEnd)moves.Add("-1!"+(bind!=null?"Constrict":"TurnEnd")+"!0="+Snapshot(hero));
    if(Dead(hero))continue;
+   if(extra){extra=false;last="EDIT";continue;}
    Do(state,"set_CurrentSide",side);
    foreach(var f in Enemies(state)){Do(f,"ClearBlock");Do(f,"BeforeTurnStart",side);}
    Do(hook,"BeforeSideTurnStart",state,side,Get(state,"Enemies"));
@@ -359,6 +445,8 @@ class CardCheck {
   return ok?0:19;
  }
 }
+
+
 
 
 

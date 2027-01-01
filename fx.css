@@ -1,0 +1,20 @@
+.foe,#self{position:relative;isolation:isolate}
+.foe .intents{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;line-height:1.12}
+.intent{display:inline-flex;align-items:center;gap:1px;border-radius:5px;font:700 14px/1.25 "Segoe UI Symbol",system-ui;padding:1px 4px;background:#111d2c;color:#ffe7b2}
+.intent.Attack{color:#ffad97}.intent.Buff,.intent.Defend{color:#80ceff}
+.intent.Debuff,.intent.DebuffStrong,.intent.CardDebuff{color:#d6a6ff}
+.intent.StatusCard{color:#f5cc78}
+#foes:has(:nth-child(4)) .intent{font-size:12px;padding:1px 2px}
+#foes .foe .powerArrow,#self .powerArrow{pointer-events:none;position:absolute;z-index:5;top:50%;left:50%;font:900 40px/1 "Segoe UI Symbol",system-ui;transform:translate(-50%,-50%);text-shadow:0 2px 4px #07152b;animation:rise .52s ease-out forwards;color:#25a7ff;-webkit-text-stroke:1px #bcf1ff}
+#foes .foe .powerArrow.down,#self .powerArrow.down{animation-name:fall;color:#30074d;-webkit-text-stroke:1.5px #ce8eff;text-shadow:0 0 8px #b764fd}
+@keyframes rise{from{transform:translate(-50%,0);opacity:.5}40%{opacity:1}to{transform:translate(-50%,-125%);opacity:0}}
+@keyframes fall{from{transform:translate(-50%,-120%);opacity:.5}40%{opacity:1}to{transform:translate(-50%,0);opacity:0}}
+#self.hitNow,.foe.hitNow{animation:impact .34s ease-out}
+@keyframes impact{0%,100%{transform:none}15%,48%{transform:translate(-6px,2px);background:#8a3438}32%,67%{transform:translate(6px,-2px)}85%{transform:translateX(-3px)}}
+#cards .card.plus small{color:#e0d5c6}
+#options .relicChoice{border-left:3px solid #ebc284;background:#253446;white-space:pre-line}
+#options .relicChoice:disabled{opacity:.57}
+#relics{color:#f7d794}
+#details .key{font-size:13px;line-height:1.65;color:#eccd90}
+@media(prefers-reduced-motion:reduce){#self.hitNow,.foe.hitNow{animation:none;background:#8a3438}#foes .foe .powerArrow,#self .powerArrow{animation:none}}
+

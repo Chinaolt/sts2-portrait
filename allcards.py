@@ -12,7 +12,7 @@ def test(x):
   assert p.returncode==0 and "FAIL" not in s and "Fatal" not in s,x
   if x not in monsters:
    result=[l.split('|')[15] for l in s.splitlines() if l.startswith('FRAME ')]
-   assert result[1].startswith(x.rstrip('+')+':'),(x,result)
+   assert result[1].startswith(x.rstrip('+').split('@')[0]+':'),(x,result)
   print(x,p.returncode,s.count('FRAME '),next((l[:130] for l in s.splitlines() if 'FAIL' in l or 'Fatal' in l),''),flush=True)
  except Exception as e:print(x,str(e),flush=True);raise
 if __name__=='__main__':

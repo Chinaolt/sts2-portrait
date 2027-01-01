@@ -16,7 +16,7 @@ try:
    page.locator(sel).first.tap()
    page.wait_for_function("!busy")
   page.locator("#route button").first.wait_for()
-  tap("#route button");tap("#options button")
+  tap("#route button");tap("#options button:last-child")
   checks=page.evaluate("""() => {
    const original={finish,fight,run},errors=[];
    let count=0,complete=false;

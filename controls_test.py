@@ -16,10 +16,10 @@ try:
    page.locator(sel).first.tap()
    page.wait_for_function("!busy")
   page.locator("#route button").first.wait_for()
-  tap("#route button");tap("#options button")
+  tap("#route button");tap("#options button:last-child")
   page.screenshot(path="../map.png")
   tap("#openBook")
-  assert page.locator("#samples .frame").count()==102
+  assert page.locator("#samples .frame").count()==106
   tap("#samples .frame:nth-of-type(2)")
   assert "强化后" in page.locator("#description").inner_text()
   tap("#focus button");page.screenshot(path="../gallery.png");tap("#book .bar button")

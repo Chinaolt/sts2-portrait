@@ -16,7 +16,7 @@ try:
    page.locator(sel).first.tap()
    page.wait_for_function("!busy")
   page.locator("#route button").first.wait_for()
-  tap("#route button");tap("#options button")
+  tap("#route button");tap("#options button:last-child")
   page.screenshot(path="../map.png")
   tap("#openBook");page.screenshot(path="../gallery.png");tap("#book .bar button")
   tap("#route button")
@@ -39,7 +39,7 @@ try:
   page.reload()
   page.locator("#route button").first.wait_for()
   # Use an isolated high-damage fixture to cover room transitions independently of player skill.
-  page.evaluate("replay=async()=>{};run.deck=Array(10).fill('Bludgeon');run.hp=run.max=900")
+  page.evaluate("feedback=async()=>{};run.deck=Array(10).fill('Bludgeon');run.hp=run.max=900")
   for step in range(17):
    if page.evaluate("run.finished"):break
    page.evaluate("""() => {
@@ -55,12 +55,12 @@ try:
      print(step+2,title)
      assert "未能" not in title
      if "商人" in title or "战斗胜利" in title or "休息处" in title:tap("#options button:last-child")
-     elif "宝箱" in title:tap("#options button:nth-child(2)")
+     elif "宝箱" in title:tap("#options button:first-child")
      else:tap("#options button:enabled")
      if page.evaluate("run.path.length")>=step+2:break
      continue
     page.evaluate("""async () => {
-     let k=hand.findIndex((x,i)=>x==='Bludgeon'&&allowed[i]==='1')
+     let k=hand.findIndex((x,i)=>plain(x)==='Bludgeon'&&allowed[i]==='1')
      await act(k===-1?'end':k+',0')
     }""")
    assert page.evaluate("run.path.length")==step+2

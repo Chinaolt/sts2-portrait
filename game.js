@@ -11,7 +11,7 @@ const extras=[
 ];
 const db=Object.fromEntries([...extras,...samples].map(v=>[v[5],v]));
 const plain=k=>k.replace("+","").split("@")[0];
-const enchantNames={Sharp:"锋利 2",Nimble:"灵巧 2",Swift:"迅速 2",Sown:"播种",Slither:"蛇行"};
+const enchantNames={Adroit:"伶俐",Momentum:"动量 5",Sharp3:"锋利 3",RoyallyApproved:"王室认证",Swift1:"迅捷 1",Glam:"华彩",Sharp:"锋利 2",Nimble:"灵巧 2",Swift:"迅速 2",Sown:"播种",Slither:"蛇行"};
 function card(k){
  if(k.includes("@")){
   const d=card(plain(k)+(k.endsWith("+")?"+":"")).slice();
@@ -27,7 +27,8 @@ function drops(room){
  for(let i=0;i<3;i++){
   const roll=Math.random()*100,rare=(elite?10:3)+(run.rare??-5);
   const rank=room==="Boss"||roll<rare?2:roll<rare+(elite?40:37)?1:0;
-  list.push(pick(rewards.filter(d=>d[1]===rank&&!list.includes(d))));
+  const available=has("DingyRug")?rewards.concat(samples.filter(d=>d[0]==="无色")):rewards;
+  list.push(pick(available.filter(d=>d[1]===rank&&!list.includes(d))));
   run.rare=rank===2?-5:Math.min(40,(run.rare??-5)+1)
  }
  return list
@@ -74,16 +75,18 @@ async function fresh(){
   const [id,type,links]=line.split("|"),[x,y]=id.split("_").map(Number);
   nodes[id]={id,type,x,y,links:split(links)}
  }
- run={hp:80,max:80,gold:99,deck:[...basic],path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
+ run={owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:[...basic],path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
  busy=false;save();world()
  }catch{busy=false;menu("无法生成地图","请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
 }
 function world(){
  if(busy)return;
  sandbox=false;chosen=-1;current="";el("world").hidden=false;el("fight").hidden=true;
- const here=nodes[run.path.at(-1)],next=run.finished?[]:here?here.links:Object.keys(nodes).filter(k=>nodes[k].type==="Ancient");
+ set("relics","遗物 "+run.owned.length);
+ const here=nodes[run.path.at(-1)],next=run.finished?[]:here?[...here.links]:Object.keys(nodes).filter(k=>nodes[k].type==="Ancient");
  set("turn","密林 · A0");set("floor",here?"第 "+(here.y+1)+" / 17 层":"第一幕 · 密林");
  set("vitals","生命 "+run.hp+"/"+run.max+"　金币 "+run.gold);
+ if(here&&run.flights&&!run.finished)for(const n of Object.values(nodes))if(n.y===here.y+1&&!next.includes(n.id))next.push(n.id);
  const paper=el("paper"),xy=n=>[n.x*100/6,1080-n.y*65];
  paper.innerHTML='<svg viewBox="0 0 100 1110" preserveAspectRatio="none"></svg>';
  const svg=paper.firstChild;
@@ -108,59 +111,81 @@ function world(){
 function finish(){run.path.push(current);save();world()}
 function enter(n){
  if(busy)return;current=n.id;
- const kind=n.type;
- if(kind==="Ancient")return menu("涅奥 · 第一幕","铁甲战士　80 生命 · 99 金币\n燃烧之血　战斗胜利后回复 6 点生命。\n首领　"+names[pool.indexOf(run.boss)],[["进入密林",finish,"primary"]]);
+ const kind=n.type,here=nodes[run.path.at(-1)];
+ if(here&&run.flights&&!here.links.includes(n.id))run.flights--;
+ if(kind==="Shop"&&has("MealTicket"))heal(15);
+ if(kind==="Unknown"&&has("Planisphere"))heal(5);
+ if(kind==="Unknown"&&run.deck.includes("Dowsing")&&(run.questRooms=(run.questRooms||0)+1)>=4)run.deck[run.deck.indexOf("Dowsing")]="Abundance";
+ if(kind==="Boss"&&has("Pantograph"))heal(25);
+ if(kind==="Ancient")return neow();
  if(kind==="Monster")return fight(run.weak[0]||run.normal[0]);
  if(kind==="Elite")return fight(run.elites[0]);
  if(kind==="Boss")return fight(run.boss);
- if(kind==="RestSite")return menu("休息处","休息可恢复最多 "+Math.floor(run.max*.3)+" 点生命，或强化一张卡牌。",[...(run.deck.includes("ByrdonisEgg")?[["孵化多尼斯异鸟蛋 · 获得幼鸟",hatch]]:[]),["强化卡牌",run.deck.some(canUpgrade)?smith:null],["休息",()=>{run.hp=Math.min(run.max,run.hp+Math.floor(run.max*.3));finish()},"primary"]]);
+ if(kind==="RestSite"){
+  if(has("EternalFeather"))heal(3*Math.floor(run.deck.length/5));
+  if(has("VenerableTeaSet"))run.teaReady=true;
+  campUsed=[];return camp()
+ }
  if(kind==="Shop")return shop();
- if(kind==="Treasure")return menu("宝箱","精简宝箱 · 选择一项带走。",[["战略大师 · 稀有无色",()=>{run.deck.push("MasterOfStrategy");finish()}],["60 金币",()=>{run.gold+=60;finish()}]]);
+ if(kind==="Treasure"){
+  if(run.emptyChest){run.emptyChest=false;return menu("宝箱","银坩埚使这个宝箱变空了。",[["离开",finish]])}
+  return relicLoot(1,finish,"宝箱")
+ }
  startEvent()
-}
-function shop(){
- const stock=shuffle(rewards.concat(samples.filter(a=>a[0]==="无色"))).slice(0,4);
- function render(){
- const options=stock.map(d=>{
- const price=[50,75,150][d[1]];
- return [d[2]+"　"+price+" 金币\n"+d[4],run.gold>=price?()=>{run.gold-=price;run.deck.push(d[5]);stock.splice(stock.indexOf(d),1);render()}:null]
- });
- options.push(["移除一张牌 · "+run.removal+" 金币",run.gold>=run.removal&&run.deck.length>1?()=>menu("移除卡牌","选择一种移除一张。",[...Array.from(new Set(run.deck),k=>[cn(k),()=>{run.deck.splice(run.deck.indexOf(k),1);run.gold-=run.removal;run.removal+=25;render()}]),["取消",render]]):null],["离开商店",finish,"secondary"]);
- menu("商人 · "+run.gold+" 金币","本次可购买的卡牌",options)
- }render()
 }
 function reward(){
  const room=nodes[current].type;
  if(room==="Monster")(run.weak.length?run.weak:run.normal).shift();
  if(room==="Elite"){const prev=run.elites.shift();if(!run.elites.length){run.elites=shuffle(pool.slice(16,19));if(run.elites[0]===prev)run.elites.push(run.elites.shift())}}
  const gold=room==="Boss"?100:room==="Elite"?35+Math.floor(Math.random()*11):10+Math.floor(Math.random()*11);
- run.gold+=gold;run.hp=Math.min(run.max,run.hp+6);
- afterFight();
- const choices=drops(room);
+ const money=coins(gold+(has("AmethystAubergine")?15:0));
+ if(has("MeatOnTheBone")&&run.hp<=run.max/2)heal(12);
+ if(has("BurningBlood"))heal(6);
+ afterFight();run.teaReady=false;
+ if(room==="Monster"&&has("FishingRod")&&((run.fish=(run.fish||0)+1)%3===0))randomUpgrade();
+ battleStart.perfect=has("LavaLamp")&&!battleStart.hurt;
  function leave(){
   if(room!=="Boss")return finish();
   run.finished=true;run.nextActTreasure=600*run.deck.filter(x=>x==="SpoilsMap").length;
   menu("密林通关 · A0","首领已击败。"+(run.nextActTreasure?"藏宝图将在下一幕生效。":""),[["查看路线",finish,"primary"]])
  }
- menu("战斗胜利","获得 "+gold+" 金币 · 燃烧之血已结算\n选择一张加入牌组。",[...choices.map(d=>[d[2]+" · "+tiers[d[1]]+" · "+d[3]+" 费\n"+d[4],()=>{run.deck.push(d[5]);leave()}]),["跳过",leave,"secondary"]])
+ function cards(){
+  offer("战斗胜利",drops(room),()=>{
+   battleStart.perfect=false;
+   if(room==="Elite"&&has("WhiteStar"))return repeatReward(1,"Boss",leave);
+   if(room==="Monster"&&has("PrayerWheel"))return repeatReward(1,"Monster",leave);
+   leave()
+  },"获得 "+money+" 金币 · 生命 "+run.hp+"/"+run.max)
+ }
+ if(room==="Elite")return relicLoot(1,cards,"精英战利品");
+ if(room==="Boss"&&has("LavaRock"))return relicLoot(2,cards,"首领战利品");
+ cards()
 }
-el("rules").onclick=()=>menu("第一幕 · 密林 A0","普通灰 / 罕见蓝 / 稀有金\n普通战基础 60 / 37 / 3%，精英 50 / 40 / 10%，首领全稀有。稀有修正 "+run.rare+"%。\n？随机事件，同局优先不重复。\n任务　"+(run.deck.filter(k=>card(k)[0]==="任务").map(cn).join("、")||"无")+"\n遗物　"+["燃烧之血",...run.relics].join("、")+"\n药水　"+(run.potions.map(k=>potions[k][0]).join("、")||"无")+"\n进度在房间结束时保存。",[back]);
+el("rules").onclick=()=>menu("第一幕 · 密林 A0","普通灰 / 罕见蓝 / 稀有金\n普通战基础 60 / 37 / 3%，精英 50 / 40 / 10%，首领全稀有。稀有修正 "+run.rare+"%。\n？随机事件，同局优先不重复。\n任务　"+(run.deck.filter(k=>card(k)[0]==="任务").map(cn).join("、")||"无")+"\n遗物　"+[...run.owned.map(relicName),...run.relics].join("、")+"\n药水　"+(run.potions.map(k=>potions[k][0]).join("、")||"无")+"\n进度在房间结束时保存。",[back]);
 el("new").onclick=()=>menu("重新开始？","这会替换当前密林进度。",[["确认新开一局",fresh],back]);
 el("lab").onclick=developer;
 const trials=()=>menu("独立试验 · A0","试验不改变当前密林进度。可指定一张起手牌，或挑战任一原版遭遇。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
-function intentText(value){return split(value,";").map(s=>{const [k,n]=s.split(":");return (intentNames[k]||k)+(n?" "+n:"")}).join(" · ")||"待机"}
+function intentText(value){return split(value,";").map(s=>{const [k,n,r]=s.split(":");return (intentNames[k]||k)+(r>1?" "+n/r+"×"+r:n?" "+n:"")}).join(" · ")||"待机"}
 function fight(mob,trial=false,deck=shuffle(run.deck)){
  if(busy)return;
  sandbox=trial;currentMob=mob;
+ if(!trial&&has("PetrifiedToad")&&run.potions.length<slots())run.potions.push("PotionShapedRock");
  if(!trial)deck=prepareDeck(deck);
  battleStart={deck,hp:trial?run.max:run.hp,max:run.max};
+ if(!trial&&has("Toolbox"))return menu("工具箱","选择一张无色牌加入起手。",samples.filter(a=>a[0]==="无色").map(d=>[d[2]+" · "+d[4],()=>{battleStart.free=d[5];launch()}]));
  launch()
 }
-function launch(){act([currentMob,battleStart.deck.join(","),battleStart.hp,battleStart.max].join("|"))}
+function launch(){act([currentMob,battleStart.deck.join(","),battleStart.hp,battleStart.max,sandbox?"":combatKeys()].join("|"))}
 let discardKeys=[];
 function play(action){
  const [i]=action.split(",").map(Number),key=hand[i],id=plain(key);
+ if(id==="NeowsFury"&&discardKeys.length){
+  const selected=new Set(),limit=key.endsWith("+")?3:2;
+  function choose(){
+   menu(cn(key),"选择至多 "+limit+" 张牌。",[["取回所选 · "+selected.size,selected.size?()=>act(action+","+[...selected].join(",")):null],...discardKeys.map((k,i)=>[(selected.has(i)?"✓ ":"")+cn(k),()=>{if(selected.has(i))selected.delete(i);else if(selected.size<limit)selected.add(i);choose()}]),back])
+  }return choose()
+ }
  if(id==="Headbutt"||["Armaments","Brand","BurningPact","TrueGrit+"].includes(key.replace(/@\w+/,""))){
   const list=id==="Headbutt"?discardKeys:hand.filter((k,n)=>i!==n&&(id!=="Armaments"||canUpgrade(k)));
   if(list.length>1)return menu(cn(key),id==="Headbutt"?"选择放回抽牌堆顶的牌":id==="Armaments"?"选择强化一张手牌":"选择消耗一张手牌",[...list.map((k,n)=>[(n+1)+" · "+cn(k)+"　"+card(k)[4],()=>act(action+","+n)]),back])
@@ -184,17 +209,18 @@ el("end").onclick=()=>chosen>=0?select(-1):act("end");
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))select(-1)});
 function render(raw){
  const [j,out,h,m,b,e,p,keys,draw,discard,exhaust,cycles,recycled,topUp,enemy,last,permitted,previews,cap]=raw.split("|");
+ foeIds=split(raw.split("|")[22]);recordRelics(raw.split("|"));
  const costs=split(raw.split("|")[20]);discardKeys=split(discard);
  stats=split(previews);playerState=[+h,+m,+b,+e,p];result=out;chosen=-1;allowed=split(permitted);hand=split(keys);frail=p.includes("FrailPower");
  el("world").hidden=true;el("fight").hidden=false;
  set("turn",(sandbox?"试验":(nodes[current].y+1)+" 层")+" · 回合 "+j);
  set("hero","生命 "+h+"/"+m);set("shield","格挡 "+b);set("energy","能量 "+e+"/"+cap);
- const details=el("details");details.replaceChildren();el("foes").replaceChildren();
+ const details=el("details");details.replaceChildren();const legend=document.createElement("div");legend.className="key";legend.textContent="⚔ 攻击　⬟ 格挡　▥ 塞牌　⬆ 增益　⬇ 减益　✚ 召唤";details.append(legend);el("foes").replaceChildren();
  foes=split(enemy).map(s=>s.split("~"));
  foes.forEach(([key,hp,max,block,powers,intent],i)=>{
  const name=(monsterNames[key]||key)+(foes.filter(x=>x[0]===key).length>1?" "+(i+1):"");
  const btn=button(el("foes"),"",()=>play(chosen+","+i),"foe");
- btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span>'+intentText(intent)+'</span><meter value="'+hp+'" max="'+max+'"></meter><small>'+hp+" / "+max+(+block?"　格挡 "+block:"")+"</small>";
+ btn.dataset.index=i;btn.innerHTML='<span class="sigil">'+String.fromCharCode(65+i)+" · "+["◇","△","⬡","◯","□"][i%5]+'</span><strong>'+name+'</strong><span class="intents">'+intentIcon(intent)+'</span><meter value="'+hp+'" max="'+max+'"></meter><small>'+hp+" / "+max+(+block?"　格挡 "+block:"")+"</small>";
  renderSide("foeBuff","敌方 · "+name,"生命 "+hp+" / "+max+"　格挡 "+block+"　"+intentText(intent),powers.replaceAll(";",","))
  });
  if(foes.length>1)set("foeBuff",foes.length+" 名敌人");
@@ -241,12 +267,22 @@ async function act(action){
  try{
  let frame=await post(action);
  if(action.includes("|")&&!sandbox){
-  for(const cmd of startBuffs())frame=await post(cmd)
- }if(action==="end")await replay(frame.split("|")[19]);busy=false;render(frame)
+  for(const cmd of startBuffs(frame))frame=await post(cmd)
+ }
+ if(!action.includes("|")){
+  if(+frame.split("|")[2]<playerState[0])battleStart.hurt=true;
+  await feedback(frame,action)
+ }
+ busy=false;render(frame);if(action.includes('|')&&!sandbox&&has('GamblingChip')&&result==='play')replacements()
  }catch(err){busy=false;console.error(err);menu("战斗未能继续","上个房间的进度已保留。可以重试本场战斗。",[["重试",launch],["返回地图",world]])}
  finally{busy=false;el("end").disabled=false;el("route").style.pointerEvents=""}
 }
 try{
  const saved=JSON.parse(sessionStorage.getItem("forest5"));
- if(saved){run={rare:-5,seen:[],potions:[],relics:[],...saved.run};nodes=saved.nodes;world()}else fresh()
+ if(saved){run={owned:["BurningBlood"],counts:{},lifts:0,books:0,rare:-5,seen:[],potions:[],relics:[],...saved.run};nodes=saved.nodes;
+ if(!saved.run.owned)run.relics=run.relics.filter(name=>{
+  const id=Object.keys(relicData).find(k=>relicName(k)===name);
+  if(id&&!has(id))run.owned.push(id);return !id
+ });
+ world()}else fresh()
 }catch{fresh()}

@@ -17,8 +17,8 @@ const canUpgrade=k=>!k.endsWith("+")&&!!changes[plain(k)];
 function smith(){
  const options=run.deck.map((k,i)=>[k,i]).filter(([k])=>canUpgrade(k)).map(([k,i])=>[
   (i+1)+" · "+cn(k)+" → "+cn(k+"+")+"　"+card(k+"+")[3]+" 费\n"+card(k+"+")[4],
-  ()=>menu("确认强化 "+cn(k)+"？","原牌　"+card(k)[3]+" 费　"+card(k)[4]+"\n强化　"+card(k+"+")[3]+" 费　"+card(k+"+")[4],[["强化并离开",()=>{run.deck[i]=k+"+";finish()},"primary"],["重选",smith]])]);
- menu("锻造","本次可永久强化一张。",options.concat([["返回休息处",()=>enter(nodes[current])]]))
+  ()=>menu("确认强化 "+cn(k)+"？","原牌　"+card(k)[3]+" 费　"+card(k)[4]+"\n强化　"+card(k+"+")[3]+" 费　"+card(k+"+")[4],[["强化并离开",()=>{run.deck[i]=k+"+";campDone("smith")},"primary"],["重选",smith]])]);
+ menu("锻造","本次可永久强化一张。",options.concat([["返回休息处",camp]]))
 }
 let stats=[],playerState=[];
 function numbers(target){
@@ -27,7 +27,10 @@ function numbers(target){
   const row=stats[i];if(!row||row==="-")return;
   const [kind,base,...vals]=row.split(":"),v=kind==="B"||target<0?vals.at(-1):vals[target];
   if(v===undefined)return;
-  const label=kind==="B"?"格挡":"伤害",style=+v>+base?"gain":+v<+base?"cut":"";
+  const label=kind==="B"?"格挡":"伤害";
+  const text=card(hand[i])[4],printed=text.match(new RegExp("(\\d+)\\s*点"+label));
+  const baseline=printed?Number(printed[1]):Number(base);
+  const style=+v>baseline?"gain":+v<baseline?"cut":"";
   const value='<span class="'+style+'">'+Number(v)+'</span>';
   b.querySelector("small").innerHTML=label+" "+value;
   if(chosen===i){
@@ -72,10 +75,10 @@ function bindDrag(btn,index){
  btn.onpointerup=e=>end(e,false);btn.onpointercancel=e=>end(e,true);btn.onlostpointercapture=e=>end(e,true)
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function replay(sequence){
+async function replay(sequence,previous){
  if(!sequence)return;
  const enemies=[...document.querySelectorAll(".foe")],targets=[el("self"),...enemies];
- const state=[playerState, ...foes.map(f=>[+f[1],+f[2],+f[3],0,f[4]])].map(x=>x.slice());
+ const state=previous||[playerState, ...foes.map(f=>[+f[1],+f[2],+f[3],0,f[4]])].map(x=>x.slice());
  const prior=el("fight").inert;el("fight").inert=true;
  try{
  for(const item of split(sequence,"/")){
@@ -83,7 +86,7 @@ async function replay(sequence){
    const [hp,block]=steps.slice(2).split("~").map(Number),old=state[0];
    set("message",(intent==="Constrict"?"紧缠":"回合结束")+" · 格挡抵消 "+Math.max(0,old[2]-block)+" · 损失 "+Math.max(0,old[0]-hp)+" 生命");
    set("hero","生命 "+hp+"/"+old[1]);set("shield","格挡 "+block);
-   old[0]=hp;old[2]=block;el("self").classList.add("hitNow");await wait(820);el("self").classList.remove("hitNow");continue
+   impact(el("self"),hp<old[0]||block<old[2],old[4],steps.split("~")[2]);old[0]=hp;old[2]=block;old[4]=steps.split("~")[2];await wait(820);el("self").classList.remove("hitNow");continue
   }
   if(!source)continue;
   const who=String.fromCharCode(65+(+actor))+" "+source.querySelector("strong").textContent;
@@ -98,7 +101,7 @@ async function replay(sequence){
    if(id==="0"){set("hero","生命 "+hp+"/"+old[1]);set("shield","格挡 "+block)}
    else{t.querySelector("meter").value=hp;t.querySelector("small").textContent=hp+" / "+old[1]+(+block?"　格挡 "+block:"")}
    if(power!==old[4]||+block>old[2])t.classList.add("spellNow");
-   if(damaged)t.classList.add("hitNow");
+   impact(t,damaged,old[4],power);
    state[id]=[+hp,old[1],+block,0,power]
   }
   if(!hit&&intent.includes("Attack"))el("self").classList.add("hitNow");
