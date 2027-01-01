@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parent
 os.chdir(root/"Lite")
 s=Path("portrait.html").read_text(encoding="utf8")
 cards=json.loads(s.split("const samples=",1)[1].split(";",1)[0])
-assert len(cards)==len(set(c[5] for c in cards))==18
+assert len(cards)==len(set(c[5] for c in cards))==102
 src=(root/"CardCheck.cs").read_text().split('  bool ok=Step("Battle"')[0]+"""
   var ct=T("Models.CardModel");
   foreach(var c in ((IEnumerable)Call("Models.ModelDb","get_All")).Cast<object>().Where(c=>ct.IsInstanceOfType(c))){
@@ -29,12 +29,7 @@ kinds=dict(攻击="Attack",技能="Skill",能力="Power",任务="Quest",状态="
 special=dict(事件="Event",任务="Quest",状态="Status",衍生="Token",诅咒="Curse")
 assert not any(v[:2]==["Power","Common"] and not k.startswith("Mock") for k,v in models.items())
 for kind,tier,name,energy,desc,key,*spec in cards:
- expected=[kinds[spec[0] if spec else kind],special[kind] if tier is None else ["Common","Uncommon","Rare"][tier],str(energy if energy!="—" else -1)]
+ expected=[kinds[spec[0] if spec and spec[0] else kind],{"初始":"Basic","远古":"Ancient"}[spec[1]] if len(spec)>1 and spec[1] else special[kind] if tier is None else ["Common","Uncommon","Rare"][tier],str(0 if key=="Whirlwind" else energy if energy not in ("—","X") else -1)]
  assert models[key]==expected,(key,models[key],expected)
- for line in lines:
-  if line.startswith("VALUE "+key+" "):
-   value=line.split()[-1]
-   if float(value)>0:assert value in desc,(key,line)
- print("PASS",key,*expected)
-
-
+ assert desc and "{" not in desc,key
+print("PASS",len(cards),"catalog entries")

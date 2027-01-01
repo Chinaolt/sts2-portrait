@@ -1,0 +1,114 @@
+const events={
+ AromaOfChaos:"混沌芳香",ByrdonisNest:"多尼斯异鸟巢",DenseVegetation:"茂密的植被",JungleMazeAdventure:"丛林迷宫奇遇",LuminousChoir:"冷光合唱团",MorphicGrove:"变形灵林谷",SapphireSeed:"蓝宝石种子",SunkenStatue:"沉没雕像",TabletOfTruth:"真理石板",UnrestSite:"无休之处",Wellspring:"泉水",WhisperingHollow:"低语空谷",WoodCarvings:"木雕",
+ BrainLeech:"脑蛭",RoomFullOfCheese:"满屋芝士",SelfHelpBook:"自助指南",SlipperyBridge:"滑脚木桥",TeaMaster:"茶艺大师",TheFutureOfPotions:"药水的未来？",TheLegendsWereTrue:"传说是真的",ThisOrThat:"这个还是那个？"
+};
+const potions={StrengthPower:["力量药水",2,0],block:["格挡药水",12,0],DexterityPower:["敏捷药水",2,1],energy:["能量药水",2,1],ArtifactPower:["远古药水",1,2]};
+function usePotion(){
+ menu("使用药水","本场战斗立即生效。",[...run.potions.map((k,i)=>[potions[k][0]+" · "+props[k]+" +"+potions[k][1],()=>{
+ const n=({block:playerState[2],energy:playerState[3]})[k]??Number(Object.fromEntries(split(playerState[4]).map(x=>x.split(":")))[k]||0);
+ run.potions.splice(i,1);act("dev,"+k+",0,"+(n+potions[k][1]))
+ }]),back])
+}
+function gainMax(n){run.max+=n;run.hp=Math.min(run.max,run.hp+Math.max(n,0))}
+function heal(n){run.hp=Math.min(run.max,run.hp+n)}
+function hatch(){run.deck.splice(run.deck.indexOf("ByrdonisEgg"),1,"ByrdSwoop");run.relics.push("异鸟宝宝");finish()}
+function prepareDeck(deck){
+ if(run.badTea)deck=shuffle([...deck,"Dazed","Dazed"]);
+ if(run.bone)deck=deck.map((k,i)=>i<5&&canUpgrade(k)?k+"+":k);
+ return deck.sort((a,b)=>Number(card(b)[4].includes("固有。"))-Number(card(a)[4].includes("固有。")))
+}
+function startBuffs(){
+ const buffs=[],str=Number(run.relics.includes("金刚杵"))+(run.ember?2:0);
+ if(str)buffs.push("dev,StrengthPower,0,"+str);
+ if(run.relics.includes("锚"))buffs.push("dev,block,0,10");
+ if(run.relics.includes("意外光滑的石头"))buffs.push("dev,DexterityPower,0,1");
+ return buffs
+}
+function afterFight(){
+ if(run.relics.includes("天选芝士"))gainMax(1);
+ if(run.ember)run.ember--;run.badTea=run.bone=false;
+ if(run.deck.includes("Guilty")&&--run.guilt===0)run.deck.splice(run.deck.indexOf("Guilty"),1);
+ if(run.potions.length<3&&Math.random()<.4)run.potions.push(pick(Object.keys(potions)))
+}
+function eligible(id){
+ const r=run,d=r.deck;
+ return ({ByrdonisNest:!d.includes("ByrdonisEgg")&&!r.relics.includes("异鸟宝宝"),LuminousChoir:r.gold>=149&&d.length>=3,MorphicGrove:r.gold>=100&&d.filter(changeable).length>=2,UnrestSite:r.hp<=r.max*.7,WhisperingHollow:r.gold>=44,WoodCarvings:d.some(isBasic),TeaMaster:r.gold>=150,TheFutureOfPotions:r.potions.length>=2,TheLegendsWereTrue:r.hp>=10,SlipperyBridge:r.path.length>=6&&d.length>1})[id]??true
+}
+function isBasic(k){return basic.includes(plain(k))}
+function changeable(k){return !["任务","诅咒","状态"].includes(card(k)[0])}
+function startEvent(id){
+ const r=run,d=r.deck,available=Object.keys(events).filter(eligible);
+ id??=pick(available.filter(x=>!r.seen.includes(x)))||pick(available);
+ r.seen.push(id);
+ const title="？ "+events[id],info=()=>"生命 "+r.hp+" / "+r.max+"　金币 "+r.gold+"　药水 "+r.potions.length+"/3";
+ function show(opts,msg=""){
+  if(!opts.some(o=>o[1]))opts.push(["离开",finish]);
+  menu(title,info()+(msg?"\n"+msg:""),opts)
+ }
+ function done(){if(r.hp<=0){r.hp=0;r.finished=true;return menu("本局结束",events[id]+"中失去了最后的生命。",[["查看路线",finish]])}finish()}
+ const pay=(amount,fn=done)=>()=>{r.hp-=amount;if(r.hp<=0)done();else fn()};
+ function add(k){d.push(k);done()}
+ function potion(n=1){
+  const got=[];
+  while(n--&&r.potions.length<3){const k=pick(Object.keys(potions));r.potions.push(k);got.push(potions[k][0])}
+  show([["继续",done]],got.join("、")||"药水栏已满")
+ }
+ function relic(){
+  const items={"锚":"战斗开始获得 10 格挡","金刚杵":"战斗开始获得 1 力量","意外光滑的石头":"战斗开始获得 1 敏捷","草莓":"最大生命 +7"};
+  const k=pick(Object.keys(items).filter(k=>!r.relics.includes(k)))||"草莓";
+  r.relics.push(k);if(k==="草莓")gainMax(7);
+  show([["继续",done]],k+" · "+items[k])
+ }
+ function choose(msg,filter,apply,count=1,selected=[]){
+  const list=d.flatMap((k,i)=>filter(k)&&!selected.includes(i)?[[(i+1)+" · "+cn(k)+"　"+card(k)[4],()=>{
+   const ids=[...selected,i];if(ids.length<count)return choose(msg,filter,apply,count,ids);
+   ids.sort((a,b)=>b-a).forEach(j=>apply(j));done()
+  }]]:[]);
+  show(list,msg+" · 还需选择 "+(count-selected.length)+" 张")
+ }
+ function draft(list,n=1){
+  show(list.map(c=>[c[2]+" · "+tiers[c[1]]+"　"+c[4],()=>{d.push(c[5]);if(n>1)draft(list.filter(x=>x!==c),n-1);else done()}]),"选择 "+n+" 张加入牌组")
+ }
+ function transform(n=1){choose("变化",changeable,i=>d[i]=pick(rewards.filter(a=>a[5]!==plain(d[i])))[5],n)}
+ function upgrade(){choose("升级",canUpgrade,i=>d[i]+="+")}
+ function enchant(type,desc,test){
+  const ok=k=>!k.includes("@")&&changeable(k)&&test(k);
+  return [enchantNames[type]+" · "+desc,d.some(ok)?()=>choose("附魔 · "+enchantNames[type],ok,i=>d[i]=plain(d[i])+"@"+type+(d[i].endsWith("+")?"+":"")):null]
+ }
+ function bridge(){
+  const i=pick(d.map((_,i)=>i));
+  show([["松手 · 移除 "+cn(d[i]),()=>{d.splice(i,1);done()}],["坚持 · 失去 3 生命，重抽",pay(3,bridge)]])
+ }
+ function tablet(n=0,msg=""){
+  const valid=d.map((k,i)=>canUpgrade(k)?i:-1).filter(i=>i>=0);
+  show([["解读 · 失去 3 最大生命，升级"+(n>=4?"全部牌":"随机一张牌"),r.max>3&&valid.length?()=>{
+   gainMax(-3);if(n>=4){valid.forEach(i=>d[i]+="+");return done()}
+   const i=pick(valid);d[i]+="+";tablet(n+1,"已升级 "+cn(d[i]))
+  }:null],n?["停止解读",done]:["砸碎 · 回复 20 生命",()=>{heal(20);done()}]],msg)
+ }
+ const tribute=149-Math.floor(Math.random()*50),loot=id==="DenseVegetation"?61+Math.floor(Math.random()*39):41+Math.floor(Math.random()*28),rest=Math.floor(r.max*.3);
+ switch(id){
+ case "AromaOfChaos":return show([["变化一张牌",d.some(changeable)?()=>transform():null],["升级一张牌",d.some(canUpgrade)?upgrade:null]]);
+ case "ByrdonisNest":return show([["吃掉 · 最大生命 +7",()=>{gainMax(7);done()}],["带走 · 多尼斯异鸟蛋，可在休息处孵化",()=>add("ByrdonisEgg")]]);
+ case "DenseVegetation":return show([["回复 "+rest+" 生命，进入战斗",()=>{heal(rest);fight(pick(pool.slice(4,16)))}],["获得 "+loot+" 金币，失去 8 生命",pay(8,()=>{r.gold+=loot;done()})]]);
+ case "JungleMazeAdventure":return show([["独自探索 · 获得 150 金币，失去 18 生命",pay(18,()=>{r.gold+=150;done()})],["结伴 · 获得 50 金币",()=>{r.gold+=50;done()}]]);
+ case "LuminousChoir":return show([["支付 "+tribute+" 金币，获得随机遗物",r.gold>=tribute?()=>{r.gold-=tribute;relic()}:null],["移除两张牌，获得孢子心灵",d.length>=3?()=>{d.push("SporeMind");choose("移除",k=>k!=="SporeMind",i=>d.splice(i,1),2)}:null]]);
+ case "MorphicGrove":return show([["失去全部金币，变化两张牌",()=>{r.gold=0;transform(2)}],["最大生命 +5",()=>{gainMax(5);done()}]]);
+ case "SapphireSeed":return show([["回复 9 生命，升级一张牌",d.some(canUpgrade)?()=>{heal(9);upgrade()}:null],enchant("Sown","每场首次打出获得 1 能量",()=>true)]);
+ case "SunkenStatue":return show([["失去 7 生命，获得 111 金币",pay(7,()=>{r.gold+=111;done()})],["获得随机遗物",relic]]);
+ case "TabletOfTruth":return tablet();
+ case "UnrestSite":return show([["最大生命 −8，获得随机遗物",r.max>8?()=>{gainMax(-8);relic()}:null],["回满生命，获得睡眠不佳",()=>{heal(r.max);add("PoorSleep")}]]);
+ case "Wellspring":return show([["移除一张牌，获得愧疚（5 场后消失）",()=>choose("移除",()=>true,i=>{d.splice(i,1,"Guilty");r.guilt=5})],["获得随机药水",()=>potion()]]);
+ case "WhisperingHollow":return show([["支付 35 金币，获得两瓶药水",r.gold>=35?()=>{r.gold-=35;potion(2)}:null],["失去 9 生命，变化一张牌",d.some(changeable)?pay(9,()=>transform()):null]]);
+ case "WoodCarvings":return show([...["Peck","ToricToughness"].map(k=>["初始牌变为"+cn(k)+" · "+card(k)[4],()=>choose("变化",isBasic,i=>d[i]=k)]),enchant("Slither","抽到时费用随机为 0 到 3",k=>typeof card(k)[3]==="number")]);
+ case "BrainLeech":return show([["失去 5 生命，选择无色牌",pay(5,()=>draft(samples.filter(a=>a[0]==="无色")))],["从五张随机牌选一张",()=>draft(shuffle(rewards).slice(0,5))]]);
+ case "RoomFullOfCheese":return show([["八张普通牌中选两张",()=>draft(shuffle(rewards.filter(x=>x[1]===0)).slice(0,8),2)],["失去 14 生命，获得天选芝士 · 每次胜利最大生命 +1",pay(14,()=>{r.relics.push("天选芝士");done()})]]);
+ case "SelfHelpBook":return show([enchant("Sharp","攻击伤害 +2",k=>card(k)[0]==="攻击"),enchant("Nimble","技能格挡 +2",k=>card(k)[0]==="技能"&&card(k)[4].includes("格挡")),enchant("Swift","能力首次打出抽两张",k=>card(k)[0]==="能力")]);
+ case "SlipperyBridge":return bridge();
+ case "TeaMaster":return show([["骨茶 · 50 金币，下场初始手牌升级",r.gold>=50?()=>{r.gold-=50;r.bone=true;done()}:null],["余烬茶 · 150 金币，五场战斗开始获得 2 力量",r.gold>=150?()=>{r.gold-=150;r.ember=5;done()}:null],["无礼之茶 · 下场加入两张晕眩",()=>{r.badTea=true;done()}]]);
+ case "TheFutureOfPotions":return show(r.potions.map((k,i)=>{const a=pick(rewards.filter(x=>x[1]===potions[k][2]));return [potions[k][0]+" → 已升级的"+tiers[a[1]]+a[0]+"牌",()=>{r.potions.splice(i,1);add(a[5]+"+")}]}));
+ case "TheLegendsWereTrue":return show([["带走藏宝图 · 下一幕生效",()=>add("SpoilsMap")],["失去 8 生命，获得随机药水",pay(8,()=>potion())]]);
+ case "ThisOrThat":return show([["获得笨拙与随机遗物",()=>{d.push("Clumsy");relic()}],["失去 6 生命，获得 "+loot+" 金币",pay(6,()=>{r.gold+=loot;done()})]])
+ }
+}
+

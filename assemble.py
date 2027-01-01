@@ -13,15 +13,23 @@ s=s.replace('["普通","稀有","罕见"]','["普通","罕见","稀有"]')
 values=json.loads(s.split('const samples=')[1].split(';')[0])
 for v in values:
  if v[1]:v[1]=3-v[1]
-values.extend([["攻击",0,"剑柄打击",1,"造成 9 点伤害，抽 1 张牌。","PommelStrike"],["能力",2,"薪火之源",2,"每回合开始时多获得 1 点能量。","Pyre"]])
-s=s.replace("图鉴 · 16","图鉴 · 18").replace("if(i===6)","if(i===7)")
+rows,ups,aims,powers=json.loads(read('catalog.json'))
+values=[v for v in values if v[5] not in aims]+rows
+s=s.replace("图鉴 · 16","图鉴 · "+str(len(values))).replace("if(i===6)","if(false)")
+s=s.replace('const level=tiers[tier]||kind;', 'const level=data[7]||tiers[tier]||kind;').replace('kind,tiers[tier],','kind,data[7]||tiers[tier],')
 values.sort(key=lambda x:(['攻击','技能','能力','事件','任务','无色','状态','衍生','诅咒'].index(x[0]),x[1] or 0))
 splice('const samples=','function frame(', 'const samples='+json.dumps(values,ensure_ascii=False,indent=1)+';\n')
-s=s.replace('[0,3,6,9,11,13]','[0,4,7,11,12,13,15]').replace('9:"事件与任务"','11:"事件 · 问号房获得",12:"任务 · 满足条件时触发"')
-s=s.replace('13:"状态、衍生与诅咒"','15:"状态、衍生与诅咒"')
+splice('if([0,3','const b=document.createElement("button");frame',"""if(samples[i-1]?.[0]!==data[0]){
+ const h=document.createElement("h4");h.textContent=data[0]+" · "+samples.filter(x=>x[0]===data[0]).length;el("samples").append(h)}
+ """)
+def js(o):return json.dumps(o,ensure_ascii=False)
+config='const [upgrades,aims,translated]='+js([ups,aims,powers])+';'
+server=read('server.py')
+server=server[:server.index('cards=')]+'cards='+repr([v[5] for v in values]+['Dazed','Infection','Slimed'])+'\nupgrades='+repr(list(ups)+['Clash','FlashOfSteel','MasterOfStrategy','Shiv'])+'\n'+server[server.index('def legal'):]
+for f in ['server.py','Lite/server.py']:Path(f).write_text(server,encoding='utf8')
 s=s.replace('原版 v0.115.0 · 未升级。点牌查看效果和模型名。','v0.115.0　普通 · 灰　罕见 · 蓝　稀有 · 金')
 s=s.replace('const names={FrailPower','const names={...powerLabels,FrailPower')
 s=s.replace('<script>',read('controls.html')+'<script>')
-s=s[:s.index('let busy=false')]+read('pools.js')+'\n'+read('controls.js')+'\n'+read('game.js')+'\n</script></html>'
+s=s[:s.index('let busy=false')]+config+read('pools.js')+'\n'+read('controls.js')+'\n'+read('events.js')+read('game.js')+'\n</script></html>'
 for f in ['portrait.html','Lite/portrait.html']:Path(f).write_text(s,encoding='utf8')
 

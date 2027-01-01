@@ -4,10 +4,11 @@ from http.server import HTTPServer,BaseHTTPRequestHandler
 os.chdir(Path(__file__).resolve().parent)
 import re
 encounters=['FuzzyWurmCrawlerWeak', 'NibbitsWeak', 'ShrinkerBeetleWeak', 'SlimesWeak', 'CubexConstructNormal', 'FlyconidNormal', 'FogmogNormal', 'InkletsNormal', 'MawlerNormal', 'NibbitsNormal', 'OvergrowthCrawlers', 'RubyRaidersNormal', 'SlimesNormal', 'SlitheringStranglerNormal', 'SnappingJaxfruitNormal', 'VineShamblerNormal', 'BygoneEffigyElite', 'ByrdonisElite', 'PhrogParasiteElite', 'CeremonialBeastBoss', 'TheKinBoss', 'VantomBoss']
-cards=['Anger', 'Feed', 'Bludgeon', 'ShrugItOff', 'Impervious', 'BattleTrance', 'DemonForm', 'Barricade', 'Inflame', 'Clash', 'SpoilsMap', 'MasterOfStrategy', 'FlashOfSteel', 'Wound', 'Shiv', 'Injury', 'Bash', 'DefendIronclad', 'StrikeIronclad']
-cards+=["PommelStrike","Pyre","Dazed","Infection","Slimed"]
+cards=['Anger', 'Bash', 'BodySlam', 'Breakthrough', 'Cinder', 'Headbutt', 'IronWave', 'MoltenFist', 'PerfectedStrike', 'PommelStrike', 'SetupStrike', 'StrikeIronclad', 'SwordBoomerang', 'Thunderclap', 'TwinStrike', 'AshenStrike', 'Bludgeon', 'Bully', 'Dismantle', 'FightMe', 'Hemokinesis', 'HowlFromBeyond', 'Pillage', 'Rampage', 'Spite', 'Stomp', 'Unrelenting', 'Uppercut', 'Whirlwind', 'Break', 'Conflagration', 'Feed', 'FiendFire', 'Mangle', 'PactsEnd', 'TearAsunder', 'Thrash', 'Armaments', 'BloodWall', 'DefendIronclad', 'Havoc', 'ShrugItOff', 'Taunt', 'Tremble', 'TrueGrit', 'BattleTrance', 'Bloodletting', 'BurningPact', 'Colossus', 'DrumOfBattle', 'EvilEye', 'ExpectAFight', 'FlameBarrier', 'ForgottenRitual', 'InfernalBlade', 'Rage', 'SecondWind', 'Brand', 'Cascade', 'Dominate', 'Impervious', 'NotYet', 'Offering', 'OneTwoPunch', 'PrimalForce', 'Stoke', 'Cruelty', 'FeelNoPain', 'Inferno', 'Inflame', 'Juggling', 'Rupture', 'Stampede', 'StoneArmor', 'Vicious', 'Aggression', 'Barricade', 'Corruption', 'CrimsonMantle', 'DarkEmbrace', 'DemonForm', 'Hellraiser', 'Juggernaut', 'Pyre', 'Unmovable', 'Clash', 'Peck', 'ToricToughness', 'ByrdSwoop', 'SpoilsMap', 'ByrdonisEgg', 'FlashOfSteel', 'Finesse', 'MasterOfStrategy', 'Wound', 'Shiv', 'GiantRock', 'Injury', 'SporeMind', 'PoorSleep', 'Guilty', 'Clumsy', 'Dazed', 'Infection', 'Slimed']
+upgrades=['Aggression', 'Anger', 'Armaments', 'AshenStrike', 'Barricade', 'Bash', 'BattleTrance', 'BloodWall', 'Bloodletting', 'Bludgeon', 'BodySlam', 'Brand', 'Break', 'Breakthrough', 'Bully', 'BurningPact', 'Cascade', 'Cinder', 'Colossus', 'Conflagration', 'Corruption', 'CrimsonMantle', 'Cruelty', 'DarkEmbrace', 'DefendIronclad', 'DemonForm', 'Dismantle', 'Dominate', 'DrumOfBattle', 'EvilEye', 'ExpectAFight', 'Feed', 'FeelNoPain', 'FiendFire', 'FightMe', 'FlameBarrier', 'ForgottenRitual', 'Havoc', 'Headbutt', 'Hellraiser', 'Hemokinesis', 'HowlFromBeyond', 'Impervious', 'InfernalBlade', 'Inferno', 'Inflame', 'IronWave', 'Juggernaut', 'Juggling', 'Mangle', 'MoltenFist', 'NotYet', 'Offering', 'OneTwoPunch', 'PactsEnd', 'PerfectedStrike', 'Pillage', 'PommelStrike', 'PrimalForce', 'Pyre', 'Rage', 'Rampage', 'Rupture', 'SecondWind', 'SetupStrike', 'ShrugItOff', 'Spite', 'Stampede', 'Stoke', 'Stomp', 'StoneArmor', 'StrikeIronclad', 'SwordBoomerang', 'Taunt', 'TearAsunder', 'Thrash', 'Thunderclap', 'Tremble', 'TrueGrit', 'TwinStrike', 'Unmovable', 'Unrelenting', 'Uppercut', 'Vicious', 'Whirlwind', 'Peck', 'ToricToughness', 'GiantRock', 'ByrdSwoop', 'Finesse', 'Clash', 'FlashOfSteel', 'MasterOfStrategy', 'Shiv']
 def legal(key):
- return key in cards or key.endswith("+") and key[:-1] in cards and key[:-1] not in ("Wound","SpoilsMap","Injury","Dazed","Infection","Slimed")
+ m=re.fullmatch(r"([A-Za-z]+)(?:@(Sharp|Nimble|Swift|Sown|Slither))?(\+)?",key)
+ return bool(m and m[1] in (upgrades if m[3] else cards))
 def dev(action):
  f=action.split(",")
  if len(f)<3 or f[0]!="dev":return False
@@ -60,7 +61,7 @@ class Page(BaseHTTPRequestHandler):
    if len(fields)!=4 or fields[0] not in encounters or not all(legal(v) for v in fields[1].split(",")) or not all(v.isdigit() and len(v)<=4 for v in fields[2:]) or not 0<int(fields[2])<=int(fields[3])<=1000:return self.send_error(400)
    start()
    proc.stdin.write(action+"\n");proc.stdin.flush()
-  elif (dev(action) or re.fullmatch(r"end|[0-9],[0-9]",action)) and proc and proc.poll() is None:
+  elif (dev(action) or re.fullmatch(r"end|[0-9],[0-9](?:,[0-9]{1,2})?",action)) and proc and proc.poll() is None:
    proc.stdin.write(action+"\n");proc.stdin.flush()
   else:return self.send_error(409)
   try:frame=events.get(timeout=10)
@@ -76,3 +77,4 @@ if __name__=="__main__":
  if "--test" not in sys.argv:webbrowser.open(url)
  try:server.serve_forever()
  finally:stop();server.server_close()
+

@@ -7,12 +7,13 @@ const changes={
  Pyre:[2,"每回合开始时多获得 2 点能量。"],Clash:[0,"手牌全为攻击牌时可打出，造成 18 点伤害。"],
  MasterOfStrategy:[0,"抽 4 张牌。消耗。"],FlashOfSteel:[0,"造成 8 点伤害，抽 1 张牌。"],Shiv:[0,"造成 6 点伤害。消耗。"]
 };
+Object.assign(changes,upgrades);
 function upgraded(k){
  if(!k?.endsWith("+"))return;
- const id=k.slice(0,-1),d=db[id],v=changes[id];if(!v||!d)return;
- return [d[0],d[1],d[2]+"+",v[0],v[1],k,d[6]]
+ const id=k.slice(0,-1),d=card(id),v=changes[plain(id)];if(!v||!d)return;
+ return [d[0],d[1],d[2]+"+",v[0],v[1],k,d[6],d[7]]
 }
-const canUpgrade=k=>!!changes[k];
+const canUpgrade=k=>!k.endsWith("+")&&!!changes[plain(k)];
 function smith(){
  const options=run.deck.map((k,i)=>[k,i]).filter(([k])=>canUpgrade(k)).map(([k,i])=>[
   (i+1)+" · "+cn(k)+" → "+cn(k+"+")+"　"+card(k+"+")[3]+" 费\n"+card(k+"+")[4],
@@ -64,7 +65,7 @@ function bindDrag(btn,index){
   if(drag){
    if(!cancel)point(e);ignore=performance.now()+330;
    el("arrow").setAttribute("hidden","");aim?.classList.remove("onTarget");
-   if(!cancel&&aim)act(index+","+(aim.dataset.index||0));else select(-1)
+   if(!cancel&&aim)play(index+","+(aim.dataset.index||0));else select(-1)
   }
   start=null;drag=false;aim=null
  }
@@ -78,7 +79,13 @@ async function replay(sequence){
  const prior=el("fight").inert;el("fight").inert=true;
  try{
  for(const item of split(sequence,"/")){
-  const [actor,intent,steps]=item.split("!"),source=enemies[+actor];if(!source)continue;
+  const [actor,intent,steps]=item.split("!"),source=enemies[+actor];if(actor==="-1"){
+   const [hp,block]=steps.slice(2).split("~").map(Number),old=state[0];
+   set("message",(intent==="Constrict"?"紧缠":"回合结束")+" · 格挡抵消 "+Math.max(0,old[2]-block)+" · 损失 "+Math.max(0,old[0]-hp)+" 生命");
+   set("hero","生命 "+hp+"/"+old[1]);set("shield","格挡 "+block);
+   old[0]=hp;old[2]=block;el("self").classList.add("hitNow");await wait(820);el("self").classList.remove("hitNow");continue
+  }
+  if(!source)continue;
   const who=String.fromCharCode(65+(+actor))+" "+source.querySelector("strong").textContent;
   source.classList.add("acting");set("message",who+" · "+intentText(intent));
   await wait(300);

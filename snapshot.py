@@ -7,7 +7,7 @@ assert re.fullmatch(r'\d+\.\d+\.\d+',version)
 dest=base/'versions'/('portrait-v'+version+'.zip')
 dest.parent.mkdir(exist_ok=True)
 files='Play.cmd portrait.html server.py CardCheck.exe CardCheck.runtimeconfig.json GodotSharp.dll SmartFormat.dll Steamworks.NET.dll sts2.dll System.IO.Hashing.dll'.split()
-sources='VERSION CardCheck.cs ui_test.py full_test.py verify_catalog.py build.cmd batch.py hit.py rules_test.py assemble.py game.js base.html pools.js forest.css world.html server.py snapshot.py controls.html controls.css controls.js controls_test.py engine_test.py'.split()
+sources='events.js events_test.py status_test.py allcards.py data.txt catalog.json catalog.py lang.py dump.txt dump.ps1 VERSION CardCheck.cs ui_test.py full_test.py verify_catalog.py build.cmd batch.py hit.py rules_test.py assemble.py game.js base.html pools.js forest.css world.html server.py snapshot.py controls.html controls.css controls.js controls_test.py engine_test.py'.split()
 if (base/'CHANGELOG.md').exists():sources.append('CHANGELOG.md')
 assert (base/'portrait.html').read_bytes()==(base/'Lite/portrait.html').read_bytes()
 with ZipFile(dest,'x',ZIP_DEFLATED,compresslevel=4) as z:

@@ -19,7 +19,7 @@ try:
   tap("#route button");tap("#options button")
   page.screenshot(path="../map.png")
   tap("#openBook")
-  assert page.locator("#samples .frame").count()==18
+  assert page.locator("#samples .frame").count()==102
   tap("#samples .frame:nth-of-type(2)")
   assert "强化后" in page.locator("#description").inner_text()
   tap("#focus button");page.screenshot(path="../gallery.png");tap("#book .bar button")
@@ -74,3 +74,4 @@ try:
   browser.close()
 finally:
  subprocess.run(["taskkill","/PID",str(s.pid),"/T","/F"],capture_output=True)
+
