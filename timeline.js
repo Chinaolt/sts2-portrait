@@ -21,7 +21,8 @@ const playback={
    events(log.before.slice(0,cut));
    enqueue("enemyTitle",()=>{log.title=phaseTitle("敌方回合")});
    events(log.before.slice(cut));
-   enqueue("enemy",async()=>{await log.title;log.enemy=true;await replay(f[19],state.units,log)})
+   enqueue("enemy",async()=>{await log.title;log.enemy=true;await replay(f[19],state.units,log);
+    await Promise.allSettled([...session.trails])})
   }else events(log.before);
   events(log.after);
   const freshCards=[...inventory(f)].filter(([id])=>!combatInventory.has(id));

@@ -52,8 +52,8 @@ body[data-loading]:after{position:fixed;inset:0;z-index:150;display:grid;place-i
 
 main.tide{background:radial-gradient(ellipse at 75% 10%,#51433b,transparent 48%),linear-gradient(160deg,#18323e,#122936 52%,#101a29)}
 .tide #trail{border-color:#9a7951;background:repeating-radial-gradient(ellipse at 100% 95%,#102231 0px,#102231 29px,#1d3946 30px,#102231 32px)}
-.tide #paper button:not(.next,.visited,.here){background:#203448;border-color:#637e90}
-.tide #paper button[data-type=Boss]{box-shadow:0 0 16px #f69a5955}
+.tide :is(#paper,.routePaper) button:not(.next,.visited,.here){background:#203448;border-color:#637e90}
+.tide :is(#paper,.routePaper) button[data-type=Boss]{box-shadow:0 0 16px #f69a5955}
 .tide #route button{background:#efbc80}
 .tide #heading b{font-size:17px}
 
@@ -65,5 +65,5 @@ main.tide{background:radial-gradient(ellipse at 75% 10%,#51433b,transparent 48%)
 #lobby .firstAct button[aria-pressed=true]:before{content:'✓ ';font-size:14px}
 main.underdocks{background:radial-gradient(ellipse at 5% 0,#23445e,transparent 65%),linear-gradient(#152038,#0b1c2d)}
 .underdocks #trail{background:linear-gradient(165deg,#13243c,#0c2332);border-color:#477288}
-.underdocks #paper button:not(.visited,.next,.here){background:#172f46;border-color:#538199;color:#c0e5f8}
-.underdocks #paper button[data-type=Boss]{color:#efa47a}
+.underdocks :is(#paper,.routePaper) button:not(.visited,.next,.here){background:#172f46;border-color:#538199;color:#c0e5f8}
+.underdocks :is(#paper,.routePaper) button[data-type=Boss]{color:#efa47a}

@@ -156,7 +156,10 @@ function startEvent(id){
   return ["融合两张"+cn(k)+" → "+cn(target)+" · "+card(target)[4],indices.length===2?()=>{indices.sort((a,b)=>b-a).forEach(i=>d.splice(i,1));add(target)}:null]
  }));
  case "Bugslayer":return show(["Exterminate","Squash"].map(k=>[cn(k)+" · "+card(k)[4],()=>add(k)]));
- case "ColorfulPhilosophers":return show([["铁甲战士 · 获得3张牌",()=>{shuffle(rewards).slice(0,3).forEach(c=>addCard(c[5]));done()}]],"当前仅开放铁甲战士牌池。");
+ case "ColorfulPhilosophers":{
+  const choose=rank=>rank===3?done():offer("色彩哲学家 · "+tiers[rank]+"（"+(rank+1)+"/3）",shuffle(rewards.filter(c=>c[1]===rank)).slice(0,3),()=>choose(rank+1));
+  return show([["红色 · 铁甲战士",()=>choose(0)]],"依次选择普通、罕见、稀有奖励。每组可选一张或跳过。")
+ }
  case "ColossalFlower":return flower(0);
  case "FieldOfManSizedHoles":return show([enchant("PerfectFit","洗牌时放到抽牌堆顶",()=>true),["移除2张牌，获得凡庸",removeCards(2,0,"Normality")]]);
  case "InfestedAutomaton":return show([["随机能力牌",()=>add(pick(rewards.filter(c=>c[0]==="能力"))[5])],["随机0费牌",()=>add(pick(rewards.filter(c=>c[3]===0))[5])]]);
@@ -186,7 +189,7 @@ function startEvent(id){
  case "Wellspring":return show([["移除一张牌，获得愧疚（5 场后消失）",()=>choose("移除",()=>true,i=>{d.splice(i,1);d.push("Guilty");r.guilt=5})],["获得随机药水",()=>potion()]]);
  case "WhisperingHollow":return show([["支付 35 金币，获得两瓶药水",r.gold>=35?()=>{r.gold-=35;potion(2)}:null],["失去 9 生命，变化一张牌",d.some(changeable)?pay(9,()=>transform()):null]]);
  case "WoodCarvings":return show([...["Peck","ToricToughness"].map(k=>["初始牌变为"+cn(k)+" · "+card(k)[4],()=>choose("变化",isBasic,i=>d[i]=k)]),enchant("Slither","抽到时费用随机为 0 到 3",k=>typeof card(k)[3]==="number")]);
- case "BrainLeech":return show([["失去 5 生命，选择无色牌",pay(5,()=>draft(samples.filter(a=>a[0]==="无色")))],["从五张随机牌选一张",()=>draft(shuffle(rewards).slice(0,5))]]);
+ case "BrainLeech":return show([["失去 5 生命，选择无色牌",pay(5,()=>offer("脑蛭 · 无色牌",shuffle(samples.filter(a=>a[0]==="无色")).slice(0,3),done))],["从五张随机牌选一张",()=>draft(shuffle(rewards).slice(0,5))]]);
  case "RoomFullOfCheese":return show([["八张普通牌中选两张",()=>draft(shuffle(rewards.filter(x=>x[1]===0)).slice(0,8),2)],["失去 14 生命，获得天选芝士 · 每次胜利最大生命 +1",pay(14,()=>{r.relics.push("天选芝士");done()})]]);
  case "SelfHelpBook":return show([enchant("Sharp","攻击伤害 +2",k=>card(k)[0]==="攻击"),enchant("Nimble","技能格挡 +2",k=>card(k)[0]==="技能"&&card(k)[4].includes("格挡")),enchant("Swift","能力首次打出抽两张",k=>card(k)[0]==="能力")]);
  case "SlipperyBridge":return bridge();

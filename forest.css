@@ -7,18 +7,18 @@ header{flex:none}header button{padding:0 9px;min-height:37px}
 #heading{display:flex;align-items:center;justify-content:space-between}
 #heading b{font-size:21px;color:#f5dead}#vitals{font-size:13px;color:#f0d598}
 #trail{overflow-y:auto;border-radius:14px;background:linear-gradient(#0b171dcc,#0e2025aa);border:1px solid #40594e;scrollbar-width:thin;flex:1;min-height:120px}
-#paper{container-type:inline-size;position:relative;margin:0 25px 0 38px}
-#paper svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
-#paper button{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:1px solid #496862;background:#193036;color:#c5d3c6;font-weight:600}
-#paper button[data-type=Elite],#paper button[data-type=Boss]{color:#f6a18e;border-color:#a45e50}
-#paper button{width:min(40px,calc(100% / var(--columns,6) - 2px));height:40px;padding:0}
+:is(#paper,.routePaper){container-type:inline-size;position:relative;margin:0 25px 0 38px}
+:is(#paper,.routePaper) svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+:is(#paper,.routePaper) button{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:1px solid #496862;background:#193036;color:#c5d3c6;font-weight:600}
+:is(#paper,.routePaper) button[data-type=Elite],:is(#paper,.routePaper) button[data-type=Boss]{color:#f6a18e;border-color:#a45e50}
+:is(#paper,.routePaper) button{width:min(40px,calc(100% / var(--columns,6) - 2px));height:40px;padding:0}
 #heading{gap:5px;flex-wrap:wrap}
 #heading b{font-size:clamp(15px,4.7vw,20px)}
 #route{max-height:19dvh;overflow-y:auto}
-#paper button.visited{background:#39675c;color:#ecf8ec}
-#paper button.next{color:#241d15;background:#f3d58e;border:2px solid #fff2cd;box-shadow:0 0 15px #f0c55266}
-#paper button.here{border:2px solid #87e0ca}
-#paper small{position:absolute;left:-31px;color:#99b8ad;font:12px/1 system-ui;transform:translateY(-50%)}
+:is(#paper,.routePaper) button.visited{background:#39675c;color:#ecf8ec}
+:is(#paper,.routePaper) button.next{color:#241d15;background:#f3d58e;border:2px solid #fff2cd;box-shadow:0 0 15px #f0c55266}
+:is(#paper,.routePaper) button.here{border:2px solid #87e0ca}
+:is(#paper,.routePaper) small{position:absolute;left:-31px;color:#99b8ad;font:12px/1 system-ui;transform:translateY(-50%)}
 #legend,#cycle{color:#b4cec6;font-size:12px;text-align:center}
 #route,#tools{display:flex;gap:7px}
 #route button,#tools button,.opt{border-radius:10px;background:#223841;border:1px solid #465f65;min-height:43px;flex:1;padding:7px;color:#f5e6ca;font-size:14px}
@@ -51,4 +51,11 @@ header{flex:none}header button{padding:0 9px;min-height:37px}
 #self{min-height:33px}#book #samples h4{margin-top:6px}
 #book #samples .frame b{font-size:clamp(11px,19cqw,17px)}
 @media(max-height:710px){#message{height:39px}#foes{gap:3px}.foe{gap:1px;padding:3px;min-height:75px}.foe:not(:only-child) .sigil{font-size:15px}.foe strong{font-size:13px}.foe span,.foe small{font-size:11px}.foe meter{height:7px}.card .art{width:min(78%,42px)}#status{font-size:12px}}
-@media(max-width:350px){header button{padding:0 6px;font-size:12px}#paper{margin-left:31px;margin-right:20px}#paper button{width:32px;height:32px}#paper small{left:-26px}#tools button{font-size:12px}}
+@media(max-width:350px){header button{padding:0 6px;font-size:12px}:is(#paper,.routePaper){margin-left:31px;margin-right:20px}:is(#paper,.routePaper) button{width:32px;height:32px}:is(#paper,.routePaper) small{left:-26px}#tools button{font-size:12px}}
+
+html{touch-action:pan-x pan-y}
+.routeLink{float:right;font-size:14px;padding:6px 10px;color:#ffe2a1;border:1px solid #ab9363;background:#30373e}
+dialog.routePreview[open]{display:flex;flex-direction:column;width:min(96vw,500px);height:90dvh;padding:12px;background:#101e26;overflow:hidden;gap:10px}
+.routeHead{display:flex;justify-content:space-between;align-items:center;color:#ffe2a1}
+.routeHead button{padding:9px 22px}.routeScroll{overflow-y:auto;flex:1;overscroll-behavior:contain}
+.routePreview>small{text-align:center;color:#bdcfcf}.routePaper button:disabled{opacity:1}

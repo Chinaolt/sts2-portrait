@@ -41,7 +41,25 @@ public class MainActivity extends Activity {
     return new WebResourceResponse("text/plain","UTF-8",404,"Missing",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
    }
   });
-  setContentView(web);
+  settings.setSupportZoom(false);
+  settings.setBuiltInZoomControls(false);
+  settings.setDisplayZoomControls(false);
+  settings.setTextZoom(100);
+  android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+  root.setBackgroundColor(Color.rgb(12,23,32));
+  root.addView(web);
+  if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
+  android.view.WindowManager.LayoutParams params=getWindow().getAttributes();
+  params.layoutInDisplayCutoutMode=android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+  getWindow().setAttributes(params);
+  root.setOnApplyWindowInsetsListener((view,insets)->{
+   android.view.DisplayCutout cut=insets.getDisplayCutout();
+   int l=0,t=0,r=0,bottom=0;
+   if(cut!=null){l=cut.getSafeInsetLeft();t=cut.getSafeInsetTop();r=cut.getSafeInsetRight();bottom=cut.getSafeInsetBottom();}
+   view.setPadding(Math.max(l,insets.getSystemWindowInsetLeft()),Math.max(t,insets.getSystemWindowInsetTop()),Math.max(r,insets.getSystemWindowInsetRight()),Math.max(bottom,insets.getSystemWindowInsetBottom()));
+   return insets.consumeSystemWindowInsets().consumeDisplayCutout();
+  });
+  setContentView(root);
   web.loadUrl("https://portrait.invalid/index.html");
  }
  @Override public void onWindowFocusChanged(boolean focus){
@@ -49,7 +67,7 @@ public class MainActivity extends Activity {
   if(focus) getWindow().getDecorView().setSystemUiVisibility(5894);
  }
  @Override public void onBackPressed(){
-  web.evaluateJavascript("(()=>{let d=[...document.querySelectorAll('dialog[open]')].at(-1);if(d){if(d.id==='inspect')d.close();else d.querySelector('.bar button,#closePile,#focus button')?.click();return}if(!el('lobby').hidden){if(el('lobby').className==='page0')location.href='portrait:exit';else front(el('lobby').className==='page2'?1:0)}else if(chosen>=0)select(-1);else if(!busy)inspectBox('退出游戏','正式战斗可从本场开局继续。',[[ '退出',()=>location.href='portrait:exit'],back])})()",null);
+  web.evaluateJavascript("(()=>{let d=[...document.querySelectorAll('dialog[open]')].at(-1);if(d){if(d.id==='inspect'||d.classList.contains('routePreview'))d.close();else d.querySelector('.bar button,#closePile,#focus button')?.click();return}if(!el('lobby').hidden){if(el('lobby').className==='page0')location.href='portrait:exit';else front(el('lobby').className==='page2'?1:0)}else if(chosen>=0)select(-1);else if(!busy)inspectBox('退出游戏','正式战斗可从本场开局继续。',[[ '退出',()=>location.href='portrait:exit'],back])})()",null);
  }
  private String pendingReport;
  public final class LogExport {

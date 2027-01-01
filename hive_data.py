@@ -2,6 +2,24 @@ import json
 from pathlib import Path
 hive=json.loads(Path('hive.json').read_text(encoding='utf8'))
 def extend(rows,ups,aims):
+ for key,name,kind,cost,rank,n,u,desc in [
+  ("DarkShackles","黑暗镣铐","技能",0,1,9,15,"使一名敌人在本回合失去{}点力量。消耗。"),
+  ("DramaticEntrance","闪亮登场","攻击",0,1,11,15,"固有。对所有敌人造成{}点伤害。消耗。"),
+  ("Impatience","急躁","技能",0,1,2,3,"如果手牌中没有攻击牌，抽{}张牌。"),
+  ("PanicButton","应急按钮","技能",0,1,30,40,"获得{}点格挡。接下来2回合无法从卡牌中获得格挡。消耗。"),
+  ("Panache","神气制胜","能力",0,1,10,14,"每当你在一回合内打出五张牌时，对所有敌人造成{}点伤害。"),
+  ("Shockwave","震荡波","技能",2,1,3,5,"给予所有敌人{}层虚弱和易伤。消耗。"),
+  ("TheBomb","炸弹","技能",2,1,40,50,"在3回合结束后，对所有敌人造成{}点伤害。"),
+  ("Volley","连射","攻击","X",1,10,14,"随机对敌人造成{}点伤害X次。"),
+  ("Production","生产制造","技能",0,1,2,3,"获得{}点能量。消耗。"),
+  ("Fasten","勒紧","能力",1,1,4,6,"从“防御”牌中额外获得{}点格挡。"),
+  ("BeatDown","狠揍","技能",3,2,3,4,"打出弃牌堆中的{}张随机攻击牌。"),
+  ("Bolas","流星锤","攻击",0,2,3,4,"造成{}点伤害。在你的下个回合开始时，将此卡返回你的手牌。")
+ ]:
+  if key in aims:continue
+  rows.append(["无色",rank,name,cost,desc.format(n),key,kind])
+  ups[key]=[cost,desc.format(u)]
+  aims[key]=key in ("DarkShackles","Bolas")
  def card(key,name,kind,cost,desc,upgrade=None,aim=False):
   rows.append([kind if kind in ['诅咒','任务'] else "事件",None,name,cost,desc,key,kind])
   aims[key]=aim

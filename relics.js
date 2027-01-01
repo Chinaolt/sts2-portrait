@@ -35,7 +35,7 @@ function relicBook(){
  function gallery(rank){
   panel("遗物图鉴 · "+rankName[rank],"点返回查看其他类别。",[[ "返回",relicBook],...Object.keys(relicData).filter(k=>relicData[k][1]===rank).map(k=>[(has(k)?"已持有　":"")+relicLabel(k),null,"relicChoice"])])
  }
- panel("我的遗物 · "+run.owned.length,"v0.9.2　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
+ panel("我的遗物 · "+run.owned.length,"v0.9.3　A0\n"+run.owned.map(k=>relicLabel(k)+(k==="SilverCrucible"?"　剩余 "+(run.silver||0)+" 次":"")+(tracked.includes(k)?"　计数 "+(run.counts[k]||0):"")).join("\n\n")+(run.relics.length?"\n"+run.relics.join("、"):""),[back,...Object.keys(rankName).map(r=>["查看"+rankName[r]+"遗物",()=>gallery(r)])])
 }
 el("relics").onclick=relicBook;
 function grant(k,next){
@@ -188,7 +188,8 @@ function campDone(key){
  if(has("MiniatureTent"))camp();else finish()
 }
 function camp(){
- const healAmount=Math.floor(run.max*.3)+(has("RegalPillow")?15:0);
+ const pillow=has("RegalPillow")?15:0,baseHeal=Math.floor(run.max*30/100);
+ const healAmount=Math.min(run.max-run.hp,baseHeal+pillow);
  const opts=[];
  function option(key,label,fn){if(!campUsed.includes(key))opts.push([label,fn])}
  if(run.deck.includes("ByrdonisEgg"))option("egg","孵化多尼斯异鸟蛋",hatch);
@@ -197,7 +198,7 @@ function camp(){
  if(has("Shovel"))option("dig","挖掘遗物",()=>relicLoot(1,()=>campDone("dig")));
  option("rest","休息 · 回复 "+healAmount+" 点生命",()=>{heal(healAmount);if(has("TinyMailbox"))gainPotions(2);if(has("StoneHumidifier"))gainMax(5);if(has("DreamCatcher"))return offer("捕梦网",drops("Monster"),()=>campDone("rest"));campDone("rest")});
  if(has("MiniatureTent"))opts.push(["离开",finish]);
- menu("休息处","生命 "+run.hp+"/"+run.max,opts)
+ menu("休息处","生命 "+run.hp+"/"+run.max+"\n休息回复上限的 30%（"+baseHeal+" 点）"+(pillow?" ＋ 枕头 15 点":"")+"，最多回满。",opts)
 }
 
 

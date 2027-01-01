@@ -129,6 +129,7 @@ async function performAction({kind,items},units,log){
   set("energy","能量 "+key+"/"+playback.active.result[18]);heroBar(playerState[0],playerState[1],id);
   set("turn",el("turn").textContent.replace(/回合 \d+/,"回合 "+item[3]));return
  }
+ if(kind==="balance"){s.energy=Number(key);set("energy","能量 "+s.energy+"/"+playback.active.result[18]);return}
  if(kind==="energy"){s.energy=Math.max(0,s.energy-Number(key));set("energy","能量 "+s.energy+"/"+el("energy").textContent.split("/").at(-1));return}
  if(kind==="status"){showStatus(item,units,log);await wait(260);return}
  if(kind==="block"){

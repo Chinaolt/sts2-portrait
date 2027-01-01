@@ -49,7 +49,9 @@ function button(parent,text,handler,style=""){
 }
 function menu(title,body,opts){
  if(busy)return;
- set("title",title);set("body",body);const box=el("options");box.replaceChildren();
+ set("title",title);
+ if(nodes?.[current]&&!sandbox&&!run.finished&&el("lobby").hidden)button(el("title"),"查看路线",previewRoute,"routeLink");
+ set("body",body);const box=el("options");box.replaceChildren();
  for(const [label,fn,style] of opts)button(box,label,()=>{if(busy)return;el("choice").close();fn()},style).disabled=!fn;
  const d=el("choice"),loot=title==="战斗胜利";
  d.classList.toggle("lootWindow",loot);
@@ -89,7 +91,30 @@ function world(jump=false){
  set("turn",shortName+" · A0");set("floor",here?"第 "+(here.y+1)+" / "+layout.rows+" 层":heading);
  set("vitals","生命 "+run.hp+"/"+run.max+"　金币 "+run.gold);
  if(here&&run.flights&&!run.finished)for(const n of Object.values(nodes))if(n.y===here.y+1&&!next.includes(n.id))next.push(n.id);
- const paper=el("paper"),{xy,height,rows,columns}=layout;
+ drawRoute(el("paper"),layout,here,next,jump,false);
+ const {xy}=layout;
+ const route=el("route");route.replaceChildren();
+ if(jump){
+  set("floor","点选任意节点");button(route,"取消跳转",()=>world())
+ }else{
+ if(run.finished)button(route,run.hp?(isGlory()?"三幕通关 · 新开一局":run.act===2?"两幕通关 · 新开一局":(isDocks()?"暗港":"密林")+"通关 · 新开一局"):"本局结束 · 重新出发",fresh);
+ next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(port&&n.type==="Ancient"?"抵达港口 · 领取补给":roomLabel(n)),()=>enter(n)));
+ }
+ el("trail").scrollTop=xy(here||{x:0,y:0})[1]-el("trail").clientHeight*.75;
+}
+
+function previewRoute(){
+ const here=nodes[current],layout=mapLayout(nodes),next=[...here.links];
+ if(run.flights)for(const n of Object.values(nodes))if(n.y===here.y+1&&!next.includes(n.id))next.push(n.id);
+ const d=document.createElement("dialog");d.className="routePreview";
+ d.innerHTML='<div class="routeHead"><b>查看路线 · 第 '+(here.y+1)+' 层</b><button>返回</button></div><div class="routeScroll"><div class="routePaper"></div></div><small>青框为当前位置　金色为下一步可选路线</small>';
+ d.querySelector("button").onclick=()=>d.close();d.onclose=()=>d.remove();
+ drawRoute(d.querySelector(".routePaper"),layout,here,next,false,true);
+ document.body.append(d);d.showModal();
+ const scroll=d.querySelector(".routeScroll");scroll.scrollTop=layout.xy(here)[1]-scroll.clientHeight*.78
+}
+function drawRoute(paper,layout,here,next,jump,preview){
+ const {xy,height,rows,columns}=layout;
  paper.style.height=height+"px";
  paper.style.setProperty("--columns",columns-1);
  paper.innerHTML='<svg viewBox="0 0 100 '+height+'" preserveAspectRatio="none"></svg>';
@@ -103,19 +128,11 @@ function world(jump=false){
   }
   const b=button(paper,symbols[n.type]||"·",()=>enter(n,jump));
   b.dataset.type=n.type;b.style.left=x+"%";b.style.top=y+"px";b.title="第 "+(n.y+1)+" 层 · "+roomLabel(n)+" · 第 "+(n.x+1)+" 列";
-  b.setAttribute("aria-label",b.title);b.disabled=!jump&&!next.includes(n.id);
+  b.setAttribute("aria-label",b.title);b.disabled=!jump&&!next.includes(n.id);if(preview){b.onclick=null;b.inert=true;b.tabIndex=-1}
   b.className=jump?"next":n===here?"here":run.path.includes(n.id)?"visited":b.disabled?"":"next"
  }
  for(let i=0;i<rows;i++){const span=document.createElement("small");span.textContent=i+1;span.style.top=xy({x:0,y:i})[1]+"px";paper.append(span)}
 
- const route=el("route");route.replaceChildren();
- if(jump){
-  set("floor","点选任意节点");button(route,"取消跳转",()=>world())
- }else{
- if(run.finished)button(route,run.hp?(isGlory()?"三幕通关 · 新开一局":run.act===2?"两幕通关 · 新开一局":(isDocks()?"暗港":"密林")+"通关 · 新开一局"):"本局结束 · 重新出发",fresh);
- next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(port&&n.type==="Ancient"?"抵达港口 · 领取补给":roomLabel(n)),()=>enter(n)));
- }
- el("trail").scrollTop=xy(here||{x:0,y:0})[1]-el("trail").clientHeight*.75;
 }
 function finish(){storeStart(null);run.path.push(current);save();world()}
 function enter(n,jump=false){

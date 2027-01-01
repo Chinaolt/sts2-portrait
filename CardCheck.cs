@@ -360,10 +360,16 @@ class CardCheck {
     }
    }
   };
+  // Only attacks played while this copy was in hand reduce its cost.
+  Func<object[]> stomps=()=>new[]{hand,draw,discard,Get(pcs,"ExhaustPile")}.SelectMany(p=>Items(p,"Cards")).Where(c=>c.GetType().Name=="Stomp").ToArray();
+  var held=new System.Collections.Generic.HashSet<object>();
+  int checkedPlays=0;
   bool extra=false;
   for(int j=1;j<201;j++){
    tideRound=j;int temporary=0;
    if(Dead(hero)){capture();Console.WriteLine("FRAME "+j+"|loss|0|"+Get(hero,"MaxHp")+"|0|0||||||0|0|0||REPLY:0|||3|"+string.Join("/",moves)+"|||||"+string.Join("/",trace)+"|"+Get(hero,"CombatId"));return;}
+   if(j>1)foreach(var c in stomps())Do(Get(c,"EnergyCost"),"EndOfTurnCleanup");
+   held.Clear();checkedPlays=Items(history,"Entries").Length;
    Do(state,"set_RoundNumber",j);
    if(j>1)Do(pcs,"IncrementTurnNumber");
    Do(state,"set_CurrentSide",Get(hero,"Side"));
@@ -402,8 +408,21 @@ class CardCheck {
     Do(cardsCmd,"Draw",choice,1m,player,false);
    }
    Do(hook,"AfterPlayerTurnStart",state,choice,player);
+   publishFrame:
    while(true){
     var cards=Items(hand,"Cards");
+    var records=Items(history,"Entries");
+    var copies=stomps();
+    for(;checkedPlays<records.Length;checkedPlays++){
+     var record=records[checkedPlays];
+     if(record.GetType().Name=="CardDrawnEntry")held.Add(Get(record,"Card"));
+     if(record.GetType().Name=="CardPlayStartedEntry"){
+      var played=Get(Get(record,"CardPlay"),"Card");held.Remove(played);
+      if(Get(played,"Type").ToString()=="Attack")foreach(var c in copies)if(!held.Contains(c))Do(Get(c,"EnergyCost"),"AddThisTurn",1,false);
+     }
+     if(record.GetType().Name=="CardDiscardedEntry"||record.GetType().Name=="CardExhaustedEntry")held.Remove(Get(record,"Card"));
+    }
+    held.Clear();foreach(var c in cards)held.Add(c);
     var foes=last=="DEVWIN"?new object[0]:Enemies(state);
     string result=Dead(hero)?"loss":foes.Length==0?"win":"play";
     capture();
@@ -499,6 +518,7 @@ class CardCheck {
      }else choose.Invoke(selector,new object[]{fields.Length>2?fields.Skip(2).Select(int.Parse).ToArray():new int[]{0}});
     }
     Do(card,"OnPlayWrapper",choice,attack?foe:null,false,info,true);
+    if((int)Get(pcs,"Energy")!=energy-spent){capture();trace.Add("balance:"+Get(pcs,"Energy"));}
     if(discardBefore>0 && Count(discard)<discardBefore && Count(draw)+Count(hand)>drawBefore+cards.Length-1){
      shuffles++;
     }
@@ -507,6 +527,7 @@ class CardCheck {
    if(Dead(hero))continue;
    capture();trace.Add("enemy");
    var order=Enemies(state);
+   var dormant=Items(state,"Enemies").Where(f=>Dead(f)&&Get(f,"Monster").GetType().Name.StartsWith("DecimillipedeSegment")).ToArray();
    trace.Add("order:"+string.Join(",",order.Select(f=>Get(f,"CombatId"))));
    int before=(int)Get(hero,"CurrentHp");
    string preEnd=Snapshot(hero);
@@ -521,6 +542,10 @@ class CardCheck {
    Do(hook,"BeforeSideTurnStart",state,side,Get(state,"Enemies"));
    foreach(var f in Enemies(state))Do(f,"AfterTurnStart",side);
    Do(hook,"AfterSideTurnStart",state,side,Get(state,"Enemies"));
+   foreach(var segment in dormant)if(Enemies(state).Length>0){
+    Do(segment,"TakeTurn");
+    if(Dead(segment))Do(segment,"PrepareForNextTurn",Get(state,"PlayerCreatures"),true);
+   }
    foreach(var f in order)if(!Dead(f)&&!Dead(hero)&&Enemies(state).Contains(f)){
     var subjects=new object[]{hero}.Concat(order).ToArray();
     var prior=subjects.Select(Snapshot).ToArray();
@@ -531,9 +556,14 @@ class CardCheck {
     var updates=subjects.Select((o,k)=>prior[k]==Snapshot(o)?"":k+"="+Snapshot(o)).Where(x=>x.Length>0);
     moves.Add(Array.IndexOf(order,f)+"!"+intent+"!"+string.Join(",",updates));
    }
-   if(!Dead(hero))Do(hook,"AfterSideTurnEnd",state,side,Get(state,"Enemies"));
-   capture();trace.Add("next");
+   if(!Dead(hero)&&Enemies(state).Length>0){
+    Do(hook,"BeforeSideTurnEnd",state,side,Get(state,"Enemies"),(Action)delegate{});
+    Do(hook,"AfterSideTurnEnd",state,side,Get(state,"Enemies"));
+   }
+   capture();
    last="REPLY:"+(before-(int)Get(hero,"CurrentHp"));
+   if(!Dead(hero)&&Enemies(state).Length==0)goto publishFrame;
+   trace.Add("next");
   }
  }
  static string Pos(object node){

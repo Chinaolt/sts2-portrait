@@ -77,7 +77,10 @@ async function replay(sequence,previous,log){
    const damaged=+hp<old[0]||+block<old[2]&&intent.includes("Attack");
    hit=hit||id==="0"&&damaged;
    if(id==="0"){heroBar(hp,old[1],block)}
-   else{t.querySelector(".lifeBar").outerHTML=lifeBar(hp,old[1],block)}
+   else{
+    t.querySelector(".lifeBar").outerHTML=lifeBar(hp,old[1],block);
+    if(+hp<=0)defeat(t)
+   }
    if(power!==old[4]||+block>old[2])t.classList.add("spellNow");
    impact(t,damaged,old[4],power);
    Object.assign(old,[+hp,old[1],+block,0,power])
@@ -89,7 +92,7 @@ async function replay(sequence,previous,log){
  }
  }finally{el("fight").inert=prior}
 }
-const props={hp:"当前生命",max:"生命上限",block:"格挡",energy:"能量",StrengthPower:"力量",DexterityPower:"敏捷",VulnerablePower:"易伤",WeakPower:"虚弱",FrailPower:"脆弱",ArtifactPower:"人工制品",BarricadePower:"壁垒",DemonFormPower:"恶魔形态",PyrePower:"薪火之源",NoDrawPower:"无法抽牌"};
+const props={hp:"当前生命",max:"生命上限",block:"格挡",energy:"能量",StrengthPower:"力量",DexterityPower:"敏捷",VulnerablePower:"易伤",WeakPower:"虚弱",FrailPower:"脆弱",ArtifactPower:"人工制品",BarricadePower:"壁垒",DemonFormPower:"恶魔形态",PyrePower:"薪火之源",ThornsPower:"荆棘",NoDrawPower:"无法抽牌"};
 function listOptions(id,values,prefer){
  const node=el(id);node.replaceChildren();
  for(const [key,label] of values)node.add(new Option(label,key));
