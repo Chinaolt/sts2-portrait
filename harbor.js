@@ -24,9 +24,9 @@ function portMap(){
  return map
 }
 function beginPort(){
- if(run.act===2)return;
+ if(run.act===2||!run.original)return;
  const maps=run.deck.filter(x=>plain(x)==="SpoilsMap").length;
- run.previousPath=[...run.path,current];
+ run.previousPath=current?[...run.path,current]:[...run.path];
  Object.assign(run,{act:2,path:[],weak:shuffle(tidePool.slice(0,3)).slice(0,2),normal:shuffle(tidePool.slice(3,12)),elites:shuffle(tidePool.slice(12,15)),boss:pick(tidePool.slice(15)),hp:run.max,finished:false,portGold:maps*600});
  if(maps){run.gold+=run.portGold;run.deck=watchDeck(run.deck.filter(x=>plain(x)!=="SpoilsMap"))}
  nodes=portMap();storeStart(null);save();world()

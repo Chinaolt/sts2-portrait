@@ -18,6 +18,9 @@
 #cycle .devopen{color:#aee4d4;border:1px solid #50796e;padding:3px 9px;border-radius:8px}
 #dev{width:min(94%,405px);padding:0;max-height:94dvh}
 .devbody{padding:14px}
+.devbody>button:not([hidden]){width:100%;margin-bottom:9px}
+.devbody>button[hidden]{display:none}
+#killAll{background:#8a302c;color:#fff0ce}
 .devbody label{display:grid;gap:5px;margin:12px 0;color:#becdd9;font-size:14px}
 .devbody select,.devbody input{background:#101c29;color:#f9ead4;padding:10px 8px;border-radius:8px;width:100%;border:1px solid #586880;font-size:16px}
 .devbody .line,#devTabs{display:flex;gap:8px}

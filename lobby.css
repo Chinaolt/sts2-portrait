@@ -1,3 +1,6 @@
+.contentOption{display:flex;align-items:center;gap:10px;color:#ffe8bc;background:#101e2dea;border:1px solid #987e54;border-radius:9px;padding:14px;font-weight:bold;cursor:pointer}
+.contentOption input{width:21px;height:21px;accent-color:#b8532a;margin:0}
+#lobby.page3 p{max-width:260px;line-height:1.7;text-align:center}
 main{position:relative;min-height:0}
 #lobby{position:absolute;inset:0;z-index:100;background:#101d28;color:#fff0c9;overflow:auto;isolation:isolate}
 .vista,.vista:after{position:absolute;inset:0;content:"";pointer-events:none}

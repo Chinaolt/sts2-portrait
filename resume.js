@@ -4,9 +4,9 @@ function gameRandom(){
  if(!randomState)return Math.random();
  let x=randomState;x^=x<<13;x^=x>>>17;x^=x<<5;randomState=x>>>0;return randomState/4294967296
 }
-function desktopSlot(data){
+function desktopSlot(data,path="/resume"){
  const x=new XMLHttpRequest();
- x.open(data===undefined?"GET":"POST",location.href+"/resume",false);
+ x.open(data===undefined?"GET":"POST",location.href+path,false);
  x.send(data);if(x.status!==200)throw Error("存档失败");return x.responseText||null
 }
 try{
@@ -44,7 +44,7 @@ function recordAction(cmd){
  try{localStorage.setItem("pending075",reportText("结算中断，未收到完成信号"))}catch{}
 }
 function reportText(reason){
- return JSON.stringify({version:"0.8.0",act:run?.act||1,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
+ return JSON.stringify({version:"0.8.1",act:run?.act||1,time:new Date().toISOString(),runtime:navigator.userAgent,reason,mob:currentMob,opening:battleStart,relics:run?.owned,actions:journal},null,2).replaceAll(location.href,"[game]")
 }
 function logFault(err){
  lastFault=reportText(String(err)+"\n"+(err?.stack||""));

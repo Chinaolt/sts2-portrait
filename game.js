@@ -68,11 +68,12 @@ async function fresh(){
   const [id,type,links]=line.split("|"),[x,y]=id.split("_").map(Number);
   nodes[id]={id,type,x,y,links:split(links)}
  }
- run={owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:watchDeck([...basic]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
+ run={original:originalEnabled,owned:["BurningBlood"],counts:{},lifts:0,books:0,hp:80,max:80,gold:99,deck:watchDeck([...basic]),path:[],weak:shuffle(pool.slice(0,4)).slice(0,3),normal:shuffle(pool.slice(4,16)),elites:shuffle(pool.slice(16,19)),boss:pick(pool.slice(19)),seen:[],rare:-5,potions:[],relics:[],removal:75,finished:false};
  busy=false;save();world()
  }catch{busy=false;menu("无法生成地图","请重试。电脑版请检查本地 .NET 9 环境。",[["重试",fresh]])}finally{busy=false}
 }
-function world(){
+function world(jump=false){
+ jump=jump===true;
  if(busy)return;
  randomState=0;sandbox=false;chosen=-1;current="";el("world").hidden=false;el("fight").hidden=true;
  relicStrip();
@@ -92,23 +93,28 @@ function world(){
    for(const [k,v] of Object.entries({x1:x,y1:y,x2:xx,y2:yy,stroke:active?"#ddb876":"#436359","stroke-width":active?2.5:1.5,"vector-effect":"non-scaling-stroke","stroke-dasharray":active?"none":"4 3"}))line.setAttribute(k,v);
    svg.append(line)
   }
-  const b=button(paper,symbols[n.type],()=>enter(n));
+  const b=button(paper,symbols[n.type],()=>enter(n,jump));
   b.dataset.type=n.type;b.style.left=x+"%";b.style.top=y+"px";b.title="第 "+(n.y+1)+" 层 · "+(port&&n.type==="Ancient"?"港口补给":roomText[n.type]);
-  b.setAttribute("aria-label",b.title);b.disabled=!next.includes(n.id);
-  b.className=n===here?"here":run.path.includes(n.id)?"visited":b.disabled?"":"next"
+  b.setAttribute("aria-label",b.title);b.disabled=!jump&&!next.includes(n.id);
+  b.className=jump?"next":n===here?"here":run.path.includes(n.id)?"visited":b.disabled?"":"next"
  }
  for(let i=0;i<17;i++){const span=document.createElement("small");span.textContent=i+1;span.style.top=(1080-65*i)+"px";paper.append(span)}
 
  const route=el("route");route.replaceChildren();
- if(run.finished)button(route,run.hp?"两幕通关 · 新开一局":"本局结束 · 重新出发",fresh);
+ if(jump){
+  set("floor","点选任意节点");button(route,"取消跳转",()=>world())
+ }else{
+ if(run.finished)button(route,run.hp?(port?"两幕通关 · 新开一局":"密林通关 · 新开一局"):"本局结束 · 重新出发",fresh);
  next.map(id=>nodes[id]).sort((a,b)=>a.x-b.x).forEach(n=>button(route,(next.length>1?"第"+(n.x+1)+"列 · ":"")+(n.type==="Boss"?tideName(run.boss):port&&n.type==="Ancient"?"抵达港口 · 领取补给":roomText[n.type]),()=>enter(n)));
+ }
  el("trail").scrollTop=1080-(here?.y||0)*65-el("trail").clientHeight*.75;
 }
 function finish(){storeStart(null);run.path.push(current);save();world()}
-function enter(n){
+function enter(n,jump=false){
  if(busy)return;current=n.id;
+ if(jump)run.finished=false;
  const kind=n.type,here=nodes[run.path.at(-1)];
- if(here&&run.flights&&!here.links.includes(n.id))run.flights--;
+ if(!jump&&here&&run.flights&&!here.links.includes(n.id))run.flights--;
  if(kind==="Shop"&&has("MealTicket"))heal(15);
  if(kind==="Unknown"&&has("Planisphere"))heal(5);
  if(kind==="Unknown"&&run.deck.includes("Dowsing")&&(run.questRooms=(run.questRooms||0)+1)>=4)run.deck[run.deck.indexOf("Dowsing")]="Abundance";
@@ -141,6 +147,10 @@ function reward(){
  battleStart.perfect=has("LavaLamp")&&!battleStart.hurt;
  function leave(){
   if(room!=="Boss")return finish();
+  if(run.act!==2&&!run.original){
+   run.finished=true;
+   return menu("密林通关 · A0","已击败"+tideName(run.boss)+"。本次冒险结束。",[["查看路线",finish,"primary"]])
+  }
   if(run.act!==2)return menu("密林通关 · A0","潮声从断桥下传来。前往第二幕，回复全部生命并保留牌组、遗物、药水和金币。",[["前往潮汐铸城",beginPort,"primary"]]);
   run.finished=true;
   menu("两幕通关 · A0","你击败了"+tideName(run.boss)+"。\n密林与潮汐铸城 · 共 "+(run.previousPath.length+run.path.length+1)+" 层\n牌组 "+run.deck.length+" 张　遗物 "+run.owned.length+" 件",[["查看路线",finish,"primary"]])
@@ -149,7 +159,7 @@ function reward(){
 }
 el("new").onclick=()=>menu("重新开始？","这会替换当前冒险进度。",[["返回主菜单",()=>{storeStart(null);sessionStorage.removeItem("forest5");front()}],back]);
 el("lab").onclick=developer;
-const trials=()=>menu("独立试验 · A0","试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],["第二幕 · 潮汐铸城",dockTrials],back]);
+const trials=()=>menu("独立试验 · A0","试验不改变正式路线。",[["指定卡牌",()=>menu("试牌 · 对阵小啃兽","所选牌置于手牌首位。交锋配全攻击手牌。",[...samples.map(d=>[d[2]+" · "+d[0],()=>fight(pool[1],true,[d[5],...(d[5]==="Clash"?Array(9).fill("StrikeIronclad"):basic)])]),back])],["选择遭遇",()=>menu("密林 · 22 组遭遇","使用当前牌组，满生命开始。",[...pool.map((k,i)=>[(i<4?"弱怪":i<16?"强怪":i<19?"精英":"首领")+" · "+names[i],()=>fight(k,true,shuffle(run.deck))]),back])],...((run.original||run.act===2)?[["第二幕 · 潮汐铸城",dockTrials]]:[]),back]);
 const intentNames={Attack:"攻击",Buff:"强化",CardDebuff:"干扰",Debuff:"削弱",DebuffStrong:"强力削弱",Defend:"防御",Sleep:"沉睡",StatusCard:"塞牌",Summon:"召唤",Stun:"眩晕",Escape:"逃跑",Unknown:"未知","-":"待机"};
 function intentText(value){return split(value,";").map(s=>{const [k,n,r]=s.split(":");return (intentNames[k]||k)+(r>1?" "+n/r+"×"+r:n?" "+n:"")}).join(" · ")||"待机"}
 function fight(mob,trial=false,deck=shuffle(run.deck)){
@@ -233,7 +243,7 @@ function render(raw){
 
  if(sandbox)button(el("cycle"),"退出试验",world);
  const [used,damage]=last.split(":");
- notice=used==="AUTO"?"惊逃 · 自动出牌":used==="EDIT"?"已更新战斗数据":used==="START"?"攻击选敌人，其他牌点交战区":used==="REPLY"?"敌方行动 · 损失 "+damage+" 生命":cn(used)+" 已结算"+(+damage>0?" · 造成 "+damage+" 点生命损失":"");
+ notice=used==="DEVWIN"?"开发者 · 一键秒杀":used==="AUTO"?"惊逃 · 自动出牌":used==="EDIT"?"已更新战斗数据":used==="START"?"攻击选敌人，其他牌点交战区":used==="REPLY"?"敌方行动 · 损失 "+damage+" 生命":cn(used)+" 已结算"+(+damage>0?" · 造成 "+damage+" 点生命损失":"");
  if(used==="REPLY"&&p.includes("StampedePower")){
   const auto=split(raw.split("|")[24],"/").find(x=>x.startsWith("play:"));
   notice=(auto?"惊逃打出 "+cn(auto.split(":")[1]):"惊逃未打出攻击牌")+" · "+notice

@@ -1,3 +1,17 @@
+let originalEnabled=false;
+try{originalEnabled=(location.hostname==="portrait.invalid"?localStorage.getItem("original"):desktopSlot(undefined,"/original"))==="1"}catch{}
+function contentOption(box){
+ const line=document.createElement("label");line.className="contentOption";
+ line.innerHTML='<input type="checkbox" id="original">是否开启原创内容';
+ const toggle=line.firstChild;toggle.checked=originalEnabled;
+ toggle.onchange=()=>{
+  originalEnabled=toggle.checked;
+  const v=originalEnabled?"1":"0";
+  try{if(location.hostname==="portrait.invalid")localStorage.setItem("original",v);else desktopSlot(v,"/original")}
+  catch{line.append("（仅本次有效）")}
+ };
+ box.append(line)
+}
 const roster=[
  ["铁甲战士","⚔","#f17552","80 / 80　　◆　99 金币","燃烧之血","战斗胜利时，回复 6 点生命。"],
  ["静默猎手","☾","#8fcd8a"],["储君","♛","#ffba58"],["亡灵契约师","✥","#dd97dd"],["故障机器人","◉","#62cefa"],["愚者","✧","#dfdbbd"]
@@ -9,16 +23,22 @@ function front(screen=0,index=0,level=0){
  const box=document.createElement("section");panel.append(box);
  const add=(text,fn,style="")=>{const b=button(box,text,fn,style);b.disabled=!fn;return b};
  if(screen===0){
-  box.innerHTML='<small>密林　／　潮汐铸城</small><h1>杀戮尖塔 <em>Ⅱ</em></h1>';
+  box.innerHTML='<small>'+(originalEnabled?"密林　／　潮汐铸城":"密林　／　A0")+'</small><h1>杀戮尖塔 <em>Ⅱ</em></h1>';
   if(checkpoint)add(JSON.parse(checkpoint).mapOnly?"继续第二幕":"继续战斗",quickSL,"primary");
-  add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",null);
+  add("开始游戏",()=>front(1),"primary");add("图鉴",null);add("设置",()=>front(3));
   add("退出",()=>{if(location.hostname==="portrait.invalid")location.href="portrait:exit";else{window.close();if(!window.closed)panel.querySelector("small").textContent="请关闭此标签页和启动窗口"}});
   if(localStorage.getItem("fault075"))add("上次错误报告",()=>reportMenu());
-  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.8.0";box.append(v);return
+  const v=document.createElement("small");v.textContent="竖屏试玩版　v0.8.1";box.append(v);return
+ }
+ if(screen===3){
+  box.innerHTML="<h2>开局设置</h2>";
+  contentOption(box);
+  const info=document.createElement("p");info.textContent="开启后，密林通关可前往原创第二幕「潮汐铸城」。仅对新开局生效。";box.append(info);
+  add("返回",()=>front(),"primary");return
  }
  if(screen===1){
   box.innerHTML="<h2>选择模式</h2>";
-  add("单人模式",()=>front(2),"primary");add("自定义模式",null);add("返回",()=>front());return
+  add("单人模式",()=>front(2),"primary");add("自定义模式",null);contentOption(box);add("返回",()=>front());return
  }
  const [name,icon,color,hp,relic,desc]=roster[index];
  box.innerHTML='<h2>选择角色</h2><div class="seal"><span>'+icon+'</span></div><h1>'+name+'</h1><p>'+(hp?"♥　"+hp:"暂未开放")+'</p><div class="lore"><b>'+(relic||"未解锁")+'</b><br>'+(desc||"当前版本仅开放铁甲战士")+'</div><div id="portraits"></div><div id="ascent"></div>';

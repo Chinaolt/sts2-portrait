@@ -21,6 +21,7 @@ def legal(key):
  m=re.fullmatch(r"([A-Za-z]+)(?:@(Sharp|Nimble|Swift|Sown|Slither|Sharp3|Swift1|RoyallyApproved|Adroit|Momentum|Glam))?(\+)?",key)
  return bool(m and m[1] in (upgrades if m[3] else cards))
 def dev(action):
+ if action=="dev,win,all":return True
  f=action.split(",")
  if len(f)<3 or f[0]!="dev":return False
  if f[1]=="add":return len(f)==3 and legal(f[2])
@@ -57,12 +58,23 @@ class Page(BaseHTTPRequestHandler):
   self.send_header("X-Frame-Options","DENY")
   self.send_header("Content-Length",str(len(b)))
   self.end_headers();self.wfile.write(b)
+ original=b"0"
  def do_GET(self):
+  if self.path==token+"/original" and self.headers.get("Host")==host:
+   pref=Path("original.txt")
+   return self.send(Page.original if "--test" in sys.argv or not pref.exists() else pref.read_bytes()[:1],"text/plain")
   if self.path==token+"/resume" and self.headers.get("Host")==host:
    return self.send(Page.memory if "--test" in sys.argv else slot.read_bytes() if slot.exists() else b"","application/json")
   if self.path!=token or self.headers.get("Host")!=host:return self.send_error(404)
   self.send(Path("portrait.html").read_bytes(),"text/html")
  def do_POST(self):
+  if self.path==token+"/original" and self.headers.get("Origin")=="http://"+host and self.headers.get("Host")==host:
+   if self.headers.get("Content-Length")!="1":return self.send_error(400)
+   v=self.rfile.read(1)
+   if v not in (b"0",b"1"):return self.send_error(400)
+   if "--test" not in sys.argv:Path("original.txt").write_bytes(v)
+   Page.original=v
+   return self.send(b"","text/plain")
   if self.path==token+"/resume" and self.headers.get("Origin")=="http://"+host and self.headers.get("Host")==host:
    size=int(self.headers.get("Content-Length","0"))
    if not 0<=size<=262144:return self.send_error(400)

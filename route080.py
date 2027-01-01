@@ -5,7 +5,7 @@ body="""
  def wait():page.wait_for_function("!busy")
  def tap(sel):
   page.locator(sel).first.tap();wait()
- tap("#lobby .primary");tap("#lobby .primary");tap("#lobby .primary")
+ tap("#lobby .primary");page.locator("#original").check();tap("#lobby .primary");tap("#lobby .primary")
  tap("#route button");tap("#options button:last-child")
  errors=[]
  page.on("pageerror",lambda e:errors.append(str(e)))
